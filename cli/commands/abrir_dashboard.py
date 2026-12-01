@@ -12,8 +12,8 @@ from cli.ui import _err, _info, _ok, _section, console
 
 
 def gerar_tudo_turma() -> None:
-    """Gera o dashboard interativo (Calendário, Projeto, Prova, Ponderadas e
-    Turma juntos num só HTML) a partir de uma única busca de atividades, e
+    """Gera o dashboard interativo (Calendário, Projeto, Prova, Ponderadas,
+    Notas, Faltas e Turma juntos num só HTML) a partir de uma única busca de atividades, e
     abre no navegador — os arquivos .md de cada material são gerados sob
     demanda pelo próprio dashboard, no botão "Exportar dados" de cada aba."""
     _section("Carregando")
@@ -26,13 +26,14 @@ def gerar_tudo_turma() -> None:
 
     console.print("  Buscando atividades...")
     try:
-        config, (section, activities) = _call_api(config, lambda c: c.fetch_section_overview())
+        config, userdata = _call_api(config, lambda c: c.fetch_userdata())
     except KeyError as e:
         _err(f"config.json não possui a chave {e}. Execute o setup novamente.")
         return
     except (ConnectionError, ValueError) as e:
         _err(str(e))
         return
+    section, activities = userdata.section, userdata.activities
     teacher_subjects: dict[str, str] = config.get("teacher_subjects", {})
 
     _ok(f"{len(activities)} atividades carregadas.")
@@ -50,7 +51,8 @@ def gerar_tudo_turma() -> None:
         _info(f"Lista de turmas indisponível: {e}")
 
     dashboard_path = write_html_dashboard(
-        activities, section, teacher_subjects, output_dir, available_turmas=turmas
+        activities, section, teacher_subjects, output_dir,
+        available_turmas=turmas, student_status=userdata.student_status,
     )
     _ok(f"Dashboard  —  [bold]{dashboard_path}[/bold]")
 

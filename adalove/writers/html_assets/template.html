@@ -17,6 +17,8 @@ __STYLE__
       <button class="tab" data-view="projeto">Projeto</button>
       <button class="tab" data-view="prova">Prova</button>
       <button class="tab" data-view="ponderadas">Ponderadas</button>
+      <button class="tab" data-view="notas">Notas</button>
+      <button class="tab" data-view="faltas">Faltas</button>
       <button class="tab" data-view="turma">Turma</button>
     </div>
     <div class="module-progress" id="module-progress"></div>
@@ -67,6 +69,25 @@ __STYLE__
       <div class="split-content" id="ponderadas-content"></div>
     </div>
   </section>
+  <section class="view" id="view-notas">
+    <div class="stat-grid" id="notas-summary"></div>
+    <div class="split-layout" id="notas-layout">
+      <nav class="split-nav" id="notas-nav"></nav>
+      <div class="split-divider"></div>
+      <div class="split-content" id="notas-content"></div>
+    </div>
+  </section>
+  <section class="view" id="view-faltas">
+    <div class="stat-grid" id="faltas-summary"></div>
+    <div class="panel" id="faltas-panel">
+      <div class="kind-filter" id="faltas-filter">
+        <button class="active" data-filter="todos">Todos os encontros</button>
+        <button data-filter="faltas">Só com falta</button>
+      </div>
+      <p class="scope-note" id="faltas-legend"></p>
+      <div id="faltas-content"></div>
+    </div>
+  </section>
   <section class="view" id="view-turma">
     <div class="turma-layout">
       <div class="panel">
@@ -86,6 +107,8 @@ __STYLE__
   <button class="export-link" id="export-projeto" data-tab="projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados desta aba (.md)</span></button>
   <button class="export-link" id="export-prova" data-tab="prova"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados da matéria (.md)</span></button>
   <button class="export-link" id="export-ponderadas" data-tab="ponderadas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados desta aba (.md)</span></button>
+  <button class="export-link" id="export-notas" data-tab="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados desta aba (.md)</span></button>
+  <button class="export-link" id="export-faltas" data-tab="faltas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados desta aba (.md)</span></button>
 </footer>
 <script id="data" type="application/json">__DATA__</script>
 <script>

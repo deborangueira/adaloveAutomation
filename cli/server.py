@@ -270,7 +270,8 @@ def create_app(idle_timeout: float | None = None) -> Flask:
         teacher_subjects: dict[str, str] = config.get("teacher_subjects", {})
         client = AdaloveClient(api_url=config["api_url"], token=config["token"])
         try:
-            section, activities = client.fetch_section_overview()
+            userdata = client.fetch_userdata()
+            section, activities = userdata.section, userdata.activities
             config["section_caption"] = section.section_caption
             save_config(config)
         except PermissionError:
@@ -285,7 +286,10 @@ def create_app(idle_timeout: float | None = None) -> Flask:
         except (PermissionError, ConnectionError, ValueError):
             turmas = None  # the switcher is optional; the dashboard still renders
 
-        path = write_html_dashboard(activities, section, teacher_subjects, OUTPUT_ROOT, available_turmas=turmas)
+        path = write_html_dashboard(
+            activities, section, teacher_subjects, OUTPUT_ROOT,
+            available_turmas=turmas, student_status=userdata.student_status,
+        )
         return path.read_text(encoding="utf-8")
 
     return app

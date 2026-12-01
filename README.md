@@ -4,7 +4,7 @@ A Adalove concentra todas as informações acadêmicas do módulo, mas nem sempr
 
 Foi dessa necessidade que surgiu o **Adalove CLI**. No começo, a ideia era simplesmente facilitar meu próprio planejamento de estudos, reunindo os materiais para a prova e me dando uma visão mais clara da carga de cada sprint. Com o tempo, outras funcionalidades foram sendo adicionadas, transformando a ferramenta em um apoio para acompanhar o módulo de forma mais simples.
 
-Hoje, esse CLI se conecta diretamente à API da **Adalove** e reúne essas informações em um **dashboard interativo único** (`dashboard.html`), com abas para **Calendário** (encontros e ponderadas por sprint), **Projeto** (artefatos por sprint), **Prova** (assuntos e links das oito primeiras semanas, por disciplina), **Ponderadas** e **Turma**. Cada aba tem seu próprio botão discreto de exportação para baixar aquele conteúdo em **Markdown**, facilitando levar pra Notion, Obsidian, Claude, etc.
+Hoje, esse CLI se conecta diretamente à API da **Adalove** e reúne essas informações em um **dashboard interativo único** (`dashboard.html`), com abas para **Calendário** (encontros e ponderadas por sprint), **Projeto** (artefatos por sprint), **Prova** (assuntos e links das oito primeiras semanas, por disciplina), **Ponderadas**, **Notas** (notas e médias das atividades avaliativas), **Faltas** (presença por encontro e percentual de faltas) e **Turma**. Cada aba tem seu próprio botão discreto de exportação para baixar aquele conteúdo em **Markdown**, facilitando levar pra Notion, Obsidian, Claude, etc.
 
 ![Adalove CLI em execução](images/cli.png)
 
@@ -12,7 +12,7 @@ Hoje, esse CLI se conecta diretamente à API da **Adalove** e reúne essas infor
 
 | Opção do menu | O que gera | Output |
 |---|---|---|
-| **Abrir Dashboard** | HTML único com Calendário, Projeto, Prova, Ponderadas e Turma | `dashboard.html`, aberto direto no navegador |
+| **Abrir Dashboard** | HTML único com Calendário, Projeto, Prova, Ponderadas, Notas, Faltas e Turma | `dashboard.html`, aberto direto no navegador |
 | **Progresso** | Frequência e progresso acadêmico | só terminal |
 | **Setup** | Credenciais e disciplinas | - |
 
@@ -93,7 +93,7 @@ output/
       <disciplina>_semana-<semanas>_<modo>.md
 ```
 
-Os `.md` de cada aba (Calendário, Projeto, Prova, Ponderadas) não são mais gerados automaticamente nessa pasta — eles saem sob demanda, um de cada vez, pelo botão "Exportar dados" de cada aba do `dashboard.html`, e o navegador os baixa na pasta de downloads padrão dele (não em `output/<turma>/`). O formato de cada um continua o mesmo descrito em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md).
+Os `.md` de cada aba (Calendário, Projeto, Prova, Ponderadas, Notas, Faltas) não são mais gerados automaticamente nessa pasta — eles saem sob demanda, um de cada vez, pelo botão "Exportar dados" de cada aba do `dashboard.html`, e o navegador os baixa na pasta de downloads padrão dele (não em `output/<turma>/`). O formato de cada um continua o mesmo descrito em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md).
 
 ## Estrutura do projeto
 

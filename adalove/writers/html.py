@@ -17,6 +17,7 @@ from adalove.config.paths import OUTPUT_DIR
 from adalove.config.subjects import SUBJECT_COLORS
 from adalove.models.activity import Activity
 from adalove.models.section_info import SectionInfo
+from adalove.models.student_status import StudentStatus
 from adalove.report.common import UNKNOWN_TURMA
 from adalove.report.markdown import render_exports
 from adalove.report.model import build_report
@@ -59,10 +60,11 @@ def _build_data(
     section: SectionInfo,
     teacher_subjects: dict[str, str],
     available_turmas: list[dict] | None = None,
+    student_status: StudentStatus | None = None,
 ) -> dict:
     """The report plus what only the dashboard needs: rendered HTML for rich
     text, subject colors, the turma switcher and the Markdown exports."""
-    report = build_report(activities, section, teacher_subjects)
+    report = build_report(activities, section, teacher_subjects, student_status=student_status)
     exports = render_exports(report)
 
     for sprint in report["projeto"]:
@@ -86,14 +88,21 @@ def write_html_dashboard(
     teacher_subjects: dict[str, str],
     output_dir: Path | None = None,
     available_turmas: list[dict] | None = None,
+    student_status: StudentStatus | None = None,
 ) -> Path:
     """Write a single <output_dir>/<turma>/dashboard.html (output_dir defaults
     to OUTPUT_DIR), overwritten on every run — an interactive, self-contained
     (no external assets, works straight off the filesystem) view of the
     module, with a per-tab "Exportar dados" button that downloads that tab's
     Markdown.
+
+    `student_status` (from the same /userdata response) feeds the Notas and
+    Faltas tabs' averages and absence percentage; without it those figures
+    show as unavailable.
     """
-    data = _build_data(activities, section, teacher_subjects, available_turmas=available_turmas)
+    data = _build_data(
+        activities, section, teacher_subjects, available_turmas=available_turmas, student_status=student_status
+    )
     # The JSON sits inside a <script type="application/json"> tag as inert
     # text, parsed via JSON.parse() in JS — never interpreted as markup or
     # code, so a caption containing "</script>" can't break out of the tag or

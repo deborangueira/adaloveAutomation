@@ -283,13 +283,31 @@ function runFirstShow(view) {
   const fn = firstShowHooks[view];
   if (!fn) return;
   delete firstShowHooks[view];
-  fn();
+  safeRender(view, fn);
+}
+
+// Each tab renders in isolation: an error in one (e.g. a DATA produced by
+// an older Python, still in memory in a long-running `adalove serve`) is
+// logged and flagged inside that tab, never blanks the others.
+const UNAVAILABLE_TEXT = 'Dados indisponíveis — reinicie o `adalove serve` e gere o dashboard novamente.';
+function safeRender(view, fn) {
+  try {
+    fn();
+  } catch (e) {
+    console.error(`Erro ao renderizar ${view || 'dashboard'}:`, e);
+    const root = view && document.getElementById(`view-${view}`);
+    if (root && !root.querySelector('.render-error')) {
+      const notice = emptyState(`Não foi possível exibir esta aba. ${UNAVAILABLE_TEXT}`);
+      notice.classList.add('render-error');
+      root.prepend(notice);
+    }
+  }
 }
 
 document.getElementById('turma-name').textContent = DATA.turma;
 document.getElementById('generated-at').textContent = DATA.generatedAt;
 
-(function renderTurmaSwitcher() {
+safeRender(null, function renderTurmaSwitcher() {
   const container = document.getElementById('turma-header-container');
   if (!container) return;
   const turmas = DATA.availableTurmas || [];
@@ -327,7 +345,7 @@ document.getElementById('generated-at').textContent = DATA.generatedAt;
   });
 
   container.appendChild(select);
-})();
+});
 
 
 // ── Resumo do módulo (transposto: semanas viram linhas) ───────────────────
@@ -380,7 +398,7 @@ const MODULE = (() => {
 })();
 const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
 
-(function renderModuleProgress() {
+safeRender(null, function renderModuleProgress() {
   const chip = document.getElementById('module-progress');
   const header = document.querySelector('header');
   let pct = 0;
@@ -396,9 +414,9 @@ const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
   }
   if (chip) chip.textContent = text;
   header.style.setProperty('--progress', `${pct}%`);
-})();
+});
 
-(function renderResumo() {
+safeRender('calendario', function renderResumo() {
   const root = document.getElementById('resumo-table');
 
   const header = el('div', 'week-summary-header');
@@ -433,10 +451,10 @@ const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
 
     root.appendChild(row);
   });
-})();
+});
 
 // ── Card de Hoje (Calendário) ──────────────────────────────────────────
-(function renderHojeCard() {
+safeRender('calendario', function renderHojeCard() {
   const card = document.getElementById('hoje-card');
   if (!card) return;
 
@@ -506,10 +524,10 @@ const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
     details.appendChild(linkList(books));
     card.appendChild(details);
   }
-})();
+});
 
 // ── Sprints (Calendário) ────────────────────────────────────────────────
-(function renderSprints() {
+safeRender('calendario', function renderSprints() {
   const root = document.getElementById('sprints');
   DATA.sprints.forEach(sprint => {
     const section = el('div', 'panel sprint-card');
@@ -551,10 +569,10 @@ const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
     section.appendChild(list);
     root.appendChild(section);
   });
-})();
+});
 
 // ── Projeto ──────────────────────────────────────────────────────────────
-(function renderProjeto() {
+safeRender('projeto', function renderProjeto() {
   const navRoot = document.getElementById('projeto-nav');
   const contentRoot = document.getElementById('projeto-content');
   if (!DATA.projeto.length) {
@@ -579,10 +597,10 @@ const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
   // the first render until the tab is actually visible, so the measurement
   // reflects real layout.
   onFirstShow('projeto', () => renderContent(DATA.projeto[0]));
-})();
+});
 
 // ── Prova ────────────────────────────────────────────────────────────────
-(function renderProva() {
+safeRender('prova', function renderProva() {
   const navRoot = document.getElementById('prova-nav');
   const contentRoot = document.getElementById('prova-content');
   if (!DATA.prova.length) {
@@ -668,10 +686,10 @@ const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
   });
 
   renderContent();
-})();
+});
 
 // ── Ponderadas ───────────────────────────────────────────────────────────
-(function renderPonderadas() {
+safeRender('ponderadas', function renderPonderadas() {
   const navRoot = document.getElementById('ponderadas-nav');
   const contentRoot = document.getElementById('ponderadas-content');
   if (!DATA.ponderadas.length) {
@@ -699,10 +717,264 @@ const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
   // Same reasoning as Projeto: defer the first render until the tab is
   // actually visible, since makeExpandable's overflow check needs real layout.
   onFirstShow('ponderadas', () => renderContent(DATA.ponderadas[0]));
-})();
+});
+
+// ── Notas / Faltas: helpers ────────────────────────────────────────────
+// pt-BR decimal comma; "—" when the API didn't send the value.
+function fmtNumber(value, decimals = 2) {
+  return value === null || value === undefined ? '—' : value.toFixed(decimals).replace('.', ',');
+}
+function fmtPercent(fraction) {
+  if (fraction === null || fraction === undefined) return '—';
+  return `${(fraction * 100).toFixed(1).replace(/\.0$/, '').replace('.', ',')}%`;
+}
+function fmtHours(hours) {
+  return `${String(Math.round(hours * 100) / 100).replace('.', ',')}h`;
+}
+
+// StatCard — one figure of a tab's summary row.
+function statCard({ label, value, detail, tone }) {
+  const card = el('div', 'panel stat-card');
+  if (tone) card.classList.add(`stat-card--${tone}`);
+  card.appendChild(el('p', 'panel-title', label));
+  card.appendChild(el('p', 'stat-value', value));
+  if (detail) card.appendChild(el('p', 'meta', detail));
+  return card;
+}
+
+// A view whose turma hides this data on Adalove: only the notice is shown.
+function showHiddenNotice(view, text) {
+  const root = document.getElementById(`view-${view}`);
+  root.innerHTML = '';
+  root.appendChild(emptyState(text));
+}
+
+// ── Notas ────────────────────────────────────────────────────────────────
+safeRender('notas', function renderNotas() {
+  const notas = DATA.notas;
+  if (!notas) {
+    showHiddenNotice('notas', UNAVAILABLE_TEXT);
+    return;
+  }
+  if (notas.hidden) {
+    showHiddenNotice('notas', 'Esta turma oculta as notas na Adalove.');
+    return;
+  }
+
+  const s = notas.summary;
+  const summary = document.getElementById('notas-summary');
+  summary.appendChild(statCard({
+    label: 'Média parcial',
+    value: fmtNumber(s.evaluationResult),
+    detail: 'Sobre o peso total do módulo',
+  }));
+  summary.appendChild(statCard({
+    label: 'Média do avaliado',
+    value: fmtNumber(s.doneEvaluationResult),
+    detail: 'Só atividades que já têm nota',
+  }));
+  summary.appendChild(statCard({
+    label: 'Avaliadas',
+    value: `${s.gradedCount} de ${s.totalCount}`,
+    detail: 'Atividades avaliativas com nota',
+  }));
+  summary.appendChild(statCard({
+    label: 'Peso avaliado',
+    value: `${s.gradedWeight} de ${s.totalWeight}`,
+    detail: 'Pontos já avaliados / total',
+  }));
+
+  const navRoot = document.getElementById('notas-nav');
+  const contentRoot = document.getElementById('notas-content');
+  if (!notas.groups.length) {
+    contentRoot.appendChild(emptyState('Nenhuma atividade avaliativa encontrada.'));
+    return;
+  }
+
+  // Ponderadas read best by disciplina (each has its own eixo); everything
+  // else follows the module's weeks.
+  const subLabel = (group, item) => (group.key === 'ponderadas'
+    ? (item.subject || item.axis || 'Sem disciplina')
+    : `Semana ${String(item.week).padStart(2, '0')}`);
+
+  function renderContent(group) {
+    contentRoot.innerHTML = '';
+    const panel = el('div', 'panel');
+    const head = el('div', 'sprint-card-head');
+    head.appendChild(el('h3', null, group.label));
+    head.appendChild(el('span', 'meta',
+      `${group.gradedCount} de ${group.totalCount} avaliadas · ${group.gradedWeight} de ${group.totalWeight} pontos · média do avaliado ${fmtNumber(group.average)}`));
+    panel.appendChild(head);
+
+    const items = group.key === 'ponderadas'
+      ? [...group.items].sort((a, b) => subLabel(group, a).localeCompare(subLabel(group, b), 'pt-BR') || a.week - b.week)
+      : group.items;
+
+    const list = el('ul', 'encontros grade-list');
+    let prev = null;
+    items.forEach(item => {
+      const sub = subLabel(group, item);
+      if (sub !== prev) list.appendChild(el('li', 'week-label', sub));
+      prev = sub;
+
+      const li = el('li');
+      const color = subjectColor(item.subject);
+      if (color) li.style.setProperty('--subject', color);
+      if (item.grade === null) li.classList.add('pending');
+
+      li.appendChild(el('span', 'week-pill', String(item.week)));
+      const main = el('div', 'grade-main');
+      const title = el('span', 'title', sentenceCase(item.title));
+      title.title = item.title;
+      main.appendChild(title);
+      const meta = [item.axis && group.key === 'ponderadas' ? item.axis : null, item.professor].filter(Boolean).join(' · ');
+      if (meta) main.appendChild(el('span', 'meta', meta));
+      li.appendChild(main);
+
+      const pill = el('span', 'weight-pill');
+      pill.appendChild(el('strong', null, String(item.weight)));
+      pill.appendChild(document.createTextNode(item.weight === 1 ? 'ponto' : 'pontos'));
+      li.appendChild(pill);
+
+      const grade = el('span', item.grade === null ? 'grade-chip pending' : 'grade-chip',
+        item.grade === null ? 'Pendente' : fmtNumber(item.grade));
+      if (item.makeup) grade.title = 'Nota de prova substitutiva';
+      li.appendChild(grade);
+      list.appendChild(li);
+    });
+    panel.appendChild(list);
+    contentRoot.appendChild(panel);
+  }
+
+  navList(navRoot, notas.groups, {
+    label: 'Avaliações',
+    getLabel: g => `${g.label} (${g.gradedCount}/${g.totalCount})`,
+    onSelect: renderContent,
+  });
+  renderContent(notas.groups[0]);
+});
+
+// ── Faltas ───────────────────────────────────────────────────────────────
+safeRender('faltas', function renderFaltas() {
+  const faltas = DATA.faltas;
+  if (!faltas) {
+    showHiddenNotice('faltas', UNAVAILABLE_TEXT);
+    return;
+  }
+  if (faltas.hidden) {
+    showHiddenNotice('faltas', 'Esta turma oculta a frequência na Adalove.');
+    return;
+  }
+
+  const s = faltas.summary;
+  const summary = document.getElementById('faltas-summary');
+  const over = s.absencesPercentage !== null && s.absencesPercentage >= s.limit;
+  const pctCard = statCard({
+    label: 'Faltas',
+    value: `${fmtPercent(s.absencesPercentage)} de ${fmtPercent(s.limit)}`,
+    detail: s.remaining === null ? 'Percentual indisponível'
+      : over ? 'Limite de faltas atingido' : `Restam ${fmtPercent(s.remaining)} até o limite`,
+    tone: over ? 'danger' : null,
+  });
+  if (s.absencesPercentage !== null) {
+    const meter = el('div', 'absence-meter');
+    meter.title = `${fmtPercent(s.absencesPercentage)} de ${fmtPercent(s.limit)}`;
+    const fill = el('span');
+    fill.style.width = `${Math.min(100, (s.absencesPercentage / s.limit) * 100)}%`;
+    meter.appendChild(fill);
+    pctCard.insertBefore(meter, pctCard.lastChild);
+  }
+  summary.appendChild(pctCard);
+  summary.appendChild(statCard({
+    label: 'Períodos com falta',
+    value: s.hasHours ? `${s.missedPeriods} · ${fmtHours(s.missedHours)}` : String(s.missedPeriods),
+    detail: `De ${s.launchedPeriods} períodos lançados${s.hasHours ? ` (${fmtHours(s.launchedHours)})` : ''}`,
+  }));
+  summary.appendChild(statCard({
+    label: 'Encontros com falta',
+    value: `${s.encontrosComFalta} de ${s.encontrosLancados}`,
+    detail: `Encontros lançados (${s.totalEncontros} no total)`,
+  }));
+  if (s.encontrosComAbono) {
+    summary.appendChild(statCard({
+      label: 'Abonos',
+      value: String(s.encontrosComAbono),
+      detail: s.encontrosComAbono === 1 ? 'Encontro com abono' : 'Encontros com abono',
+    }));
+  }
+
+  const contentRoot = document.getElementById('faltas-content');
+  const filterRoot = document.getElementById('faltas-filter');
+  if (!faltas.encontros.length) {
+    filterRoot.style.display = 'none';
+    contentRoot.appendChild(emptyState('Nenhum encontro encontrado.'));
+    return;
+  }
+  document.getElementById('faltas-legend').textContent = s.hasHours
+    ? `Cada encontro tem ${faltas.encontros[0].periods.length} períodos (${faltas.encontros[0].periods.map(p => fmtHours(p.hours)).join(' + ')}). — = não lançado.`
+    : '— = período ainda não lançado.';
+
+  const PERIOD_TEXT = { presente: 'Presente', falta: 'Falta', pendente: 'Não lançado' };
+  let onlyAbsences = false;
+
+  function periodChip(p, abonado) {
+    const chip = el('span', `period-chip ${p.status}`);
+    chip.textContent = p.status === 'presente' ? `P${p.index} ✓` : p.status === 'falta' ? `P${p.index} falta` : `P${p.index} —`;
+    const text = PERIOD_TEXT[p.status] || `Registro ${p.code}`;
+    chip.title = `Período ${p.index}${p.hours ? ` (${fmtHours(p.hours)})` : ''}: ${text}${p.status === 'falta' && abonado ? ' (encontro com abono)' : ''}`;
+    return chip;
+  }
+
+  function render() {
+    contentRoot.innerHTML = '';
+    const shown = faltas.encontros.filter(e => !onlyAbsences || e.missedPeriods);
+    if (!shown.length) {
+      contentRoot.appendChild(emptyState('Nenhuma falta registrada.'));
+      return;
+    }
+    const list = el('ul', 'encontros attendance-list');
+    let prevWeek = null;
+    shown.forEach(e => {
+      if (e.week && e.week !== prevWeek) list.appendChild(el('li', 'week-label', `Semana ${e.week}`));
+      prevWeek = e.week;
+      const li = el('li');
+      const color = subjectColor(e.subject);
+      if (color) li.style.setProperty('--subject', color);
+      if (e.missedPeriods) li.classList.add('has-absence');
+      else if (!e.launched) li.classList.add('past');
+
+      const dateSpan = el('span', 'date', friendlyDate(e.date));
+      dateSpan.title = e.date;
+      li.appendChild(dateSpan);
+      if (e.label) li.appendChild(badge(e.label, e.subject));
+      const titleSpan = el('span', 'title', e.title);
+      titleSpan.title = e.title;
+      li.appendChild(titleSpan);
+
+      if (e.allowance) {
+        const tag = el('span', 'allowance-tag', 'Abono');
+        tag.title = [e.allowance.type, e.allowance.period && `Período: ${e.allowance.period}`, e.allowance.reason,
+          e.allowance.ticket && `Chamado ${e.allowance.ticket}`].filter(Boolean).join(' — ');
+        li.appendChild(tag);
+      }
+      const periods = el('span', 'periods');
+      e.periods.forEach(p => periods.appendChild(periodChip(p, !!e.allowance)));
+      li.appendChild(periods);
+      list.appendChild(li);
+    });
+    contentRoot.appendChild(list);
+  }
+
+  const filterButtons = [...filterRoot.querySelectorAll('button')];
+  setupTablist(filterRoot, filterButtons, {
+    label: 'Filtrar encontros',
+    onSelect: i => { onlyAbsences = filterButtons[i].dataset.filter === 'faltas'; render(); },
+  });
+  render();
+});
 
 // ── Turma ────────────────────────────────────────────────────────────────
-(function renderTurma() {
+safeRender('turma', function renderTurma() {
   const info = DATA.turmaInfo;
   document.getElementById('turma-caption').textContent = info.caption || DATA.turma;
 
@@ -743,7 +1015,7 @@ const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
       list.appendChild(li);
     });
   }
-})();
+});
 
 // ── Tabs ─────────────────────────────────────────────────────────────────
 const tabs = [...document.querySelectorAll('.tab')];
@@ -770,6 +1042,17 @@ setupTablist(document.querySelector('.tabs'), tabs, {
 // ── Exportar dados ───────────────────────────────────────────────────────
 // The Markdown is rendered in Python (adalove/report/markdown.py) and
 // embedded in DATA.exports; the page only hands it to the browser.
-document.getElementById('export-calendario').addEventListener('click', () => downloadText('calendario.md', DATA.exports.calendario));
-document.getElementById('export-projeto').addEventListener('click', () => downloadText('projeto.md', DATA.exports.projeto));
-document.getElementById('export-ponderadas').addEventListener('click', () => downloadText('ponderadas.md', DATA.exports.ponderadas));
+// An export missing from DATA (older Python generating the page) disables
+// its button instead of downloading "undefined".
+function wireExport(tab, filename) {
+  const btn = document.getElementById(`export-${tab}`);
+  if (!btn) return;
+  const content = (DATA.exports || {})[tab];
+  if (typeof content !== 'string') {
+    btn.disabled = true;
+    btn.title = UNAVAILABLE_TEXT;
+    return;
+  }
+  btn.addEventListener('click', () => downloadText(filename, content));
+}
+['calendario', 'projeto', 'ponderadas', 'notas', 'faltas'].forEach(tab => wireExport(tab, `${tab}.md`));

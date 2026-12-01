@@ -8,6 +8,7 @@ rules for what goes in each section live in exactly one place.
 from collections import defaultdict
 from datetime import date
 
+from adalove.config.subjects import AXIS_TO_SUBJECT
 from adalove.filters.activity import (
     ENCONTRO_LABELS,
     get_autoestudos,
@@ -18,6 +19,7 @@ from adalove.filters.activity import (
 )
 from adalove.models.activity import Activity
 from adalove.models.section_info import SectionInfo
+from adalove.models.student_status import MAX_ABSENCE, StudentStatus
 from adalove.report.common import (
     INSTRUCAO_LABEL,
     NAO_PRESENTE,
@@ -32,6 +34,12 @@ from adalove.report.common import (
 
 # Adalove's "Autoestudo" card category — see filters/activity.py.
 _AUTOESTUDO_TYPE = 11
+# Project artifact cards — see filters/activity.py.
+_PROJECT_ARTIFACT_TYPE = 21
+
+# attendanceN codes on encontro cards.
+_PRESENTE = 10
+_FALTA = 0
 
 
 def build_resumo(
@@ -249,13 +257,205 @@ def build_ponderadas(ponderadas: list[Activity], subjects_by_teacher: dict[str, 
     ]
 
 
+# ── Notas ────────────────────────────────────────────────────────────────
+
+# Graded activities split by what kind of card they are. The Prova do
+# Módulo is an encontro card (type 1) with a weight; everything weighted that
+# doesn't fit the known kinds lands in "outras" instead of being dropped.
+_NOTAS_GROUPS = (
+    ("prova", "Prova"),
+    ("projeto", "Artefatos de projeto"),
+    ("ponderadas", "Ponderadas"),
+    ("outras", "Outras avaliações"),
+)
+
+
+def _notas_group(a: Activity) -> str:
+    if a.type in ENCONTRO_LABELS:
+        return "prova"
+    if a.type == _PROJECT_ARTIFACT_TYPE:
+        return "projeto"
+    if a.type == _AUTOESTUDO_TYPE:
+        return "ponderadas"
+    return "outras"
+
+
+def _weighted_average(acts: list[Activity]) -> float | None:
+    """Σ peso × nota / Σ peso over what's already graded — the same rule the
+    API's doneEvaluationResult follows over the whole module."""
+    graded = [a for a in acts if a.has_grade]
+    weight = sum(a.grade_weight for a in graded)
+    if not weight:
+        return None
+    return round(sum(a.grade_weight * a.grade_result for a in graded) / weight, 2)
+
+
+def _notas_counts(acts: list[Activity]) -> dict:
+    graded = [a for a in acts if a.has_grade]
+    return {
+        "gradedCount": len(graded),
+        "totalCount": len(acts),
+        "gradedWeight": sum(a.grade_weight for a in graded),
+        "totalWeight": sum(a.grade_weight for a in acts),
+        "average": _weighted_average(acts),
+    }
+
+
+def build_notas(
+    activities: list[Activity],
+    section: SectionInfo,
+    subjects_by_teacher: dict[str, str],
+    student_status: StudentStatus | None = None,
+) -> dict:
+    """Every graded (gradeWeight > 0) activity with its result, grouped by
+    kind (Prova / projeto / ponderadas), plus the module-wide averages the
+    API already computes. A turma that hides grades gets only the flag."""
+    if section.hide_grades:
+        return {"hidden": True, "summary": None, "groups": []}
+
+    graded_acts = sorted(
+        (a for a in activities if a.grade_weight > 0),
+        key=lambda a: (a.folder_number, a.date, a.sort),
+    )
+    by_group: dict[str, list[Activity]] = defaultdict(list)
+    for a in graded_acts:
+        by_group[_notas_group(a)].append(a)
+
+    groups = []
+    for key, label in _NOTAS_GROUPS:
+        acts = by_group.get(key, [])
+        if not acts:
+            continue
+        groups.append({
+            "key": key,
+            "label": label,
+            **_notas_counts(acts),
+            "items": [
+                {
+                    "title": a.caption.strip(),
+                    "week": a.folder_number,
+                    "date": format_date(a.date),
+                    "weight": a.grade_weight,
+                    "grade": a.grade_result if a.has_grade else None,
+                    "axis": a.axis_caption or None,
+                    # Same source as the Ponderadas tab (teacher → subject),
+                    # with the card's own eixo as fallback.
+                    "subject": (
+                        subjects_by_teacher.get(a.professor_name, "")
+                        or AXIS_TO_SUBJECT.get(a.axis_caption, "")
+                        or None
+                    ) if key == "ponderadas" else None,
+                    "professor": a.professor_name or None,
+                    "makeup": a.is_makeup_exam_grade,
+                }
+                for a in acts
+            ],
+        })
+
+    summary = _notas_counts(graded_acts)
+    summary.pop("average")
+    summary["evaluationResult"] = student_status.evaluation_result if student_status else None
+    summary["doneEvaluationResult"] = student_status.done_evaluation_result if student_status else None
+    return {"hidden": False, "summary": summary, "groups": groups}
+
+
+# ── Faltas ───────────────────────────────────────────────────────────────
+
+def _attendance_status(code: int) -> str:
+    if code == _PRESENTE:
+        return "presente"
+    if code == _FALTA:
+        return "falta"
+    if code < 0:
+        return "pendente"
+    # Not seen in real data; kept visible instead of guessing a meaning.
+    return "outro"
+
+
+def _allowance(a: Activity) -> dict | None:
+    if not a.has_absence_allowance:
+        return None
+    return {
+        "type": a.absence_allowance_type_name or a.absence_allowance_type or None,
+        "reason": a.absence_allowance_reason or None,
+        "period": a.absence_period or None,
+        "ticket": a.ticket_number or None,
+    }
+
+
+def build_faltas(
+    activities: list[Activity],
+    section: SectionInfo,
+    subjects_by_teacher: dict[str, str],
+    student_status: StudentStatus | None = None,
+) -> dict:
+    """Attendance per encontro and period (attendance1..3 × sectionHours),
+    by date, plus the API's absence percentage against the 20% limit. A
+    turma that hides attendance gets only the flag."""
+    if section.hide_attendance:
+        return {"hidden": True, "summary": None, "encontros": []}
+
+    hours = list(section.period_hours)
+    # Periods with 0h don't exist in this turma — unless no hours came at
+    # all, in which case every period is shown (without hours).
+    periods_used = [i for i, h in enumerate(hours) if h > 0] or [0, 1, 2]
+
+    encontros = []
+    for a in sorted(get_encontros(activities), key=lambda a: a.date):
+        periods = [
+            {"index": i + 1, "status": _attendance_status(a.attendance[i]), "code": a.attendance[i], "hours": hours[i]}
+            for i in periods_used
+        ]
+        missed = [p for p in periods if p["status"] == "falta"]
+        if ENCONTRO_LABELS.get(a.type) == INSTRUCAO_LABEL:
+            subject = subjects_by_teacher.get(a.professor_name, "") or None
+            label, title = subject or INSTRUCAO_LABEL, a.caption.strip()
+        else:
+            subject, label, title = None, ENCONTRO_LABELS.get(a.type, ""), short_projeto_title(a.caption)
+        encontros.append({
+            "date": format_date(a.date),
+            "week": a.folder_number,
+            "subject": subject,
+            "label": label,
+            "title": title,
+            "professor": a.professor_name or None,
+            "periods": periods,
+            "missedPeriods": len(missed),
+            "missedHours": sum(p["hours"] for p in missed),
+            "launched": any(p["status"] != "pendente" for p in periods),
+            "allowance": _allowance(a),
+        })
+
+    all_periods = [p for e in encontros for p in e["periods"]]
+    launched = [p for p in all_periods if p["status"] != "pendente"]
+    pct = student_status.absences_percentage if student_status else None
+    summary = {
+        "absencesPercentage": pct,
+        "limit": MAX_ABSENCE,
+        "remaining": max(0.0, MAX_ABSENCE - pct) if pct is not None else None,
+        "missedPeriods": sum(e["missedPeriods"] for e in encontros),
+        "missedHours": sum(e["missedHours"] for e in encontros),
+        "launchedPeriods": len(launched),
+        "launchedHours": sum(p["hours"] for p in launched),
+        "encontrosComFalta": sum(1 for e in encontros if e["missedPeriods"]),
+        "encontrosLancados": sum(1 for e in encontros if e["launched"]),
+        "totalEncontros": len(encontros),
+        "encontrosComAbono": sum(1 for e in encontros if e["allowance"]),
+        "hasHours": any(h > 0 for h in hours),
+    }
+    return {"hidden": False, "summary": summary, "encontros": encontros}
+
+
 def build_report(
     activities: list[Activity],
     section: SectionInfo,
     teacher_subjects: dict[str, str],
     today: date | None = None,
+    student_status: StudentStatus | None = None,
 ) -> dict:
-    """Every section of the module report, ready to render."""
+    """Every section of the module report, ready to render. Without a
+    student_status, Notas/Faltas still list activities but their API-side
+    figures (médias, percentual de faltas) come out as None."""
     encontros = get_encontros(activities)
     ponderadas = get_ponderadas(activities)
     artifacts = get_project_artifacts(activities)
@@ -278,4 +478,6 @@ def build_report(
         "projeto": build_projeto(artifacts),
         "prova": build_prova([a for a in activities if a.folder_number in PROVA_WEEKS], teacher_subjects),
         "ponderadas": build_ponderadas(ponderadas, subjects_by_teacher),
+        "notas": build_notas(activities, section, subjects_by_teacher, student_status),
+        "faltas": build_faltas(activities, section, subjects_by_teacher, student_status),
     }

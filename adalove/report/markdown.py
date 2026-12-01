@@ -126,12 +126,134 @@ def prova_slug(name: str) -> str:
     return name.lower().replace(" ", "-")
 
 
+def format_number(value: float | None, decimals: int = 2) -> str:
+    """pt-BR decimal comma; "—" for a value the API didn't send."""
+    if value is None:
+        return "—"
+    return f"{value:.{decimals}f}".replace(".", ",")
+
+
+def format_percent(fraction: float | None) -> str:
+    if fraction is None:
+        return "—"
+    return f"{fraction * 100:.1f}".rstrip("0").rstrip(".").replace(".", ",") + "%"
+
+
+def format_hours(hours: float) -> str:
+    return f"{hours:g}".replace(".", ",") + "h"
+
+
+def _cell(text: str) -> str:
+    return (text or "").replace("|", "\\|").replace("\n", " ")
+
+
+NOTAS_HIDDEN = "Esta turma oculta as notas na Adalove."
+FALTAS_HIDDEN = "Esta turma oculta a frequência na Adalove."
+
+_PERIOD_LABELS = {"presente": "Presente", "falta": "**Falta**", "pendente": "—"}
+
+
+def render_notas(report: dict) -> str:
+    notas = report["notas"]
+    lines = _header("Notas", report["generatedAt"])
+    if notas["hidden"]:
+        return "\n".join(lines + [f"> {NOTAS_HIDDEN}", ""])
+
+    s = notas["summary"]
+    lines += [
+        "## Resumo",
+        "",
+        f"- **Média parcial (sobre o módulo inteiro):** {format_number(s['evaluationResult'])}",
+        f"- **Média do que já foi avaliado:** {format_number(s['doneEvaluationResult'])}",
+        f"- **Atividades avaliadas:** {s['gradedCount']} de {s['totalCount']}",
+        f"- **Peso avaliado:** {s['gradedWeight']} de {s['totalWeight']} pontos",
+        "",
+    ]
+    for group in notas["groups"]:
+        lines += [
+            f"## {group['label']}",
+            "",
+            f"> {group['gradedCount']} de {group['totalCount']} avaliadas · "
+            f"{group['gradedWeight']} de {group['totalWeight']} pontos · "
+            f"média do avaliado: {format_number(group['average'])}",
+            "",
+            "| Semana | Atividade | Peso | Nota | Professor / eixo |",
+            "|---|---|---|---|---|",
+        ]
+        for item in group["items"]:
+            grade = format_number(item["grade"]) if item["grade"] is not None else "Pendente"
+            if item["makeup"]:
+                grade += " (substitutiva)"
+            who = " · ".join(x for x in (item["subject"] or item["axis"], item["professor"]) if x)
+            lines.append(
+                f"| {item['week']:02d} | {_cell(item['title'])} | {item['weight']} | {grade} | {_cell(who)} |"
+            )
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _allowance_text(allowance: dict | None) -> str:
+    if not allowance:
+        return ""
+    parts = [allowance["type"] or "Abono"]
+    if allowance["period"]:
+        parts.append(f"período: {allowance['period']}")
+    if allowance["reason"]:
+        parts.append(allowance["reason"])
+    if allowance["ticket"]:
+        parts.append(f"chamado {allowance['ticket']}")
+    return " — ".join(parts)
+
+
+def render_faltas(report: dict) -> str:
+    faltas = report["faltas"]
+    lines = _header("Faltas", report["generatedAt"])
+    if faltas["hidden"]:
+        return "\n".join(lines + [f"> {FALTAS_HIDDEN}", ""])
+
+    s = faltas["summary"]
+    remaining = f" — restam {format_percent(s['remaining'])}" if s["remaining"] is not None else ""
+    missed = f"{s['missedPeriods']}"
+    launched = f"{s['launchedPeriods']}"
+    if s["hasHours"]:
+        missed += f" ({format_hours(s['missedHours'])})"
+        launched += f" ({format_hours(s['launchedHours'])})"
+    lines += [
+        "## Resumo",
+        "",
+        f"- **Faltas:** {format_percent(s['absencesPercentage'])} (limite {format_percent(s['limit'])}{remaining})",
+        f"- **Períodos com falta:** {missed} de {launched} lançados",
+        f"- **Encontros com falta:** {s['encontrosComFalta']} de {s['encontrosLancados']} lançados "
+        f"({s['totalEncontros']} no total)",
+    ]
+    if s["encontrosComAbono"]:
+        lines.append(f"- **Encontros com abono:** {s['encontrosComAbono']}")
+    lines.append("")
+
+    if not faltas["encontros"]:
+        return "\n".join(lines)
+
+    period_count = len(faltas["encontros"][0]["periods"])
+    headers = ["Data", "Semana", "Encontro"] + [f"P{i + 1}" for i in range(period_count)] + ["Abono"]
+    lines += ["## Encontros", "", "| " + " | ".join(headers) + " |", "|" + "|".join(["---"] * len(headers)) + "|"]
+    for e in faltas["encontros"]:
+        title = f"{e['label']} — {e['title']}" if e["label"] and e["label"] != e["title"] else e["title"]
+        cells = [e["date"], f"{e['week']:02d}", _cell(title)]
+        cells += [_PERIOD_LABELS.get(p["status"], f"Registro {p['code']}") for p in e["periods"]]
+        cells.append(_cell(_allowance_text(e["allowance"])))
+        lines.append("| " + " | ".join(cells) + " |")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def render_exports(report: dict) -> dict:
     """Every tab's Markdown export, keyed the way the dashboard looks them up."""
     return {
         "calendario": render_calendario(report),
         "projeto": render_projeto(report),
         "ponderadas": render_ponderadas(report),
+        "notas": render_notas(report),
+        "faltas": render_faltas(report),
         "prova": {s["name"]: render_prova_subject(s, report["generatedAt"]) for s in report["prova"]},
     }
 

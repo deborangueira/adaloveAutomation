@@ -1,6 +1,8 @@
 import pytest
+from adalove.api.client import UserData
 from adalove.models.activity import Activity
 from adalove.models.section_info import SectionInfo
+from adalove.models.student_status import StudentStatus
 from cli.server import create_app
 
 
@@ -47,6 +49,14 @@ class _FakeClient:
 
     def fetch_section_overview(self):
         return self._section, self._activities
+
+    def fetch_userdata(self):
+        return UserData(
+            section=self._section,
+            activities=self._activities,
+            student_status=StudentStatus(0.0, 0, 0.0, 0.0),
+            section_date=self._section.section_date,
+        )
 
     def fetch_sections(self):
         return [
