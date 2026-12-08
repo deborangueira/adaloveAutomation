@@ -23,9 +23,16 @@ from adalove.report.markdown import render_exports
 from adalove.report.model import build_report
 
 _ASSETS_DIR = Path(__file__).parent / "html_assets"
-# Plus Jakarta Sans (SIL OFL 1.1, see html_assets/fonts/OFL.txt), latin
-# subset, one variable file covering every weight.
-_FONT_FILE = _ASSETS_DIR / "fonts" / "plus-jakarta-sans-latin-wght.woff2"
+# Overpass and Overpass Mono (SIL OFL 1.1, see html_assets/fonts/OFL.txt):
+# variable-weight woff2 files split into the latin and latin-ext subsets,
+# matched by the unicode-range of each @font-face in style.css. Each
+# placeholder in style.css is replaced by that file as a data: URI.
+_FONT_FILES = {
+    "__FONT_OVERPASS_LATIN__": _ASSETS_DIR / "fonts" / "overpass-latin.woff2",
+    "__FONT_OVERPASS_LATIN_EXT__": _ASSETS_DIR / "fonts" / "overpass-latin-ext.woff2",
+    "__FONT_OVERPASS_MONO_LATIN__": _ASSETS_DIR / "fonts" / "overpass-mono-latin.woff2",
+    "__FONT_OVERPASS_MONO_LATIN_EXT__": _ASSETS_DIR / "fonts" / "overpass-mono-latin-ext.woff2",
+}
 
 _BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
 
@@ -125,10 +132,11 @@ def _render_template(data_json: str) -> str:
     template = (_ASSETS_DIR / "template.html").read_text(encoding="utf-8")
     style = (_ASSETS_DIR / "style.css").read_text(encoding="utf-8").rstrip("\n")
     script = (_ASSETS_DIR / "script.js").read_text(encoding="utf-8").rstrip("\n")
-    # The font is embedded as a data: URI for the same reason — the page is
-    # opened from the filesystem, often offline, so it can't fetch it.
-    font_b64 = base64.b64encode(_FONT_FILE.read_bytes()).decode("ascii")
-    style = style.replace("__FONT_URL__", f"data:font/woff2;base64,{font_b64}")
+    # The fonts are embedded as data: URIs for the same reason — the page is
+    # opened from the filesystem, often offline, so it can't fetch them.
+    for placeholder, font_file in _FONT_FILES.items():
+        font_b64 = base64.b64encode(font_file.read_bytes()).decode("ascii")
+        style = style.replace(placeholder, f"data:font/woff2;base64,{font_b64}")
     return (
         template
         .replace("__STYLE__", style)

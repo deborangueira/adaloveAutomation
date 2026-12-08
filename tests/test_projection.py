@@ -401,20 +401,22 @@ def test_simulator_recomputes_and_persists(tmp_path):
         page.goto(path.as_uri())
         page.click('.tab[data-view="notas"]')
         sim = page.locator("#notas-projection .simulator")
-        assert "5,75" in sim.inner_text()  # default: meta 7, participação B
+        headline = page.locator("#notas-headline")
+        assert "Você precisa de 5,75" in headline.inner_text()  # default: meta 7, participação B
 
         sim.get_by_role("tab", name="E", exact=True).click()
-        # (7/0.85 × 100 − 585) / 20 ≈ 11,9 → impossível, clamped to 10
-        assert "Impossível" in sim.inner_text()
+        # (7/0.85 × 100 − 585) / 20 ≈ 11,9 → impossível
+        assert headline.inner_text().startswith("Nem 10 na")
+        assert "Média final projetada" in sim.inner_text()
 
         page.reload()
         page.click('.tab[data-view="notas"]')
-        assert "Impossível" in page.locator("#notas-projection .simulator").inner_text()
+        assert page.locator("#notas-headline").inner_text().startswith("Nem 10 na")
         page.click(".simulator-reset")
-        assert "5,75" in page.locator("#notas-projection .simulator").inner_text()
+        assert "Você precisa de 5,75" in page.locator("#notas-headline").inner_text()
 
         page.click('.tab[data-view="faltas"]')
-        assert "Check-ins restantes" in page.locator("#faltas-summary").text_content()
+        assert "Ainda dá para faltar" in page.locator("#faltas-summary").text_content()
         assert errors == []
         browser.close()
 
@@ -455,8 +457,9 @@ def test_old_data_without_projection_or_budget_still_renders(tmp_path):
         assert page.locator("#notas-summary .metric-card").count() == 2
         page.click('.tab[data-view="faltas"]')
         summary = page.locator("#faltas-summary").text_content()
-        assert "Check-ins restantes" not in summary
-        assert "% de faltas" in summary
+        assert "Ainda dá para faltar" not in summary
+        assert "de faltas, com limite de 20%" in summary
+        assert page.locator("#notas-headline").is_hidden()  # no projection, no headline
         assert page.locator("#faltas-days .cal-day").count() == len(data["faltas"]["encontros"])
         assert page.locator(".render-error").count() == 0
         assert errors == []

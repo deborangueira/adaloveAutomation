@@ -1,7 +1,8 @@
-"""Aba Faltas: hero com check-ins restantes (número + um bloco por dia
-completo) e medidor semicircular de % de faltas com a marca de 20%; na
-lateral, a presença por dia num calendário semana × dia da semana, com uma
-marca por chamada. Tudo vem do JSON do report (build_faltas / absence_budget)."""
+"""Aba Faltas: a frase-manchete com os check-ins restantes (e quantos dias
+completos isso dá) e a régua de % de faltas de 0 a 25% com a marca de 20%;
+na lateral, a presença por dia num calendário semana × dia da semana, com
+uma letra por chamada (só o F em vermelho). Tudo vem do JSON do report
+(build_faltas / absence_budget)."""
 
 import dataclasses
 import json
@@ -62,9 +63,13 @@ def _marks_fit_their_cells(page):
     })""")
 
 
-# ── Hero: check-ins restantes ────────────────────────────────────────────
+# ── Manchete: check-ins restantes ────────────────────────────────────────
 
-def test_uniform_weights_number_day_blocks_and_gauge(tmp_path, browser):
+def _headline(page):
+    return _metric(page, "restantes").locator(".faltas-headline")
+
+
+def test_uniform_weights_headline_and_ruler(tmp_path, browser):
     # 10 encontros × 3 × 2h = 60h → máx 12h = 6 check-ins; 2 faltas → restam 4 (8h = 1 dia de 6h + 1 check-in).
     status = dataclasses.replace(STATUS, absences_percentage=0.07)
     path = write_html_dashboard(encontros(10, missed=[(0, 0), (1, 2)]), section(hours=(2, 2, 2)), {}, tmp_path,
@@ -74,57 +79,56 @@ def test_uniform_weights_number_day_blocks_and_gauge(tmp_path, browser):
     sections = page.locator("#faltas-summary > section")
     assert [sections.nth(i).get_attribute("data-metric") for i in range(sections.count())] == ["restantes", "percentual"]
     a, b = sections.nth(0).bounding_box(), sections.nth(1).bounding_box()
-    assert a["y"] == b["y"] and b["x"] >= a["x"] + a["width"] - 1  # side by side
+    assert b["y"] >= a["y"] + a["height"] - 1  # the sentence first, the ruler below it
 
     budget = _metric(page, "restantes")
+    assert _headline(page).inner_text() == "Ainda dá para faltar 4 check-ins, ou 1 dia completo."
     assert budget.locator(".budget-number").inner_text() == "4"
-    strip = budget.locator(".day-blocks")
-    assert strip.get_attribute("aria-hidden") == "true"
-    assert strip.locator(".day-block:not(.is-partial)").count() == 1
-    assert strip.locator(".day-block:not(.is-partial) .day-slot").count() == 3
-    assert strip.locator(".day-block.is-partial .day-slot").count() == 1  # the 4th check-in
+    # The number is data: mono, and the blue pen ("agora").
+    assert "Mono" in budget.locator(".budget-number").evaluate("e => getComputedStyle(e).fontFamily")
     days = budget.locator(".budget-days")
     assert days.inner_text() == "ou 1 dia completo"
     assert "(6h)" in days.get_attribute("title")
+    assert page.locator(".day-block, .day-blocks, svg.gauge").count() == 0  # no decoration left
 
-    gauge = _metric(page, "percentual").locator("svg.gauge")
-    assert gauge.get_attribute("role") == "img"
-    assert gauge.get_attribute("aria-label") == "7% de faltas, limite de 20%"
-    assert "gauge--ok" in gauge.get_attribute("class")
-    assert gauge.locator(".gauge-number").text_content() == "7%"
-    assert gauge.locator(".gauge-of").text_content() == "de 20%"
-    assert gauge.locator(".gauge-limit-label").text_content() == "20%"
-    assert gauge.locator(".gauge-value").count() == 1
-    assert _metric(page, "percentual").locator(".gauge-detail, .faltas-warning").count() == 0
+    ruler = _metric(page, "percentual").locator(".ruler")
+    assert ruler.get_attribute("role") == "img"
+    assert ruler.get_attribute("aria-label") == "7% de faltas, limite de 20%"
+    assert "ruler--ok" in ruler.get_attribute("class")
+    assert _metric(page, "percentual").locator(".ruler-reading").inner_text() == "7% de faltas, com limite de 20%"
+    assert _metric(page, "percentual").locator(".ruler-number").text_content() == "7%"
+    assert ruler.locator(".ruler-limit-label").text_content() == "20%"
+    assert ruler.locator(".ruler-value").count() == 1
+    # The value bar ends at 7/25 of the scale; the limit mark sits at 20/25.
+    track = ruler.locator(".ruler-track").bounding_box()
+    assert ruler.locator(".ruler-value").bounding_box()["width"] == pytest.approx(track["width"] * 0.28, abs=1.5)
+    limit = ruler.locator(".ruler-limit").bounding_box()
+    assert limit["x"] + limit["width"] / 2 == pytest.approx(track["x"] + track["width"] * 0.8, abs=1.5)
+    assert _metric(page, "percentual").locator(".ruler-detail, .faltas-warning").count() == 0
 
     assert page.locator("#faltas-note").is_hidden()  # no abono
     assert errors == []
 
 
-def test_full_days_plural_none_and_cap(tmp_path, browser):
+def test_full_days_plural_none_and_large_counts(tmp_path, browser):
     # 30 encontros × 6h = 180h → máx 36h → 18 check-ins = 6 dias completos.
     path = write_html_dashboard(encontros(30), section(), {}, tmp_path, student_status=STATUS)
     page, _ = _open(browser, path)
-    budget = _metric(page, "restantes")
-    assert budget.locator(".budget-days").inner_text() == "ou 6 dias completos"
-    assert budget.locator(".day-block:not(.is-partial)").count() == 6
-    assert budget.locator(".day-block.is-partial").count() == 0
+    assert _headline(page).inner_text() == "Ainda dá para faltar 18 check-ins, ou 6 dias completos."
+    assert _metric(page, "restantes").locator(".budget-days").inner_text() == "ou 6 dias completos"
 
-    # 2 encontros × 6h = 12h → máx 2h = 1 check-in: no full day, one loose check-in.
+    # 2 encontros × 6h = 12h → máx 2h = 1 check-in: no full day.
     path = write_html_dashboard(encontros(2), section(), {}, tmp_path / "zero", student_status=STATUS)
     page, _ = _open(browser, path)
-    budget = _metric(page, "restantes")
-    assert budget.locator(".budget-days").inner_text() == "ou nenhum dia completo"
-    assert budget.locator(".day-block:not(.is-partial)").count() == 0
-    assert budget.locator(".day-block.is-partial .day-slot").count() == 1
+    assert _headline(page).inner_text() == "Ainda dá para faltar 1 check-in, ou nenhum dia completo."
+    assert _metric(page, "restantes").locator(".budget-days").inner_text() == "ou nenhum dia completo"
 
-    # Many days: at most 12 blocks plus "+N".
+    # Many days: the sentence just carries the numbers.
     data = _build_data(encontros(3), section(), {}, student_status=STATUS)
     data["faltas"]["budget"].update(remainingFullDays=20, remainingCalls=60, remainingHours=120)
     page, _ = _open(browser, _write_data(tmp_path, data))
     budget = _metric(page, "restantes")
-    assert budget.locator(".day-block").count() == 12
-    assert budget.locator(".day-more").inner_text() == "+8"
+    assert budget.locator(".budget-number").inner_text() == "60"
     assert budget.locator(".budget-days").inner_text() == "ou 20 dias completos"
 
 
@@ -134,6 +138,9 @@ def test_mixed_weights_options_and_days_read_without_double_ou(tmp_path, browser
                                 student_status=STATUS)
     page, errors = _open(browser, path)
     budget = _metric(page, "restantes")
+    assert _headline(page).inner_text() == (
+        "Ainda dá para faltar 5 check-ins de 1h ou 2 de 2h, o equivalente a 1 dia completo."
+    )
     options = budget.locator(".budget-option")
     assert options.count() == 2
     assert options.nth(0).locator(".budget-number").inner_text() == "5"
@@ -142,43 +149,43 @@ def test_mixed_weights_options_and_days_read_without_double_ou(tmp_path, browser
     assert options.nth(1).locator(".budget-unit").inner_text() == "de 2h"
     assert budget.locator(".budget-or").count() == 1
     days = budget.locator(".budget-days")
-    assert days.inner_text() == "equivale a 1 dia completo"
+    assert days.inner_text() == "o equivalente a 1 dia completo"
     assert "(4h)" in days.get_attribute("title")
-    # One block per full day, its slots proportional to the period hours.
-    slots = budget.locator(".day-block .day-slot")
-    assert [slots.nth(i).evaluate("e => e.style.flexGrow") for i in range(slots.count())] == ["1", "1", "2"]
-    assert budget.locator(".day-block.is-partial").count() == 0
     assert errors == []
 
 
-# ── Hero: % de faltas ────────────────────────────────────────────────────
+# ── Régua: % de faltas ───────────────────────────────────────────────────
 
 @pytest.mark.parametrize("pct, tone", [(0.0, "ok"), (0.16, "near"), (0.2, "over")])
-def test_gauge_tone_follows_the_limit(tmp_path, browser, pct, tone):
+def test_ruler_tone_follows_the_limit(tmp_path, browser, pct, tone):
     status = dataclasses.replace(STATUS, absences_percentage=pct)
     path = write_html_dashboard(encontros(10), section(), {}, tmp_path, student_status=status)
     page, _ = _open(browser, path)
-    gauge = page.locator("svg.gauge")
-    assert f"gauge--{tone}" in gauge.get_attribute("class")
-    assert gauge.locator(".gauge-value").count() == (0 if pct == 0 else 1)
+    ruler = page.locator(".ruler")
+    assert f"ruler--{tone}" in ruler.get_attribute("class")
+    assert ruler.locator(".ruler-value").count() == (0 if pct == 0 else 1)
+    # Red pen only for risk: near or past the limit, never when it's fine.
+    number = page.locator(".ruler-number").evaluate("e => getComputedStyle(e).color")
+    limit_red = page.locator(".ruler-limit").evaluate("e => getComputedStyle(e).backgroundColor")
+    assert (number == limit_red) == (tone != "ok")
     if tone == "over":
-        assert "limite atingido" in gauge.get_attribute("aria-label")
-        assert page.locator(".gauge-detail.is-over").inner_text() == "Limite de faltas atingido"
+        assert "limite atingido" in ruler.get_attribute("aria-label")
+        assert page.locator(".ruler-detail.is-over").inner_text() == "Limite de faltas atingido"
 
 
-def test_gauge_prefers_api_and_flags_divergence(tmp_path, browser):
+def test_ruler_prefers_api_and_flags_divergence(tmp_path, browser):
     # API 10%, but the chamadas give 4/60 ≈ 6,7%: discreet warning.
     path = write_html_dashboard(encontros(10, missed=[(0, 0), (1, 2)]), section(), {}, tmp_path, student_status=STATUS)
     page, _ = _open(browser, path)
-    assert page.locator(".gauge-number").text_content() == "10%"
+    assert page.locator(".ruler-number").text_content() == "10%"
     assert "a Adalove informa 10%" in _metric(page, "percentual").locator(".faltas-warning").inner_text()
 
 
-def test_gauge_falls_back_to_chamadas_without_api(tmp_path, browser):
+def test_ruler_falls_back_to_chamadas_without_api(tmp_path, browser):
     path = write_html_dashboard(encontros(10, missed=[(0, 0), (1, 2)]), section(), {}, tmp_path)
     page, _ = _open(browser, path)
-    assert page.locator(".gauge-number").text_content() == "6,7%"
-    assert page.locator(".gauge-detail").inner_text() == "Calculado pelas chamadas"
+    assert page.locator(".ruler-number").text_content() == "6,7%"
+    assert page.locator(".ruler-detail").inner_text() == "Calculado pelas chamadas"
 
 
 def test_over_the_limit_budget(tmp_path, browser):
@@ -189,9 +196,8 @@ def test_over_the_limit_budget(tmp_path, browser):
     page, _ = _open(browser, path)
     budget = _metric(page, "restantes")
     assert "is-over" in budget.get_attribute("class")
-    assert budget.locator(".budget-number").inner_text() == "0"
-    assert budget.locator(".day-block").count() == 0
-    assert budget.locator(".budget-days").inner_text() == "ou nenhum dia completo"
+    assert _headline(page).inner_text() == "Você atingiu o limite de faltas."
+    assert budget.locator(".budget-number, .budget-days").count() == 0
 
 
 def test_allowance_note_and_calendar_tag(tmp_path, browser):
@@ -200,6 +206,8 @@ def test_allowance_note_and_calendar_tag(tmp_path, browser):
     note = page.locator("#faltas-note")
     assert note.is_visible()
     assert "Abono em 1 dia" in note.inner_text() and "restariam" in note.inner_text()
+    # The abono is written out (date and type), not only in the tooltip.
+    assert "qua 06 mai, Atestado médico" in note.inner_text()
     day = page.locator('.cal-day[data-date="06/05/2026"]')
     tag = day.locator(".cal-allowance")
     assert tag.inner_text() == "A"
@@ -234,6 +242,11 @@ def test_calendar_weeks_by_weekday_with_marks_per_chamada(tmp_path, browser):
 
     first = page.locator('.cal-day[data-date="01/05/2026"]')
     assert "has-absence" in first.get_attribute("class")
+    # Only the F is red: no disciplina color on the day, P in ink.
+    assert first.evaluate("e => e.style.getPropertyValue('--subject')") == ""
+    falta, presente = (first.locator(".check-mark").nth(i).evaluate("e => getComputedStyle(e).color") for i in (0, 1))
+    assert falta != presente
+    assert falta == page.locator(".ruler-limit").evaluate("e => getComputedStyle(e).backgroundColor")
     assert first.locator(".check-mark").all_inner_texts() == ["F", "P", "P"]
     assert first.locator(".check-mark").nth(0).get_attribute("aria-label") == "Período 1 (2h): Falta"
     assert first.locator(".check-mark").nth(1).get_attribute("title") == "Período 2 (2h): Presente"
@@ -279,19 +292,19 @@ def test_hidden_turma_shows_only_the_notice(tmp_path, browser):
     path = write_html_dashboard(faltas_activities(), section(hide_attendance=True), {}, tmp_path, student_status=STATUS)
     page, errors = _open(browser, path)
     assert "oculta a frequência" in page.locator("#view-faltas").inner_text()
-    assert page.locator(".faltas-hero, .gauge, .cal").count() == 0
+    assert page.locator("#faltas-summary section, .ruler, .cal").count() == 0
     assert errors == []
 
 
-def test_missing_budget_keeps_the_gauge_and_calendar(tmp_path, browser):
+def test_missing_budget_keeps_the_ruler_and_calendar(tmp_path, browser):
     data = _build_data(encontros(4, missed=[(0, 0)]), section(), {}, student_status=STATUS)
     del data["faltas"]["budget"]
     page, errors = _open(browser, _write_data(tmp_path, data))
     assert _metric(page, "restantes").count() == 0
-    gauge_width = _metric(page, "percentual").bounding_box()["width"]
-    hero_inner = page.locator("#faltas-summary").evaluate("el => el.clientWidth")  # without the border
-    assert gauge_width == pytest.approx(hero_inner, abs=1)  # the gauge spans the hero
-    assert page.locator(".gauge-number").text_content() == "10%"
+    box = _metric(page, "percentual").bounding_box()
+    summary = page.locator("#faltas-summary").bounding_box()
+    assert box["y"] == pytest.approx(summary["y"], abs=1)  # the ruler moves up to the top
+    assert page.locator(".ruler-number").text_content() == "10%"
     assert page.locator(".cal-day").count() == 4
     assert page.locator(".render-error").count() == 0
     assert errors == []
@@ -302,7 +315,6 @@ def test_no_encontros_still_shows_the_hero(tmp_path, browser):
     data["faltas"]["encontros"] = []
     page, errors = _open(browser, _write_data(tmp_path, data))
     assert page.locator("#faltas-summary > section").count() == 2
-    assert page.locator(".day-block").count() == 0  # no encontro → no day shape
     assert "Nenhum encontro encontrado" in page.locator("#faltas-days").inner_text()
     assert errors == []
 
@@ -331,7 +343,7 @@ def test_narrow_screen_stacks_without_overflow(tmp_path, browser, hours):
     side = page.locator(".faltas-sidebar").bounding_box()
     assert side["y"] >= main["y"] + main["height"]
     a, b = (page.locator("#faltas-summary > section").nth(i).bounding_box() for i in range(2))
-    assert b["y"] >= a["y"] + a["height"] - 1  # hero halves stacked
+    assert b["y"] >= a["y"] + a["height"] - 1  # sentence, then ruler
     assert page.locator(".cal thead th[scope=col]").count() == 7
     assert _marks_fit_their_cells(page)
     assert page.evaluate("document.documentElement.scrollWidth") <= 390

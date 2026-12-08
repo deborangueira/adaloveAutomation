@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Adalove — Dashboard</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='22.5' font-family='system-ui,sans-serif' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='3' fill='%23fff' stroke='%2314213a' stroke-width='1.5'/%3E%3Cpath d='M1.5 11h29M1.5 21h29M11 1.5v29M21 1.5v29' stroke='%23c6d0e0' stroke-width='1'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%231a46c4' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 __STYLE__
 </style>
@@ -12,6 +13,7 @@ __STYLE__
 <body>
 <header>
   <div class="header-inner">
+    <span class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="3"/><path class="brand-grid" d="M1.5 11h29M1.5 21h29M11 1.5v29M21 1.5v29"/><path class="brand-tick" d="M8 17l5 5 11-12"/></svg><span class="brand-name">Adalove</span></span>
     <div class="tabs">
       <button class="tab" data-view="calendario">Calendário</button>
       <button class="tab" data-view="projeto">Projeto</button>
@@ -24,7 +26,6 @@ __STYLE__
     <div class="module-progress" id="module-progress"></div>
     <div class="header-turma" id="turma-header-container"></div>
   </div>
-  <div class="progress-track" aria-hidden="true"><span></span></div>
 </header>
 <main>
   <section class="view" id="view-calendario">
@@ -72,6 +73,7 @@ __STYLE__
   <section class="view" id="view-notas">
     <div class="tab-layout notas-layout" id="notas-layout">
       <div class="tab-main notas-main">
+        <h2 class="notas-headline" id="notas-headline" hidden></h2>
         <div class="notas-metrics" id="notas-summary"></div>
         <div class="panel notas-chart" id="notas-chart"></div>
         <div id="notas-projection"></div>
@@ -82,7 +84,7 @@ __STYLE__
   <section class="view" id="view-faltas">
     <div class="tab-layout faltas-layout" id="faltas-layout">
       <div class="tab-main faltas-main">
-        <div class="panel faltas-hero" id="faltas-summary"></div>
+        <div class="faltas-summary" id="faltas-summary"></div>
         <p class="faltas-note" id="faltas-note" hidden></p>
       </div>
       <aside class="tab-sidebar faltas-sidebar" id="faltas-days" aria-label="Presença por dia"></aside>

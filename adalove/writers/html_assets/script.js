@@ -7,11 +7,36 @@ const el = (tag, cls, text) => {
 };
 const subjectColor = (name) => DATA.subjectColors[name] || null;
 
-function badge(label, subject) {
-  const b = el('span', 'badge', label);
-  const color = subject ? subjectColor(subject) : null;
-  if (color) { b.style.background = color; } else { b.classList.add('neutral'); }
-  return b;
+// Disciplinas are written as their sigla, like on a notebook page; the full
+// name stays in the <abbr> title (and is what screen readers get via it).
+const SUBJECT_ABBR = {
+  'Programação': 'PROG', 'Matemática': 'MAT', 'Negócios': 'NEG',
+  'Liderança': 'LID', 'UX': 'UX', 'Orientação': 'ORI',
+};
+const subjectAbbr = (name) => SUBJECT_ABBR[name] || name;
+
+// Tag — the one label component of the dashboard: text in ink, with a small
+// color square when it names a disciplina. Never a pill, never a stripe.
+// `label` defaults to the disciplina; a label that is a known disciplina
+// (Adalove sends "Programação" as an encontro label) is shown as its sigla.
+function tag(label, subject) {
+  const t = el('span', 'tag');
+  const name = subject || label;
+  const color = name ? subjectColor(name) : null;
+  if (color) {
+    const swatch = el('span', 'tag-swatch');
+    swatch.style.setProperty('--swatch', color);
+    swatch.setAttribute('aria-hidden', 'true');
+    t.appendChild(swatch);
+  }
+  if (SUBJECT_ABBR[label]) {
+    const abbr = el('abbr', null, SUBJECT_ABBR[label]);
+    abbr.title = label;
+    t.appendChild(abbr);
+  } else {
+    t.appendChild(document.createTextNode(label));
+  }
+  return t;
 }
 
 function richHtml(container, html) {
@@ -24,6 +49,12 @@ function plainText(html) {
   const tmp = document.createElement('div');
   tmp.innerHTML = html || '';
   return (tmp.innerText || tmp.textContent || '').trim();
+}
+
+// Adalove descriptions are sometimes just "." or "-": text without a single
+// letter or digit says nothing, so it counts as no description at all.
+function hasContent(html) {
+  return /[\p{L}\p{N}]/u.test(plainText(html));
 }
 
 function fallbackCopy(text, done) {
@@ -126,15 +157,6 @@ function sentenceCase(text) {
   return lower.charAt(0).toLocaleUpperCase('pt-BR') + lower.slice(1);
 }
 
-// "Hermano Peixoto de Oliveira Junior" → "HJ" (first + last name).
-function initials(name) {
-  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return '?';
-  const first = parts[0][0];
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
-  return (first + last).toUpperCase();
-}
-
 // LinkItem — a row that opens in a new tab, with an icon saying so. Without
 // a url it renders as plain text in the same box, keeping lists aligned.
 function linkItem({ title, url, tooltip }) {
@@ -187,29 +209,34 @@ function copyButton(label, getText) {
 // ponderada's points prominently. Copying keeps the caption as written.
 function appendContentCard(root, { title, meta, html, subject, weight }) {
   const card = el('article', 'content-card');
-  const color = subject ? subjectColor(subject) : null;
-  if (color) {
-    card.classList.add('has-subject');
-    card.style.setProperty('--subject', color);
-  }
+  const body = hasContent(html) ? html : '';
   const head = el('div', 'content-card-head');
   head.appendChild(el('h3', null, sentenceCase(title)));
   const actions = el('div', 'content-card-actions');
   if (weight !== undefined && weight !== null) {
-    const pill = el('span', 'weight-pill');
-    pill.appendChild(el('strong', null, String(weight)));
-    pill.appendChild(document.createTextNode(weight === 1 ? 'ponto' : 'pontos'));
-    actions.appendChild(pill);
+    const pts = el('span', 'weight-pill');
+    pts.appendChild(el('strong', null, String(weight)));
+    pts.appendChild(document.createTextNode(weight === 1 ? ' ponto' : ' pontos'));
+    actions.appendChild(pts);
   }
-  actions.appendChild(copyButton('Copiar', () => (html ? `${title}\n\n${plainText(html)}` : title)));
+  actions.appendChild(copyButton('Copiar', () => (body ? `${title}\n\n${plainText(body)}` : title)));
   head.appendChild(actions);
   card.appendChild(head);
-  if (meta) card.appendChild(el('p', 'meta', meta));
-  const body = el('div', 'content-card-body');
-  richHtml(body, html);
-  card.appendChild(body);
+  if (subject || meta) {
+    const line = el('p', 'meta');
+    if (subject) line.appendChild(tag(subject));
+    if (meta) line.appendChild(el('span', null, meta));
+    card.appendChild(line);
+  }
+  if (!body) {
+    root.appendChild(card);
+    return card;
+  }
+  const bodyEl = el('div', 'content-card-body');
+  richHtml(bodyEl, body);
+  card.appendChild(bodyEl);
   root.appendChild(card);
-  makeExpandable(body);
+  makeExpandable(bodyEl);
   return card;
 }
 
@@ -289,7 +316,7 @@ function runFirstShow(view) {
 // Each tab renders in isolation: an error in one (e.g. a DATA produced by
 // an older Python, still in memory in a long-running `adalove serve`) is
 // logged and flagged inside that tab, never blanks the others.
-const UNAVAILABLE_TEXT = 'Dados indisponíveis — reinicie o `adalove serve` e gere o dashboard novamente.';
+const UNAVAILABLE_TEXT = 'Dados indisponíveis. Abra o dashboard de novo pelo Adalove para gerar uma versão atualizada.';
 function safeRender(view, fn) {
   try {
     fn();
@@ -312,20 +339,25 @@ safeRender(null, function renderTurmaSwitcher() {
   if (!container) return;
   const turmas = DATA.availableTurmas || [];
   if (turmas.length === 0) {
-    const badgeSpan = el('span', 'badge neutral', DATA.turma);
-    container.appendChild(badgeSpan);
+    container.appendChild(el('span', 'turma-name', DATA.turma));
     return;
   }
 
+  // A short visible label and only the turma code in each option: the
+  // project caption goes to the option's tooltip, so the select never
+  // truncates mid-word in the header.
+  const label = el('label', 'turma-label', 'Turma');
+  label.htmlFor = 'turma-select';
+  container.appendChild(label);
   const select = el('select', 'turma-select');
-  select.title = 'Alternar turma';
+  select.id = 'turma-select';
 
   turmas.forEach(t => {
     const opt = document.createElement('option');
     opt.value = t.uuid || t.caption;
     opt.dataset.caption = t.caption;
-    const statusLabel = t.status === 'open' ? ' (Aberta)' : '';
-    opt.textContent = `${t.caption}${statusLabel} — ${t.projectCaption || ''}`;
+    opt.textContent = t.caption;
+    if (t.projectCaption && t.projectCaption !== t.caption) opt.title = t.projectCaption;
     if (t.active || t.caption === DATA.turma) {
       opt.selected = true;
     }
@@ -349,11 +381,6 @@ safeRender(null, function renderTurmaSwitcher() {
 
 
 // ── Resumo do módulo (transposto: semanas viram linhas) ───────────────────
-const SUBJECT_ABBR = {
-  'Programação': 'Prog', 'Matemática': 'Mat', 'Negócios': 'Neg',
-  'Liderança': 'Lid', 'UX': 'UX', 'Orientação': 'Orient',
-};
-const subjectAbbr = (name) => SUBJECT_ABBR[name] || name;
 
 const _now = new Date();
 const _pad = (n) => String(n).padStart(2, '0');
@@ -398,22 +425,45 @@ const MODULE = (() => {
 })();
 const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
 
+// Where the module is, as a ruler of one tick per week: the weeks already
+// lived in ink, this week marked with the blue pen, the rest faint. The
+// text beside it says the same in words ("Semana 9 de 10").
 safeRender(null, function renderModuleProgress() {
-  const chip = document.getElementById('module-progress');
-  const header = document.querySelector('header');
-  let pct = 0;
+  const root = document.getElementById('module-progress');
+  if (!root) return;
   let text = '';
+  let short = '';
   if (MODULE.status === 'running' && TOTAL_WEEKS) {
-    pct = Math.min(100, (MODULE.week / TOTAL_WEEKS) * 100);
     text = `Semana ${MODULE.week} de ${TOTAL_WEEKS}`;
+    short = `${MODULE.week}/${TOTAL_WEEKS}`;
   } else if (MODULE.status === 'done') {
-    pct = 100;
     text = 'Módulo concluído';
   } else if (MODULE.status === 'before' && MODULE.next) {
     text = `Começa ${friendlyDate(MODULE.next.date)}`;
   }
-  if (chip) chip.textContent = text;
-  header.style.setProperty('--progress', `${pct}%`);
+  if (!text) return;
+  root.title = text;
+  if (TOTAL_WEEKS && MODULE.status !== 'before') {
+    const ruler = el('span', 'week-ruler');
+    ruler.setAttribute('aria-hidden', 'true');
+    for (let w = 1; w <= TOTAL_WEEKS; w++) {
+      const tick = el('span', 'week-tick');
+      if (MODULE.status === 'done' || w < MODULE.week) tick.classList.add('is-past');
+      if (MODULE.status === 'running' && w === MODULE.week) tick.classList.add('is-now');
+      ruler.appendChild(tick);
+    }
+    root.appendChild(ruler);
+  }
+  const label = el('span', 'week-label-text', text);
+  root.appendChild(label);
+  if (short) {
+    // Phones show "9/10" next to the ruler; the full sentence stays for
+    // screen readers through the visually hidden long label.
+    label.classList.add('has-short');
+    const compact = el('span', 'week-label-short', short);
+    compact.setAttribute('aria-hidden', 'true');
+    root.appendChild(compact);
+  }
 });
 
 safeRender('calendario', function renderResumo() {
@@ -423,6 +473,7 @@ safeRender('calendario', function renderResumo() {
   ['', 'Composição', 'Ponderadas'].forEach(h => header.appendChild(el('span', null, h)));
   root.appendChild(header);
 
+  const present = new Set();
   DATA.resumo.forEach(w => {
     const row = el('div', 'week-row');
     if (currentWeek !== null && w.week === currentWeek) {
@@ -439,6 +490,7 @@ safeRender('calendario', function renderResumo() {
         s.style.width = (seg.fraction * 100) + '%';
         s.style.background = subjectColor(seg.subject) || 'var(--text-muted)';
         s.title = seg.subject;
+        present.add(seg.subject);
         bar.appendChild(s);
       });
       compCell.appendChild(bar);
@@ -446,11 +498,20 @@ safeRender('calendario', function renderResumo() {
     row.appendChild(compCell);
 
     const pondCell = el('div', 'ponderadas-cell');
-    w.ponderadasSubjects.forEach(s => pondCell.appendChild(badge(subjectAbbr(s), s)));
+    w.ponderadasSubjects.forEach(s => pondCell.appendChild(tag(s)));
     row.appendChild(pondCell);
 
     root.appendChild(row);
   });
+
+  // The composition bars are colors only: the legend names them.
+  const known = Object.keys(SUBJECT_ABBR).filter(s => present.has(s) && subjectColor(s));
+  if (known.length) {
+    const legend = el('p', 'week-legend');
+    legend.appendChild(el('span', 'sr-only', 'Legenda da composição: '));
+    known.forEach(s => legend.appendChild(tag(s)));
+    root.appendChild(legend);
+  }
 });
 
 // ── Card de Hoje (Calendário) ──────────────────────────────────────────
@@ -471,11 +532,8 @@ safeRender('calendario', function renderHojeCard() {
     card.appendChild(head);
     card.appendChild(el('hr', 'hoje-divider'));
     if (MODULE.status === 'done') {
-      const done = el('div', 'hoje-done');
-      done.appendChild(el('span', null, '🎓'));
-      const text = el('div', null, 'Módulo concluído');
-      text.appendChild(el('small', null, 'Não há mais encontros no calendário.'));
-      done.appendChild(text);
+      const done = el('div', 'hoje-done', 'Módulo concluído');
+      done.appendChild(el('small', null, 'Não há mais encontros no calendário.'));
       card.appendChild(done);
     } else {
       card.appendChild(emptyState('Nenhum encontro no calendário.', { compact: true }));
@@ -490,7 +548,7 @@ safeRender('calendario', function renderHojeCard() {
 
   if (encontro.label || encontro.title) {
     const row = el('div', 'hoje-encontro-row');
-    if (encontro.label) row.appendChild(badge(encontro.label, encontro.subject));
+    if (encontro.label) row.appendChild(tag(encontro.label, encontro.subject));
     if (encontro.title) {
       const subtitle = el('span', 'hoje-encontro-title', encontro.title);
       subtitle.title = encontro.title;
@@ -519,7 +577,7 @@ safeRender('calendario', function renderHojeCard() {
 
     const details = el("details", "hoje-books-details");
     const summary = el("summary", "hoje-books-summary");
-    summary.textContent = "\uD83D\uDCD6 " + countLabel;
+    summary.textContent = countLabel;
     details.appendChild(summary);
     details.appendChild(linkList(books));
     card.appendChild(details);
@@ -530,7 +588,7 @@ safeRender('calendario', function renderHojeCard() {
 safeRender('calendario', function renderSprints() {
   const root = document.getElementById('sprints');
   DATA.sprints.forEach(sprint => {
-    const section = el('div', 'panel sprint-card');
+    const section = el('div', 'sprint-card');
     const enc = sprint.encontros;
     const head = el('div', 'sprint-card-head');
     head.appendChild(el('h3', null, `Sprint ${sprint.number}`));
@@ -549,18 +607,17 @@ safeRender('calendario', function renderSprints() {
       }
       prevWeek = item.week;
       const li = el('li');
-      const color = subjectColor(item.subject);
-      if (color) li.style.setProperty('--subject', color);
       const isToday = (item.date === TODAY_STR);
       if (isToday) {
         li.classList.add('today');
+        li.setAttribute('aria-current', 'date');
       } else if (item.date && dateKey(item.date) < TODAY_KEY) {
         li.classList.add('past');
       }
       const dateSpan = el('span', 'date', friendlyDate(item.date));
       dateSpan.title = item.date;
       li.appendChild(dateSpan);
-      if (item.label) li.appendChild(badge(item.label, item.subject));
+      if (item.label) li.appendChild(tag(item.label, item.subject));
       const titleSpan = el('span', 'title', item.title);
       titleSpan.title = item.title;
       li.appendChild(titleSpan);
@@ -662,21 +719,12 @@ safeRender('prova', function renderProva() {
     }
   }
 
-  // The content panel takes the selected disciplina's color.
-  const panel = contentRoot.closest('.panel');
-  function tintPanel() {
-    const color = subjectColor(currentSubject.name);
-    panel.classList.toggle('subject-accent', !!color);
-    if (color) panel.style.setProperty('--subject', color);
-  }
-
   navList(navRoot, DATA.prova, {
     label: 'Disciplinas',
     getLabel: s => s.name,
     getColor: s => subjectColor(s.name),
-    onSelect: subj => { currentSubject = subj; tintPanel(); renderContent(); },
+    onSelect: subj => { currentSubject = subj; renderContent(); },
   });
-  tintPanel();
 
   const kindFilter = document.getElementById('prova-kind-filter');
   const kindButtons = [...kindFilter.querySelectorAll('button')];
@@ -701,9 +749,8 @@ safeRender('ponderadas', function renderPonderadas() {
   function renderContent(week) {
     contentRoot.innerHTML = '';
     week.items.forEach(item => {
-      const meta = [item.subject, item.professor].filter(Boolean).join(' · ');
       appendContentCard(contentRoot, {
-        title: item.caption, meta, html: item.html, subject: item.subject, weight: item.weight,
+        title: item.caption, meta: item.professor, html: item.html, subject: item.subject, weight: item.weight,
       });
     });
   }
@@ -880,16 +927,18 @@ function applyEdits(items, edits) {
 // Every block renders on its own (safeRender) from a shared state, and
 // re-renders whenever an edited grade changes the effective grades.
 
-// Category order, short labels and colors (--cat-* in style.css). A key the
-// dashboard doesn't know still gets a card, with the group's own label.
+// Category order and labels (plural for the progress rows and filter,
+// singular for one activity's type). Categories are written in ink, not
+// colored: the only colors on the page are the blue pen and the red one.
+// A key the dashboard doesn't know still shows, with the group's own label.
 const NOTAS_CATEGORIES = {
-  ponderadas: { label: 'Ponderadas', color: 'var(--cat-ponderadas)' },
-  projeto: { label: 'Artefatos', color: 'var(--cat-projeto)' },
-  outras: { label: 'Outras', color: 'var(--cat-outras)' },
-  prova: { label: 'Prova', color: 'var(--cat-prova)' },
+  ponderadas: { label: 'Ponderadas', one: 'Ponderada' },
+  projeto: { label: 'Artefatos', one: 'Artefato' },
+  outras: { label: 'Outras', one: 'Outra' },
+  prova: { label: 'Prova', one: 'Prova' },
 };
 const NOTAS_ORDER = Object.keys(NOTAS_CATEGORIES);
-const categoryInfo = (key, fallback) => NOTAS_CATEGORIES[key] || { label: fallback || key, color: 'var(--cat-outras)' };
+const categoryInfo = (key, fallback) => NOTAS_CATEGORIES[key] || { label: fallback || key, one: fallback || key };
 const byCategoryOrder = (a, b) => {
   const ia = NOTAS_ORDER.indexOf(a.key), ib = NOTAS_ORDER.indexOf(b.key);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
@@ -967,10 +1016,11 @@ safeRender('notas', function setupNotas() {
   }
 });
 
-// MetricCard — a big figure with an optional suffix ("/ 5,80 avaliados").
+// MetricCard — one written figure of the Notas line: a label, the number in
+// mono with an optional suffix ("/ 8,00 avaliados") and a detail line.
 function metricCard({ label, value, suffix, detail, simulated }) {
-  const card = el('div', 'panel metric-card');
-  const title = el('p', 'panel-title', label);
+  const card = el('div', 'metric-card');
+  const title = el('p', 'metric-label', label);
   if (simulated) title.appendChild(el('span', 'simulated-tag', 'Com edições'));
   card.appendChild(title);
   const row = el('p', 'metric-value');
@@ -1028,7 +1078,6 @@ if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCharts() {
   cats.forEach(c => {
     const info = categoryInfo(c.key, st.groupLabel[c.key]);
     const row = el('div', 'progress-row');
-    row.style.setProperty('--cat', info.color);
     const label = el('span', 'progress-label', info.label);
     label.appendChild(el('span', 'progress-share', fmtPercent(c.share)));
     row.appendChild(label);
@@ -1057,12 +1106,79 @@ if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCharts() {
 // mode and assumed grades — and with the effective grades, so edits in the
 // table count. Choices persist per turma in localStorage. A DATA from an
 // older Python (no `projection`) simply shows no simulator.
-const EXAM_STATUS = {
-  folga: { label: 'Folga', detail: 'A meta já está garantida, mesmo com 0 na prova', tone: 'success' },
-  alcancavel: { label: 'Alcançável', detail: 'Para chegar à meta', tone: null },
-  exigente: { label: 'Exigente', detail: 'Acima de 7 na prova', tone: 'warning' },
-  impossivel: { label: 'Impossível', detail: 'Nem 10 na prova alcança a meta', tone: 'danger' },
-};
+
+// The exam's date comes only from the calendar: the encontro whose title is
+// the exam's own title (Adalove lists "Prova do Módulo" in both). No match,
+// no date — never a guess.
+function examEncontro(title) {
+  const norm = t => (t || '').trim().toLocaleLowerCase('pt-BR');
+  return ALL_ENCONTROS.find(e => norm(e.title) === norm(title)) || null;
+}
+
+function daysFromToday(dateStr) {
+  const d = parseBrDate(dateStr), t = parseBrDate(TODAY_STR);
+  return d && t ? Math.round((d - t) / 86400000) : null;
+}
+
+function whenText(days) {
+  if (days === 0) return 'hoje';
+  if (days === 1) return 'amanhã';
+  return days > 1 ? `em ${days} dias` : null;
+}
+
+// "sex 11 dez": weekday and date, without the year.
+function headlineDate(s) {
+  const d = parseBrDate(s);
+  return d ? `${WEEKDAYS[d.getDay()]} ${shortDate(s)}` : s;
+}
+
+// Notas headline: one sentence that answers "quanto preciso na prova?",
+// numbers in mono. Rewritten by the simulator on every change, so it always
+// reflects the current meta, participação and edited grades.
+function renderNotasHeadline(r, effective, settings) {
+  const h = document.getElementById('notas-headline');
+  if (!h) return;
+  h.innerHTML = '';
+  h.hidden = !r;
+  h.classList.remove('is-risk', 'is-ok');
+  if (!r) return;
+  const main = el('span', 'headline-main');
+  const add = (...parts) => parts.forEach(p => main.appendChild(typeof p === 'string' ? document.createTextNode(p) : p));
+  const num = (text) => el('span', 'num', text);
+
+  const exams = effective.filter(i => i.group === 'prova');
+  const open = exams.filter(i => i.grade === null);
+  const examTitle = open.length === 1 ? sentenceCase(open[0].title) : 'prova';
+  const enc = open.length === 1 ? examEncontro(open[0].title) : null;
+  const subs = [];
+
+  if (r.examDone) {
+    const doneTitle = exams.length === 1 ? sentenceCase(exams[0].title) : 'prova';
+    add(`Com a nota da ${doneTitle}, a média final projetada é `, num(fmtNumber(r.projectedWithParticipation)), '.');
+  } else if (!r.hasExam) {
+    add('A média final projetada é ', num(fmtNumber(r.projectedWithParticipation)), '.');
+  } else if (r.status === 'folga') {
+    h.classList.add('is-ok');
+    add('A meta de ', num(fmtNumber(settings.target)), ' já está garantida, mesmo com ', num('0'), ` na ${examTitle}.`);
+  } else if (r.status === 'impossivel') {
+    h.classList.add('is-risk');
+    add('Nem ', num('10'), ` na ${examTitle} alcança a meta de `, num(fmtNumber(settings.target)), '.');
+  } else {
+    if (r.status === 'exigente') {
+      h.classList.add('is-risk');
+      subs.push('acima de 7 na prova');
+    }
+    add('Você precisa de ', num(fmtNumber(r.required)), ` na ${examTitle}`);
+    if (enc) {
+      add(', ', num(headlineDate(enc.date)));
+      const when = whenText(daysFromToday(enc.date));
+      if (when) subs.unshift(when);
+    }
+    add('.');
+  }
+  h.appendChild(main);
+  if (subs.length) h.appendChild(el('span', 'headline-sub', subs.join(' · ')));
+}
 
 function clampGrade(v, fallback) {
   const n = Number(v);
@@ -1091,11 +1207,18 @@ function fmtGradeInput(v) {
 
 // A 0..10 text input accepting "7,5" or "7.5"; ↑/↓ step by 0,1. Invalid
 // text is flagged and not applied; leaving the field restores the value.
+// The error is written next to the field (`error`, placed by the caller)
+// and tied to it with aria-describedby, not hidden in a tooltip.
+let gradeFieldCount = 0;
+const GRADE_ERROR_TEXT = 'Use um número de 0 a 10, como 7,5';
 function gradeField(input, { getValue, onValid, allowEmpty = false, onEmpty, label }) {
   input.type = 'text';
   input.inputMode = 'decimal';
   input.autocomplete = 'off';
   if (label) input.setAttribute('aria-label', label);
+  const error = el('span', 'field-error', GRADE_ERROR_TEXT);
+  error.id = `grade-error-${++gradeFieldCount}`;
+  error.hidden = true;
   const show = () => {
     const v = getValue();
     input.value = v === null || v === undefined ? '' : fmtGradeInput(v);
@@ -1103,12 +1226,13 @@ function gradeField(input, { getValue, onValid, allowEmpty = false, onEmpty, lab
   };
   const setInvalid = (on) => {
     input.classList.toggle('is-invalid', on);
+    error.hidden = !on;
     if (on) {
       input.setAttribute('aria-invalid', 'true');
-      input.title = 'Use um número de 0 a 10 (ex.: 7,5)';
+      input.setAttribute('aria-describedby', error.id);
     } else {
       input.removeAttribute('aria-invalid');
-      input.removeAttribute('title');
+      input.removeAttribute('aria-describedby');
     }
   };
   const apply = () => {
@@ -1132,7 +1256,7 @@ function gradeField(input, { getValue, onValid, allowEmpty = false, onEmpty, lab
     show();
   });
   show();
-  return { show };
+  return { show, error };
 }
 
 if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSimulador() {
@@ -1166,10 +1290,13 @@ if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSim
   body.appendChild(el('div', 'simulator-divider'));
   body.appendChild(outcome);
   panel.appendChild(body);
-  panel.appendChild(el('p', 'scope-note',
+  const how = el('details', 'scope-details');
+  how.appendChild(el('summary', null, 'Como a simulação calcula'));
+  how.appendChild(el('p', 'scope-note',
     'Itens com nota usam a nota (real ou editada na tabela); os sem nota (fora a prova) usam a nota assumida. A participação multiplica a média final ('
     + Object.entries(proj.participation).map(([k, v]) => `${k} ×${fmtNumber(v)}`).join(', ')
     + '), então a meta efetiva é meta ÷ multiplicador. Simulação local: nada é enviado à Adalove.'));
+  panel.appendChild(how);
   root.appendChild(panel);
 
   const projItems = () => st.effective().map(i => ({ group: i.group, weight: i.weight, grade: i.grade }));
@@ -1178,26 +1305,11 @@ if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSim
     const effective = st.effective();
     const r = projectGrades(projItems(), settings, proj.participation);
     outcome.innerHTML = '';
+    renderNotasHeadline(r, effective, settings);
     if (!r) return;
-    const exam = el('div', 'outcome-exam');
-    exam.appendChild(el('span', 'panel-title', 'Nota necessária na prova'));
-    if (r.examDone) {
-      const examEdited = effective.some(i => i.group === 'prova' && i.edited);
-      exam.appendChild(el('span', 'outcome-value is-success', 'Feita'));
-      exam.appendChild(el('span', 'meta', examEdited ? 'A média final usa a nota editada da prova' : 'A média final usa a nota real'));
-    } else if (r.hasExam) {
-      const info = EXAM_STATUS[r.status];
-      exam.appendChild(el('span', `outcome-value${info.tone ? ` is-${info.tone}` : ''}`, fmtNumber(r.required)));
-      const status = el('span', 'outcome-status');
-      status.appendChild(el('span', `status-tag status-tag--${r.status}`, info.label));
-      status.appendChild(el('span', 'meta', info.detail));
-      exam.appendChild(status);
-    } else {
-      exam.appendChild(el('span', 'outcome-value', '—'));
-      exam.appendChild(el('span', 'meta', 'Nenhuma prova com peso neste módulo'));
-    }
-    outcome.appendChild(exam);
 
+    // The note needed on the exam is the tab's headline; here only what
+    // the headline doesn't say, and no row that would repeat another one.
     const final = el('div', 'outcome-final');
     const row = (label, value, strong) => {
       const line = el('div', 'outcome-row');
@@ -1206,8 +1318,10 @@ if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSim
       return line;
     };
     final.appendChild(row('Média final projetada', fmtNumber(r.projectedFinal), true));
-    final.appendChild(row(`Com participação ${settings.participation} (×${fmtNumber(r.multiplier)})`, fmtNumber(r.projectedWithParticipation), true));
-    final.appendChild(row('Meta efetiva', fmtNumber(r.effectiveTarget)));
+    if (r.multiplier !== 1) {
+      final.appendChild(row(`Com participação ${settings.participation} (×${fmtNumber(r.multiplier)})`, fmtNumber(r.projectedWithParticipation), true));
+      final.appendChild(row('Meta efetiva', fmtNumber(r.effectiveTarget)));
+    }
     const m = notasMetrics(effective);
     if (m) final.appendChild(row('Peso ainda sem nota', fmtPercent(1 - m.gradedWeight / m.totalWeight)));
     outcome.appendChild(final);
@@ -1215,20 +1329,21 @@ if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSim
 
   function field(labelText, control, cls) {
     const wrap = el('label', `simulator-field${cls ? ` ${cls}` : ''}`);
-    wrap.appendChild(el('span', 'panel-title', labelText));
+    wrap.appendChild(el('span', 'field-label', labelText));
     wrap.appendChild(control);
+    if (control.gradeError) wrap.appendChild(control.gradeError);
     return wrap;
   }
 
   function settingInput(label, get, set) {
     const input = el('input', 'simulator-input');
-    gradeField(input, { getValue: get, onValid: v => { set(v); update(); }, label });
+    input.gradeError = gradeField(input, { getValue: get, onValid: v => { set(v); update(); }, label }).error;
     return input;
   }
 
   function choice(labelText, options, current, onChange, cls) {
     const group = el('div', `simulator-field${cls ? ` ${cls}` : ''}`);
-    group.appendChild(el('span', 'panel-title', labelText));
+    group.appendChild(el('span', 'field-label', labelText));
     const bar = el('div', 'kind-filter');
     const buttons = options.map(o => {
       const b = el('button', null, o.label);
@@ -1262,9 +1377,7 @@ if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSim
       const row = el('div', 'simulator-assumed');
       proj.assumedGroups.forEach(g => {
         const info = categoryInfo(g, st.groupLabel[g]);
-        const f = field(info.label, settingInput(`Nota assumida — ${info.label}`, () => settings.assumed[g], v => { settings.assumed[g] = v; }), 'assumed-field');
-        f.style.setProperty('--cat', info.color);
-        row.appendChild(f);
+        row.appendChild(field(info.label, settingInput(`Nota assumida — ${info.label}`, () => settings.assumed[g], v => { settings.assumed[g] = v; }), 'assumed-field'));
       });
       controls.appendChild(row);
     }
@@ -1409,17 +1522,19 @@ if (NOTAS_STATE) safeRender('notas', function renderNotasTable() {
       const tr = el('tr');
       tr.dataset.id = item.id;
       const info = categoryInfo(item.group, item.groupLabel);
-      tr.style.setProperty('--cat', info.color);
       tr.appendChild(el('td', 'num week-cell', String(item.week).padStart(2, '0')));
-      const typeCell = el('td', 'type-cell');
-      typeCell.appendChild(el('span', 'category-badge', info.label));
-      tr.appendChild(typeCell);
+      tr.appendChild(el('td', 'type-cell', info.one));
       const titleCell = el('td', 'activity-cell');
       const title = el('span', 'activity-title', sentenceCase(item.title));
       title.title = item.title;
       titleCell.appendChild(title);
-      const meta = [item.subject || item.axis, item.makeup ? 'Substitutiva' : null].filter(Boolean).join(' · ');
-      if (meta) titleCell.appendChild(el('span', 'activity-meta', meta));
+      // On phones the Tipo column is hidden and the type moves into this
+      // line, as text (never as a color only).
+      const metaLine = el('span', 'activity-meta');
+      metaLine.appendChild(el('span', 'activity-type', info.one));
+      const meta = [item.subject ? subjectAbbr(item.subject) : item.axis, item.makeup ? 'Substitutiva' : null].filter(Boolean).join(' · ');
+      if (meta) metaLine.appendChild(el('span', 'activity-meta-text', meta));
+      titleCell.appendChild(metaLine);
       tr.appendChild(titleCell);
       const tag = el('span', 'simulated-tag', 'Nota simulada');
       titleCell.appendChild(tag);
@@ -1457,6 +1572,7 @@ if (NOTAS_STATE) safeRender('notas', function renderNotasTable() {
       wrap.appendChild(input);
       wrap.appendChild(undo);
       gradeCell.appendChild(wrap);
+      titleCell.appendChild(field.error);
       tr.appendChild(gradeCell);
       updateRowState(tr, item);
       tbody.appendChild(tr);
@@ -1483,106 +1599,90 @@ if (NOTAS_STATE) safeRender('notas', function renderNotasTable() {
 
 // ── Faltas ───────────────────────────────────────────────────────────────
 // A "check-in" is one chamada: one period (attendance1..3) of one encontro.
-// Main column: one hero panel with the check-ins still available (number +
-// one block per full day) and a semicircular gauge of % de faltas with the
-// 20% mark. Sidebar: presence per day as a week × weekday calendar, one
-// lettered mark per chamada. Each block renders on its own (safeRender): a
-// missing budget only drops the "restantes" half.
+// Main column: the headline sentence with the check-ins still available
+// (and how many full days that is), then the % de faltas on a ruler from 0
+// to 25% with the 20% limit marked. Sidebar: the folha de chamada, a
+// week × weekday calendar with one letter per chamada. Each block renders on
+// its own (safeRender): a missing budget only drops the headline.
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const CHECK_STATUS = {
   presente: { mark: 'P', text: 'Presente' },
   falta: { mark: 'F', text: 'Falta' },
   pendente: { mark: '–', text: 'Não lançado' },
   futuro: { mark: '–', text: 'Ainda não aconteceu' },
 };
-const MAX_DAY_BLOCKS = 12;
-
-function svgEl(tag, attrs, cls) {
-  const n = document.createElementNS(SVG_NS, tag);
-  Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, String(v)));
-  if (cls) n.setAttribute('class', cls);
-  return n;
-}
 
 function fullDaysText(n) {
   if (n <= 0) return 'nenhum dia completo';
   return n === 1 ? '1 dia completo' : `${n} dias completos`;
 }
 
-// The periods of one encontro, as weights (hours, or 1 each without hours):
-// the shape of a "full day" in the day blocks.
-function dayShape(encontros, hasHours) {
-  const first = encontros.find(e => e.periods && e.periods.length);
-  return first ? first.periods.map(p => (hasHours ? p.hours : 1)) : [];
-}
-
-function dayBlock(shape, cls) {
-  const block = el('span', cls);
-  shape.forEach(w => {
-    const slot = el('span', 'day-slot');
-    slot.style.flexGrow = String(w);
-    block.appendChild(slot);
-  });
-  return block;
-}
-
-// Check-ins restantes: the number (or one option per weight) and, below it,
-// one block per full day still available — each split into its chamadas,
-// proportional to their hours. The blocks are decoration; the caption says it.
-function budgetBlock(b, s, encontros) {
+// "Ainda dá para faltar 12 check-ins, ou 4 dias completos." Numbers in mono;
+// with periods of different weights, one option per weight ("5 check-ins de
+// 1h ou 2 de 2h"). Past the limit the sentence says so, in red.
+function budgetBlock(b, s) {
   const block = el('section', 'faltas-budget');
   block.dataset.metric = 'restantes';
-  const over = b.remainingHours <= 0;
-  if (over) block.classList.add('is-over');
-  block.appendChild(el('h2', 'panel-title', 'Check-ins restantes'));
+  const h = el('h2', 'faltas-headline');
+  block.appendChild(h);
+  const add = (...parts) => parts.forEach(p => h.appendChild(typeof p === 'string' ? document.createTextNode(p) : p));
+
+  if (b.remainingHours <= 0) {
+    block.classList.add('is-over');
+    add('Você atingiu o limite de faltas.');
+    return block;
+  }
 
   const mixed = b.unit !== 'chamadas';
+  add('Ainda dá para faltar ');
   if (!mixed) {
-    block.appendChild(el('p', 'budget-number', String(b.remainingCalls)));
+    add(el('span', 'num budget-number', String(b.remainingCalls)), ' ', el('span', 'nowrap', b.remainingCalls === 1 ? 'check-in' : 'check-ins'));
   } else {
     // Pesos diferentes: no single number — each weight is its own option.
-    const options = el('ul', 'budget-options');
-    options.setAttribute('aria-label', 'Alternativas (uma ou outra)');
+    const options = el('span', 'budget-options');
     [...b.remainingByWeight].sort((x, y) => x.weight - y.weight).forEach((x, i) => {
-      const li = el('li', 'budget-option');
-      if (i) li.appendChild(el('span', 'budget-or', 'ou'));
-      li.appendChild(el('span', 'budget-number', String(x.calls)));
-      li.appendChild(el('span', 'budget-unit', `de ${fmtHours(x.weight)}`));
-      options.appendChild(li);
+      const opt = el('span', 'budget-option');
+      if (i) options.appendChild(el('span', 'budget-or', ' ou '));
+      opt.appendChild(el('span', 'num budget-number', String(x.calls)));
+      opt.appendChild(document.createTextNode(' '));
+      if (!i) {
+        opt.appendChild(el('span', 'nowrap', x.calls === 1 ? 'check-in' : 'check-ins'));
+        opt.appendChild(document.createTextNode(' '));
+      }
+      opt.appendChild(el('span', 'num budget-unit', `de ${fmtHours(x.weight)}`));
+      options.appendChild(opt);
     });
-    block.appendChild(options);
+    add(options);
   }
 
   const days = b.remainingFullDays;
   if (days !== null && days !== undefined) {
-    const shape = dayShape(encontros, s.hasHours);
-    if (shape.length) {
-      const strip = el('div', 'day-blocks');
-      strip.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < Math.min(days, MAX_DAY_BLOCKS); i++) strip.appendChild(dayBlock(shape, 'day-block'));
-      if (days > MAX_DAY_BLOCKS) strip.appendChild(el('span', 'day-more', `+${days - MAX_DAY_BLOCKS}`));
-      // Uniform weights: check-ins left over after the full days, as a partial day.
-      const loose = mixed ? 0 : b.remainingCalls - days * shape.length;
-      if (loose > 0 && days <= MAX_DAY_BLOCKS) strip.appendChild(dayBlock(shape.slice(0, loose), 'day-block is-partial'));
-      if (strip.childNodes.length) block.appendChild(strip);
+    // Mixed weights already read "N de 1h ou M de 2h": the days part says
+    // "o equivalente a" so the two "ou" never chain.
+    add(', ');
+    const daysEl = el('span', 'budget-days');
+    const words = fullDaysText(days);
+    daysEl.appendChild(document.createTextNode(mixed ? 'o equivalente a ' : 'ou '));
+    if (days > 0) {
+      daysEl.appendChild(el('span', 'num', String(days)));
+      daysEl.appendChild(document.createTextNode(words.slice(String(days).length)));
+    } else {
+      daysEl.appendChild(document.createTextNode(words));
     }
-    // Mixed weights already read "N de 1h ou M de 2h": the days line says
-    // "equivale a" so the two "ou" never chain.
-    const caption = el('p', 'budget-days', `${mixed ? 'equivale a' : 'ou'} ${fullDaysText(days)}`);
     const size = s.hasHours ? fmtHours(b.fullDayHours) : plural(b.fullDayHours, 'chamada', 'chamadas');
-    caption.title = `Dia completo = faltar todas as chamadas de um encontro (${size})`;
-    block.appendChild(caption);
+    daysEl.title = `Dia completo = faltar todas as chamadas de um encontro (${size})`;
+    add(daysEl);
   }
+  add('.');
   return block;
 }
 
-// % de faltas: semicircle from 0 to 25%, with the 20% limit marked and the
-// stretch past it tinted. Value text sits inside the arc.
-function gaugeBlock(s, b) {
-  const block = el('section', 'faltas-gauge');
+// % de faltas on a ruler: 0 to 25%, a tick every 5%, the 20% limit drawn in
+// red pen, and the current figure as an ink bar up to its place. Close to
+// the limit (or past it) the bar and the number turn red.
+function rulerBlock(s, b) {
+  const block = el('section', 'faltas-percent');
   block.dataset.metric = 'percentual';
-  block.appendChild(el('h2', 'panel-title', '% de faltas'));
 
   // The API's absencesPercentage is the official figure; the local one only
   // stands in when the API didn't send it.
@@ -1592,57 +1692,57 @@ function gaugeBlock(s, b) {
   const over = has && pct >= s.limit;
   const scaleMax = s.limit * 1.25;
   const tone = !has ? 'none' : over ? 'over' : pct >= s.limit * 0.75 ? 'near' : 'ok';
+  const at = f => `${Math.max(0, Math.min(1, f)) * 100}%`;
 
-  const cx = 100, cy = 100, r = 78;
-  const point = f => {
-    const a = Math.PI * (1 - Math.max(0, Math.min(1, f)));
-    return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
-  };
-  const arc = (f0, f1) => {
-    const [x0, y0] = point(f0), [x1, y1] = point(f1);
-    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-  };
-  const limitF = s.limit / scaleMax;
+  const reading = el('p', 'ruler-reading');
+  reading.appendChild(el('span', 'num ruler-number', fmtPercent(pct)));
+  reading.appendChild(document.createTextNode(` de faltas, com limite de ${fmtPercent(s.limit)}`));
+  block.appendChild(reading);
 
-  const svg = svgEl('svg', { viewBox: '0 0 200 122', role: 'img' }, `gauge gauge--${tone}`);
+  const ruler = el('div', `ruler ruler--${tone}`);
   const label = has
     ? `${fmtPercent(pct)} de faltas, limite de ${fmtPercent(s.limit)}${over ? ' — limite atingido' : ''}`
     : `Percentual de faltas indisponível, limite de ${fmtPercent(s.limit)}`;
-  svg.setAttribute('aria-label', label);
-  const title = svgEl('title', {});
-  title.textContent = label;
-  svg.appendChild(title);
-  svg.appendChild(svgEl('path', { d: arc(0, limitF) }, 'gauge-track'));
-  svg.appendChild(svgEl('path', { d: arc(limitF, 1) }, 'gauge-zone'));
-  if (has && pct > 0) svg.appendChild(svgEl('path', { d: arc(0, pct / scaleMax) }, 'gauge-value'));
-  // The limit mark: a tick across the arc plus its label outside.
-  const a = Math.PI * (1 - limitF);
-  const tick = (rr) => [cx + rr * Math.cos(a), cy - rr * Math.sin(a)];
-  const [tx0, ty0] = tick(r - 15), [tx1, ty1] = tick(r + 13), [lx, ly] = tick(r + 22);
-  svg.appendChild(svgEl('line', { x1: tx0, y1: ty0, x2: tx1, y2: ty1 }, 'gauge-limit'));
-  const limitText = svgEl('text', { x: lx, y: ly, 'text-anchor': 'middle' }, 'gauge-limit-label');
-  limitText.textContent = fmtPercent(s.limit);
-  svg.appendChild(limitText);
-  const zero = svgEl('text', { x: cx - r, y: cy + 18, 'text-anchor': 'middle' }, 'gauge-scale');
-  zero.textContent = '0%';
-  svg.appendChild(zero);
-  const value = svgEl('text', { x: cx, y: cy - 8, 'text-anchor': 'middle' }, 'gauge-number');
-  value.textContent = fmtPercent(pct);
-  svg.appendChild(value);
-  const of = svgEl('text', { x: cx, y: cy + 14, 'text-anchor': 'middle' }, 'gauge-of');
-  of.textContent = `de ${fmtPercent(s.limit)}`;
-  svg.appendChild(of);
-  block.appendChild(svg);
+  ruler.setAttribute('role', 'img');
+  ruler.setAttribute('aria-label', label);
+  ruler.title = label;
+  const track = el('div', 'ruler-track');
+  const points = Math.round(scaleMax * 100);
+  for (let i = 1; i < points; i++) {
+    const mark = el('span', `ruler-mark${i % 5 === 0 ? ' is-major' : ''}`);
+    mark.style.left = at(i / points);
+    track.appendChild(mark);
+  }
+  if (has && pct > 0) {
+    const fill = el('span', 'ruler-value');
+    fill.style.width = at(pct / scaleMax);
+    track.appendChild(fill);
+  }
+  const limit = el('span', 'ruler-limit');
+  limit.style.left = at(s.limit / scaleMax);
+  track.appendChild(limit);
+  ruler.appendChild(track);
+
+  const scale = el('div', 'ruler-scale');
+  const steps = 5;
+  for (let i = 0; i <= steps; i++) {
+    const f = i / steps;
+    const value = scaleMax * f;
+    const isLimit = Math.abs(value - s.limit) < 1e-9;
+    const t = el('span', `ruler-tick${isLimit ? ' ruler-limit-label' : ''}`, fmtPercent(value));
+    t.style.left = at(f);
+    scale.appendChild(t);
+  }
+  ruler.appendChild(scale);
+  block.appendChild(ruler);
 
   const detail = !has ? 'Percentual indisponível'
     : over ? 'Limite de faltas atingido'
     : fromApi ? null : 'Calculado pelas chamadas';
-  if (detail) block.appendChild(el('p', `gauge-detail${over ? ' is-over' : ''}`, detail));
+  if (detail) block.appendChild(el('p', `ruler-detail${over ? ' is-over' : ''}`, detail));
   if (b && b.divergent) {
     const text = `Pelas chamadas: ${fmtPercent(b.localPercentage)}; a Adalove informa ${fmtPercent(b.apiPercentage)}. Confira na Adalove.`;
-    const warn = el('p', 'faltas-warning', text);
-    warn.title = text;
-    block.appendChild(warn);
+    block.appendChild(el('p', 'faltas-warning', text));
   }
   return block;
 }
@@ -1707,8 +1807,6 @@ function calendarDay(e) {
   const future = key > TODAY_KEY;
   const day = el('div', 'cal-day');
   day.dataset.date = e.date;
-  const color = subjectColor(e.subject);
-  if (color) day.style.setProperty('--subject', color);
   if (e.missedPeriods) day.classList.add('has-absence');
   if (future) day.classList.add('is-future');
   if (key === TODAY_KEY) {
@@ -1719,7 +1817,15 @@ function calendarDay(e) {
   day.title = `${friendlyDate(e.date)}${key === TODAY_KEY ? ' (hoje)' : ''} — ${what}`;
 
   const head = el('span', 'cal-date');
-  head.appendChild(el('span', null, shortDate(e.date)));
+  const d = parseBrDate(e.date);
+  if (d) {
+    // The month drops on phones, where seven columns leave room only for
+    // the day; the full date stays in the tooltip and screen-reader text.
+    head.appendChild(el('span', 'cal-dd', _pad(d.getDate())));
+    head.appendChild(el('span', 'cal-mm', ` ${MONTHS[d.getMonth()]}`));
+  } else {
+    head.appendChild(el('span', null, e.date));
+  }
   if (e.allowance) {
     const tag = el('span', 'cal-allowance', 'A');
     const detail = [e.allowance.type, e.allowance.period && `Período: ${e.allowance.period}`, e.allowance.reason,
@@ -1730,7 +1836,7 @@ function calendarDay(e) {
     head.appendChild(tag);
   }
   day.appendChild(head);
-  day.appendChild(el('span', 'sr-only', what));
+  day.appendChild(el('span', 'sr-only', `${friendlyDate(e.date)}: ${what}`));
 
   const marks = el('span', 'cal-marks');
   e.periods.forEach(p => {
@@ -1762,13 +1868,18 @@ safeRender('faltas', function renderFaltas() {
   const b = faltas.budget || null;
   const encontros = faltas.encontros || [];
 
-  const hero = document.getElementById('faltas-summary');
-  if (b) safeRender('faltas', () => hero.appendChild(budgetBlock(b, s, encontros)));
-  safeRender('faltas', () => hero.appendChild(gaugeBlock(s, b)));
+  const summary = document.getElementById('faltas-summary');
+  if (b) safeRender('faltas', () => summary.appendChild(budgetBlock(b, s)));
+  safeRender('faltas', () => summary.appendChild(rulerBlock(s, b)));
 
   safeRender('faltas', function renderAbonoNote() {
     if (!s.encontrosComAbono) return;
-    let text = `Abono em ${plural(s.encontrosComAbono, 'dia', 'dias')} (marcado com A no calendário).`;
+    // The abono itself is written out (date and type), not only in the
+    // tooltip of the "A" on the calendar.
+    const days = encontros.filter(e => e.allowance).map(e =>
+      [headlineDate(e.date), e.allowance.type].filter(Boolean).join(', '));
+    let text = `Abono em ${plural(s.encontrosComAbono, 'dia', 'dias')}`
+      + (days.length ? `: ${days.join('; ')}` : '') + ' (A no calendário).';
     if (b && b.missedWithAllowanceHours) {
       const amount = b.unit === 'chamadas'
         ? plural(Math.floor(b.remainingIfAllowanceExcused / b.weight + 1e-9), 'check-in', 'check-ins')
@@ -1837,18 +1948,12 @@ safeRender('turma', function renderTurma() {
   } else {
     info.disciplinas.forEach(d => {
       const li = el('li');
-      li.appendChild(badge(d.subject, d.subject));
-      const people = el('div', 'people');
-      const color = subjectColor(d.subject);
-      if (color) people.style.setProperty('--subject', color);
-      d.professors.forEach(name => {
-        const person = el('span', 'person');
-        const avatar = el('span', 'avatar', initials(name));
-        avatar.setAttribute('aria-hidden', 'true');
-        person.appendChild(avatar);
-        person.appendChild(el('span', null, name));
-        people.appendChild(person);
-      });
+      const subject = el('span', 'disciplina-name');
+      subject.appendChild(tag(d.subject));
+      if (subjectAbbr(d.subject) !== d.subject) subject.appendChild(el('span', 'disciplina-full', d.subject));
+      li.appendChild(subject);
+      const people = el('ul', 'people');
+      d.professors.forEach(name => people.appendChild(el('li', 'person', name)));
       li.appendChild(people);
       list.appendChild(li);
     });
@@ -1872,10 +1977,28 @@ function showView(name) {
   exportLinks.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   runFirstShow(name);
 }
-setupTablist(document.querySelector('.tabs'), tabs, {
+const tabStrip = document.querySelector('.tabs');
+setupTablist(tabStrip, tabs, {
   label: 'Seções do dashboard',
-  onSelect: i => showView(tabs[i].dataset.view),
+  onSelect: i => {
+    showView(tabs[i].dataset.view);
+    // Phones scroll the tab strip sideways: keep the chosen tab in view.
+    if (tabStrip.scrollWidth > tabStrip.clientWidth) tabs[i].scrollIntoView({ block: 'nearest', inline: 'center' });
+  },
 }).select(0);
+
+// On phones the tab strip scrolls sideways; a fade on the side that still
+// has tabs says there is more to see.
+safeRender(null, function wireTabOverflow() {
+  const update = () => {
+    const max = tabStrip.scrollWidth - tabStrip.clientWidth;
+    tabStrip.classList.toggle('more-left', max > 1 && tabStrip.scrollLeft > 1);
+    tabStrip.classList.toggle('more-right', max > 1 && tabStrip.scrollLeft < max - 1);
+  };
+  tabStrip.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+});
 
 // ── Exportar dados ───────────────────────────────────────────────────────
 // The Markdown is rendered in Python (adalove/report/markdown.py) and

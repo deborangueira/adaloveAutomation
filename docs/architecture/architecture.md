@@ -43,7 +43,7 @@ adalove/browser/capture.py — captura o token pelo Chromium (Playwright), em pr
 2. `AdaloveClient.fetch_userdata()` faz **uma** requisição a `/sections/<uuid>/userdata`.
 3. `report.model.build_report()` transforma as atividades em dados estruturados: resumo por semana, sprints, projeto, prova e ponderadas.
 4. `report.markdown.render_exports()` gera o Markdown de cada aba a partir **desses mesmos dados**.
-5. `writers/html.py` embute tudo como JSON (relatório, HTML dos textos ricos e Markdown) num `dashboard.html` autocontido, com a fonte embutida para funcionar offline.
+5. `writers/html.py` embute tudo como JSON (relatório, HTML dos textos ricos e Markdown) num `dashboard.html` autocontido, com as fontes (Overpass e Overpass Mono, latin e latin-ext) embutidas para funcionar offline.
 6. O `script.js` só desenha a página e baixa o Markdown que já veio pronto. Ele não tem regra de formatação.
 
 ## Decisões
@@ -65,7 +65,7 @@ adalove/browser/capture.py — captura o token pelo Chromium (Playwright), em pr
 - **Caminhos:** sempre via `adalove/config/paths.py`.
 - **Erros da API:** `PermissionError` (token expirado ou inválido), `ConnectionError` (rede) e `ValueError` (token ou URL impossível de enviar). Os front-ends tratam esses três e evitam `except Exception`.
 - **Mapeamento de disciplina:** o salvo pelo usuário vence o inferido pelo eixo (`report.common.resolve_subjects`). A aba Prova usa **só** o mapeamento salvo, para nunca colocar material na disciplina errada.
-- **Dashboard:** é um arquivo só, sem dependência externa em tempo de execução (CSS, JS e fonte vão inline).
+- **Dashboard:** é um arquivo só, sem dependência externa em tempo de execução (CSS, JS e fontes vão inline).
 
 ## Dívida técnica conhecida
 

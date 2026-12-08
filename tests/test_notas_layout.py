@@ -15,7 +15,7 @@ import pytest
 from adalove.report.markdown import render_notas
 from adalove.report.model import build_notas, build_report
 from adalove.report.projection import notas_metrics
-from adalove.writers.html import write_html_dashboard
+from adalove.writers.html import _build_data, _render_template, write_html_dashboard
 from tests.test_notas_faltas import STATUS, graded, section
 from tests.test_projection import encontros
 
@@ -192,7 +192,10 @@ def test_layout_has_cards_charts_simulator_and_table(tmp_path, browser):
     # No Faltas card here: attendance lives only in its own tab.
     assert "faltas" not in page.locator("#notas-layout").text_content().lower()
 
-    assert "5,75" in page.locator("#notas-projection .simulator").inner_text()
+    # The note needed on the exam is the tab's headline, not a figure inside
+    # the simulator (no duplicate).
+    assert page.locator("#notas-headline").inner_text().startswith("Você precisa de 5,75 na Prova do Módulo")
+    assert "5,75" not in page.locator("#notas-projection .simulator").inner_text()
     assert page.locator("#notas-activities tbody tr").count() == 3
     assert page.locator(".activities-discard").is_hidden()
     assert errors == []
@@ -225,13 +228,13 @@ def test_editing_grades_recomputes_persists_and_undoes(tmp_path, browser):
     path = write_html_dashboard(acts(), section(), {}, tmp_path, student_status=STATUS)
     page, errors = _open_notas(browser, path)
     total = page.locator("#notas-summary .metric-card").nth(0)
-    sim = page.locator("#notas-projection .simulator")
+    headline = page.locator("#notas-headline")
 
     _row(page, "Artefato 1").locator(".grade-input").fill("8")
     # (45×8 + 35×9) / 100 = 6,75; prova: (700 − 675) / 20 = 1,25
     assert "6,75" in total.inner_text() and "Com edições" in total.inner_text()
     assert "Sem as edições: 5,85" in total.inner_text()
-    assert "1,25" in sim.inner_text()
+    assert "Você precisa de 1,25 na Prova do Módulo" in headline.inner_text()
     # Progresso recomputes too: editing the open prova grades its 20 points.
     assert "20/20" not in page.locator("#notas-chart").inner_text()
     row = _row(page, "Artefato 1")
@@ -243,32 +246,38 @@ def test_editing_grades_recomputes_persists_and_undoes(tmp_path, browser):
     inp = _row(page, "Ponderada").locator(".grade-input")
     inp.fill("11")
     assert inp.get_attribute("aria-invalid") == "true"
+    # The error is written next to the field and tied to it.
+    error = page.locator(f"#{inp.get_attribute('aria-describedby')}")
+    assert error.is_visible() and "de 0 a 10" in error.inner_text()
     assert "6,75" in total.inner_text()
     inp.fill("abc")
     assert "6,75" in total.inner_text()
     inp.blur()
     assert inp.input_value() == "9"
     assert inp.get_attribute("aria-invalid") is None
+    assert inp.get_attribute("aria-describedby") is None
+    assert page.locator("#notas-activities .field-error:visible").count() == 0
 
     # Comma decimal on the still-open prova → it counts as done.
     _row(page, "Prova do Módulo").locator(".grade-input").fill("9,5")
     assert "20/20" in page.locator("#notas-chart").inner_text()
-    assert "Feita" in sim.inner_text()
+    # (45×8 + 35×9 + 20×9,5) / 100 = 8,65
+    assert headline.inner_text() == "Com a nota da Prova do Módulo, a média final projetada é 8,65."
     assert "Descartar 2 edições" in page.locator(".activities-discard").inner_text()
 
     page.reload()
     page.click('.tab[data-view="notas"]')
     assert _row(page, "Artefato 1").locator(".grade-input").input_value() == "8"
-    assert "Feita" in page.locator("#notas-projection .simulator").inner_text()
+    assert "a média final projetada é 8,65" in page.locator("#notas-headline").inner_text()
 
     _row(page, "Prova do Módulo").locator(".grade-undo").click()
-    assert "1,25" in page.locator("#notas-projection .simulator").inner_text()
+    assert "Você precisa de 1,25" in page.locator("#notas-headline").inner_text()
     assert _row(page, "Prova do Módulo").locator(".grade-input").input_value() == ""
     assert _row(page, "Prova do Módulo").locator(".grade-undo").is_hidden()
 
     page.click(".activities-discard")
     assert "5,85" in page.locator("#notas-summary .metric-card").nth(0).inner_text()
-    assert "5,75" in page.locator("#notas-projection .simulator").inner_text()
+    assert "Você precisa de 5,75" in page.locator("#notas-headline").inner_text()
     assert page.locator(".activities-discard").is_hidden()
     assert page.evaluate("localStorage.getItem('adalove:notas-editadas:T1')") is None
     # The export never sees the edits.
@@ -305,3 +314,78 @@ def test_narrow_screen_stacks_sidebar_below(tmp_path, browser):
     side = page.locator(".notas-sidebar").bounding_box()
     assert side["y"] >= main["y"] + main["height"]
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+
+# ── Manchete ─────────────────────────────────────────────────────────────
+
+def _exam_acts(date="2026-12-11T12:00:00.000Z"):
+    """acts() with the exam on the calendar (Adalove lists the Prova do
+    Módulo as an encontro with the exam's own title)."""
+    a = acts()
+    a[0] = with_uuid(graded("Prova do Módulo", type=1, weight=20, grade="-1.0", week=9, date=date), "u-prova")
+    return a
+
+
+def _open_notas_on(browser, path, today="2026-12-08T10:00:00"):
+    page = browser.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.clock.set_fixed_time(today)
+    page.goto(path.as_uri())
+    page.click('.tab[data-view="notas"]')
+    return page, errors
+
+
+def test_headline_says_the_needed_grade_with_the_exam_date(tmp_path, browser):
+    path = write_html_dashboard(_exam_acts(), section(), {}, tmp_path, student_status=STATUS)
+    page, errors = _open_notas_on(browser, path)
+    headline = page.locator("#notas-headline")
+    assert headline.locator(".headline-main").inner_text() == "Você precisa de 5,75 na Prova do Módulo, sex 11 dez."
+    assert headline.locator(".headline-sub").inner_text() == "em 3 dias"
+    # It is the first thing in the tab, and its numbers are data: mono.
+    first = page.locator("#view-notas .notas-main > :visible").first
+    assert first.get_attribute("id") == "notas-headline"
+    nums = headline.locator(".num")
+    assert nums.all_inner_texts() == ["5,75", "sex 11 dez"]
+    assert all("Mono" in nums.nth(i).evaluate("e => getComputedStyle(e).fontFamily") for i in range(nums.count()))
+    assert "is-risk" not in (headline.get_attribute("class") or "")
+    assert errors == []
+
+
+def test_headline_follows_the_simulator(tmp_path, browser):
+    path = write_html_dashboard(_exam_acts(), section(), {}, tmp_path, student_status=STATUS)
+    page, errors = _open_notas_on(browser, path)
+    headline = page.locator("#notas-headline")
+    meta = page.locator('#notas-projection input[aria-label="Meta final"]')
+
+    meta.fill("7,5")  # (750 − 585) / 20 = 8,25: above 7, a risk
+    assert headline.locator(".headline-main").inner_text() == "Você precisa de 8,25 na Prova do Módulo, sex 11 dez."
+    assert headline.locator(".headline-sub").inner_text() == "em 3 dias · acima de 7 na prova"
+    assert "is-risk" in headline.get_attribute("class")
+
+    meta.fill("10")  # (1000 − 585) / 20 > 10
+    assert headline.inner_text() == "Nem 10 na Prova do Módulo alcança a meta de 10,00."
+    assert "is-risk" in headline.get_attribute("class")
+
+    meta.fill("5")  # (500 − 585) / 20 < 0
+    assert headline.inner_text() == "A meta de 5,00 já está garantida, mesmo com 0 na Prova do Módulo."
+    assert "is-risk" not in headline.get_attribute("class")
+
+    # Participação A (×1,05) lowers the effective target: (7 ÷ 1,05 × 100 − 585) / 20 ≈ 4,08.
+    meta.fill("7")
+    page.locator('#notas-projection [role="tab"]', has_text="A").first.click()
+    assert "Você precisa de 4,08 na Prova do Módulo" in headline.inner_text()
+    assert errors == []
+
+
+def test_headline_never_invents_a_date(tmp_path, browser):
+    # The exam has no encontro with its title on the calendar: no date.
+    data = _build_data(_exam_acts(), section(), {}, student_status=STATUS)
+    for sprint in data["sprints"]:
+        sprint["encontros"] = [e for e in sprint["encontros"] if e["title"] != "Prova do Módulo"]
+    path = tmp_path / "dashboard.html"
+    path.write_text(_render_template(json.dumps(data, ensure_ascii=False).replace("</", "<\\/")), encoding="utf-8")
+    page, errors = _open_notas_on(browser, path)
+    assert page.locator("#notas-headline").inner_text() == "Você precisa de 5,75 na Prova do Módulo."
+    assert page.locator("#notas-headline .headline-sub").count() == 0
+    assert errors == []
