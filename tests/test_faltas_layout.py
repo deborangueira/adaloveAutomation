@@ -33,7 +33,15 @@ def _open(browser, path, *, today=None, viewport=None):
         page.clock.set_fixed_time(today)
     page.goto(path.as_uri())
     page.click('.tab[data-view="faltas"]')
+    settle(page)
     return page, errors
+
+
+def settle(page):
+    """Wait for the tab's entrance animation (.view.active → view-in, a
+    translateY) to finish: geometry read mid-animation moves between two
+    bounding_box() calls, which made layout assertions flaky."""
+    page.evaluate("Promise.all(document.getAnimations().map(a => a.finished))")
 
 
 def _metric(page, name):
