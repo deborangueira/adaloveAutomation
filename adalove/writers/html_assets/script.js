@@ -981,14 +981,12 @@ function metricCard({ label, value, suffix, detail, simulated }) {
   return card;
 }
 
-// ── Notas: cards de topo e por categoria ────────────────────────────────
+// ── Notas: cards de topo ────────────────────────────────
 if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCards() {
   const st = NOTAS_STATE;
   const m = notasMetrics(st.effective());
   const summary = document.getElementById('notas-summary');
-  const cats = document.getElementById('notas-categories');
   summary.innerHTML = '';
-  cats.innerHTML = '';
   if (!m) return;
   const edited = st.editCount() > 0;
   const real = edited ? notasMetrics(st.items) : null;
@@ -1011,29 +1009,9 @@ if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCards() {
     simulated: edited,
   }));
 
-  m.categories.filter(c => c.totalWeight > 0).sort(byCategoryOrder).forEach(c => {
-    const info = categoryInfo(c.key, st.groupLabel[c.key]);
-    const card = el('div', 'panel category-card');
-    card.dataset.category = c.key;
-    card.style.setProperty('--cat', info.color);
-    const head = el('div', 'category-card-head');
-    head.appendChild(el('p', 'panel-title', info.label));
-    head.appendChild(el('span', 'meta', `${fmtPercent(c.share)} do módulo`));
-    card.appendChild(head);
-    const body = el('div', 'category-card-body');
-    [['Acumulado', fmtNumber(c.accumulated)], ['Até o momento', fmtNumber(c.average)]].forEach(([label, value]) => {
-      const col = el('div', 'category-card-col');
-      col.appendChild(el('span', 'category-card-label', label));
-      col.appendChild(el('span', 'category-card-value', value));
-      body.appendChild(col);
-    });
-    card.appendChild(body);
-    card.appendChild(el('p', 'meta', `${c.gradedCount} de ${c.totalCount} avaliadas`));
-    cats.appendChild(card);
-  });
 });
 
-// ── Notas: gráficos (distribuição + progresso) ──────────────────────────
+// ── Notas: progresso por categoria ──────────────────────────
 if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCharts() {
   const st = NOTAS_STATE;
   const m = notasMetrics(st.effective());
@@ -1042,51 +1020,18 @@ if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCharts() {
   if (!m) return;
   const cats = m.categories.filter(c => c.totalWeight > 0).sort(byCategoryOrder);
 
-  // Distribuição do peso: a CSS conic-gradient ring.
-  const dist = el('div', 'notas-chart-col');
-  dist.appendChild(el('h3', 'panel-title', 'Distribuição do peso'));
-  const distBody = el('div', 'distribution');
-  let start = 0;
-  const stops = cats.map(c => {
-    const end = start + c.share * 100;
-    const stop = `${categoryInfo(c.key).color} ${start}% ${end}%`;
-    start = end;
-    return stop;
-  });
-  const ring = el('div', 'distribution-ring');
-  ring.style.background = `conic-gradient(${stops.join(', ')})`;
-  ring.setAttribute('role', 'img');
-  ring.setAttribute('aria-label', 'Peso do módulo por categoria: '
-    + cats.map(c => `${categoryInfo(c.key, st.groupLabel[c.key]).label} ${fmtPercent(c.share)}`).join(', '));
-  const center = el('span', 'distribution-center');
-  center.appendChild(el('strong', null, String(m.totalWeight)));
-  center.appendChild(el('span', null, 'pontos'));
-  ring.appendChild(center);
-  distBody.appendChild(ring);
-  const legend = el('ul', 'distribution-legend');
-  cats.forEach(c => {
-    const li = el('li');
-    li.style.setProperty('--cat', categoryInfo(c.key).color);
-    li.appendChild(el('span', 'legend-dot'));
-    li.appendChild(el('span', 'legend-label', categoryInfo(c.key, st.groupLabel[c.key]).label));
-    li.appendChild(el('span', 'legend-value', `${c.totalWeight} pts · ${fmtPercent(c.share)}`));
-    legend.appendChild(li);
-  });
-  distBody.appendChild(legend);
-  dist.appendChild(distBody);
-  root.appendChild(dist);
-
-  root.appendChild(el('div', 'notas-chart-divider'));
-
-  // Progresso por categoria: how much of each category's weight is graded.
-  const prog = el('div', 'notas-chart-col');
+  // How much of each category's weight is graded, with the category's share
+  // of the module next to its name.
+  const prog = root;
   prog.appendChild(el('h3', 'panel-title', 'Progresso por categoria'));
   const bars = el('div', 'progress-bars');
   cats.forEach(c => {
     const info = categoryInfo(c.key, st.groupLabel[c.key]);
     const row = el('div', 'progress-row');
     row.style.setProperty('--cat', info.color);
-    row.appendChild(el('span', 'progress-label', info.label));
+    const label = el('span', 'progress-label', info.label);
+    label.appendChild(el('span', 'progress-share', `${fmtPercent(c.share)} do módulo`));
+    row.appendChild(label);
     const track = el('div', 'progress-bar');
     const pct = c.totalWeight ? (c.gradedWeight / c.totalWeight) * 100 : 0;
     track.setAttribute('role', 'progressbar');
@@ -1105,8 +1050,7 @@ if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCharts() {
     bars.appendChild(row);
   });
   prog.appendChild(bars);
-  prog.appendChild(el('p', 'meta progress-note', 'Pontos de peso já avaliados / total da categoria.'));
-  root.appendChild(prog);
+  prog.appendChild(el('p', 'meta progress-note', 'Pontos de peso já avaliados / total da categoria · % do módulo = fatia do peso total.'));
 });
 
 // ── Notas: simulador ─────────────────────────────────────────────────────

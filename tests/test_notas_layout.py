@@ -176,13 +176,14 @@ def test_layout_has_cards_charts_simulator_and_table(tmp_path, browser):
     assert "5,85" in metrics.nth(0).inner_text() and "/ 8,00 avaliados" in metrics.nth(0).inner_text()
     assert "7,31" in metrics.nth(1).inner_text()
 
-    cats = page.locator("#notas-categories .category-card")
-    assert [cats.nth(i).get_attribute("data-category") for i in range(cats.count())] == ["ponderadas", "projeto", "prova"]
-    art = page.locator('.category-card[data-category="projeto"]').inner_text()
-    assert "2,70" in art and "6,00" in art and "45% do módulo" in art
-
+    assert page.locator(".category-card, .distribution-ring, #notas-categories").count() == 0
     chart = page.locator("#notas-chart")
-    assert "Distribuição do peso" in chart.text_content() and "Progresso por categoria" in chart.text_content()
+    assert "Distribuição do peso" not in chart.text_content()
+    assert "Progresso por categoria" in chart.text_content()
+    rows = page.locator("#notas-chart .progress-row")
+    assert [rows.nth(k).locator(".progress-label").text_content() for k in range(rows.count())] == [
+        "Ponderadas35% do módulo", "Artefatos45% do módulo", "Prova20% do módulo",
+    ]
     assert page.locator("#notas-chart .progress-bar").count() == 3
     # No Faltas card here: attendance lives only in its own tab.
     assert "faltas" not in page.locator("#notas-layout").text_content().lower()
@@ -227,7 +228,8 @@ def test_editing_grades_recomputes_persists_and_undoes(tmp_path, browser):
     assert "6,75" in total.inner_text() and "Com edições" in total.inner_text()
     assert "Sem as edições: 5,85" in total.inner_text()
     assert "1,25" in sim.inner_text()
-    assert "8,00" in page.locator('.category-card[data-category="projeto"]').inner_text()
+    # Progresso recomputes too: editing the open prova grades its 20 points.
+    assert "20/20" not in page.locator("#notas-chart").inner_text()
     row = _row(page, "Artefato 1")
     assert "is-edited" in row.get_attribute("class")
     assert "original: 6,00" in row.locator(".simulated-tag").inner_text()
@@ -246,6 +248,7 @@ def test_editing_grades_recomputes_persists_and_undoes(tmp_path, browser):
 
     # Comma decimal on the still-open prova → it counts as done.
     _row(page, "Prova do Módulo").locator(".grade-input").fill("9,5")
+    assert "20/20" in page.locator("#notas-chart").inner_text()
     assert "Feita" in sim.inner_text()
     assert "Descartar 2 edições" in page.locator(".activities-discard").inner_text()
 

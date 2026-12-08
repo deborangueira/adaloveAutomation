@@ -1803,14 +1803,7 @@ a.link-item:hover {
   gap: 1rem;
 }
 
-.notas-categories {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 1rem;
-}
-
-.notas-metrics:empty,
-.notas-categories:empty {
+.notas-metrics:empty {
   display: none;
 }
 
@@ -1859,161 +1852,6 @@ a.link-item:hover {
   display: none;
 }
 
-/* Category card: colored top edge, Acumulado | Até o momento. */
-.category-card {
-  border-top: 3px solid var(--cat);
-  padding: .8rem 1rem;
-}
-
-.category-card-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: .5rem;
-}
-
-.category-card-head .panel-title {
-  margin: 0;
-  color: var(--cat);
-}
-
-.category-card-head .meta,
-.category-card > .meta {
-  margin: 0;
-  font-size: .72rem;
-}
-
-.category-card-body {
-  display: flex;
-  margin: .5rem 0 .35rem;
-}
-
-.category-card-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.category-card-col + .category-card-col {
-  padding-left: .85rem;
-  margin-left: .85rem;
-  border-left: 1px solid var(--border);
-}
-
-.category-card-label {
-  font-size: .6rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  white-space: nowrap;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.category-card-value {
-  font-size: 1.3rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Charts card: distribution ring | progress bars. */
-.notas-chart {
-  display: flex;
-  gap: 1.25rem;
-  min-width: 0;
-}
-
-.notas-chart-col {
-  flex: 1;
-  min-width: 0;
-}
-
-.notas-chart-divider {
-  width: 1px;
-  background: var(--border);
-  flex: none;
-}
-
-.distribution {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.distribution-ring {
-  position: relative;
-  flex: none;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-}
-
-/* The hole is a disc in the card color, which turns the pie into a ring. */
-.distribution-ring::before {
-  content: '';
-  position: absolute;
-  inset: 14px;
-  border-radius: 50%;
-  background: var(--card-bg);
-}
-
-.distribution-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.1;
-  font-size: .66rem;
-  color: var(--text-muted);
-}
-
-.distribution-center strong {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.distribution-legend {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: .35rem;
-  min-width: 0;
-  font-size: .8rem;
-}
-
-.distribution-legend li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: .45rem;
-}
-
-.legend-dot {
-  flex: none;
-  width: .6rem;
-  height: .6rem;
-  border-radius: 50%;
-  background: var(--cat);
-}
-
-.legend-label {
-  font-weight: 600;
-}
-
-.legend-value {
-  grid-column: 2;
-  font-size: .72rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .progress-bars {
   display: flex;
   flex-direction: column;
@@ -2022,7 +1860,7 @@ a.link-item:hover {
 
 .progress-row {
   display: grid;
-  grid-template-columns: max-content minmax(3rem, 1fr) auto;
+  grid-template-columns: 11.5rem minmax(3rem, 1fr) 3.2rem;
   align-items: center;
   gap: .6rem;
   font-size: .8rem;
@@ -2030,6 +1868,14 @@ a.link-item:hover {
 
 .progress-label {
   font-weight: 600;
+}
+
+.progress-share {
+  margin-left: .4rem;
+  font-weight: 500;
+  font-size: .72rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-bar {
@@ -2047,6 +1893,7 @@ a.link-item:hover {
 }
 
 .progress-value {
+  text-align: right;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -2497,15 +2344,6 @@ tr.is-edited .grade-input.is-invalid {
   }
 
   .simulator-divider {
-    height: 1px;
-  }
-
-  .notas-chart {
-    flex-direction: column;
-  }
-
-  .notas-chart-divider {
-    width: auto;
     height: 1px;
   }
 }

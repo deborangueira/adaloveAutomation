@@ -49,8 +49,7 @@ As fórmulas abaixo são inspiradas no projeto open source [gradesinteli](https:
 **Organização da aba Notas.** Duas colunas (a lateral desce para baixo em telas estreitas):
 
 - **Total acumulado** — Σ peso × nota ÷ peso total do módulo, em pontos de 0 a 10 (o mesmo valor de `evaluationResult`), com o sufixo "/ X avaliados" = 10 × peso já avaliado ÷ peso total; e **Média até o momento** — Σ peso × nota ÷ peso já avaliado.
-- **Um card por categoria** (Ponderadas, Artefatos, Outras, Prova — só as que têm peso), com o **acumulado** da categoria (mesmo denominador do total, então os cards somam o total) e a média **até o momento** dela.
-- **Distribuição do peso** do módulo por categoria e **progresso por categoria** (pontos de peso já avaliados ÷ total da categoria).
+- **Progresso por categoria** (Ponderadas, Artefatos, Outras, Prova — só as que têm peso): pontos de peso já avaliados ÷ total da categoria, com a fatia do módulo ao lado do nome (ex.: "Ponderadas 35% do módulo").
 - **Simulação da nota final** (abaixo).
 - Na lateral, a **tabela de atividades avaliativas**, ordenável pelo cabeçalho (semana, tipo, atividade, peso, nota — sem nota fica sempre no fim) e filtrável por categoria e por com/sem nota.
 
