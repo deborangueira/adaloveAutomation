@@ -4,7 +4,9 @@ A Adalove concentra todas as informações acadêmicas do módulo, mas nem sempr
 
 Foi dessa necessidade que surgiu o **Adalove CLI**. No começo, a ideia era simplesmente facilitar meu próprio planejamento de estudos, reunindo os materiais para a prova e me dando uma visão mais clara da carga de cada sprint. Com o tempo, outras funcionalidades foram sendo adicionadas, transformando a ferramenta em um apoio para acompanhar o módulo de forma mais simples.
 
-Hoje, esse CLI se conecta diretamente à API da **Adalove** e reúne essas informações em um **dashboard interativo único** (`dashboard.html`), com abas para **Calendário** (encontros e ponderadas por sprint), **Projeto** (artefatos por sprint), **Prova** (assuntos e links das oito primeiras semanas, por disciplina), **Ponderadas**, **Notas** (notas e médias das atividades avaliativas), **Faltas** (presença por encontro e percentual de faltas) e **Turma**. Cada aba tem seu próprio botão discreto de exportação para baixar aquele conteúdo em **Markdown**, facilitando levar pra Notion, Obsidian, Claude, etc.
+Hoje, esse CLI se conecta diretamente à API da **Adalove** e reúne essas informações em um **dashboard interativo único** (`dashboard.html`), com abas para **Calendário** (encontros e ponderadas por sprint), **Projeto** (artefatos por sprint), **Prova** (assuntos e links das oito primeiras semanas, por disciplina), **Ponderadas**, **Notas** (notas e médias das atividades avaliativas, com a nota necessária na prova e um simulador da média final), **Faltas** (presença por encontro, percentual de faltas e quantas faltas ainda restam) e **Turma**. Cada aba tem seu próprio botão discreto de exportação para baixar aquele conteúdo em **Markdown**, facilitando levar pra Notion, Obsidian, Claude, etc.
+
+A projeção da nota final (com participação) e o cálculo de faltas restantes foram inspirados no projeto open source [gradesinteli](https://github.com/henriquegpb/gradesinteli), reimplementados aqui sobre os dados que o CLI já busca da API — detalhes em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md).
 
 ![Adalove CLI em execução](images/cli.png)
 

@@ -38,11 +38,37 @@ As abas **Notas** e **Faltas** usam campos da mesma resposta `/userdata` (nenhum
 
 As duas fórmulas de média foram conferidas contra uma resposta real da API. `studentStatus.absencesCount` não é exibido: a unidade dele não foi confirmada.
 
+#### Projeção da nota final e faltas restantes
+
+As fórmulas abaixo são inspiradas no projeto open source [gradesinteli](https://github.com/henriquegpb/gradesinteli) e foram reimplementadas aqui (`adalove/report/projection.py`, espelhada em `html_assets/script.js` para o simulador). Todos os insumos vêm dos campos acima, já presentes na resposta `/userdata`: nenhum upload, importação de arquivo ou requisição extra.
+
+**Escala.** Na resposta real (2026-2B-T17) os `gradeWeight` somam **100** e `gradeResult` vai de 0 a 10; `evaluationResult` (4,37) bate com Σ peso × nota ÷ 100 e `doneEvaluationResult` (7,53) com Σ peso × nota ÷ 58 (peso já avaliado). Por isso toda média da projeção divide pelo peso total, em vez de supor que ele é 1, 10 ou 100 — meta, médias e nota da prova ficam sempre em 0..10, na mesma escala da API.
+
+**Prova.** É o grupo "Prova" da aba Notas: encontros (`type 1`/`2`) com `gradeWeight > 0`. Na resposta real o único é o card "Prova do Módulo" (20 pontos).
+
+**Nota necessária na prova** (aba Notas, painel "Projeção da nota final"):
+
+- Itens com nota usam a nota. Itens sem nota (fora a prova) usam uma nota assumida: no modo padrão, **manter a média até o momento** (Σ peso × nota ÷ Σ peso do que já tem nota; 7 se ainda não houver nenhuma); no modo alternativo, uma nota por categoria (Ponderadas, Artefatos de projeto, Outras).
+- Participação (A–E) multiplica a média final: A ×1,05, B ×1,00, C ×0,95, D ×0,90, E ×0,85. A meta efetiva é meta ÷ multiplicador (padrão: meta 7, participação B).
+- necessária = (meta efetiva × peso total − Σ peso × nota usada dos demais itens) ÷ peso da prova, exibida entre 0 e 10. Status: abaixo de 0 → **folga**; acima de 10 → **impossível**; acima de 7 → **exigente**; senão **alcançável**.
+- Se a prova já tem nota, não há "necessária": a média final usa a nota real.
+- Média final projetada = Σ peso × nota usada ÷ peso total (a prova com a necessária limitada a 0..10, ou a real), também mostrada já multiplicada pela participação.
+
+No dashboard, meta, participação, modo e notas assumidas são ajustáveis e recalculados ao vivo; as escolhas ficam no `localStorage` do navegador, por turma. O export `notas.md` traz a projeção com os valores padrão. A métrica "nota necessária" do menu **Progresso** (`dashboard_metrics.py`) é o mesmo cálculo no modo padrão, mas supondo a prova fixa em 20% do módulo.
+
+**Faltas restantes** (aba Faltas):
+
+- Total = soma das horas de **todas** as chamadas do módulo, inclusive as ainda não lançadas (períodos com 0h não existem na turma). Máximo permitido = ⌊total × 20%⌋; restantes = máximo − horas faltadas (nunca negativo). Conferido na resposta real: 30h faltadas ÷ 276h (46 encontros × 6h) = 10,9%, e a API informa `absencesPercentage` 0,11.
+- Se toda chamada tem as mesmas horas (ex.: 2/2/2), o saldo aparece em **chamadas** (horas ÷ peso, arredondando para baixo). Com pesos diferentes (ex.: 1/1/2), aparece em **horas**, traduzido em alternativas: "N chamadas de 2h **ou** M chamadas de 1h".
+- Sem horas configuradas (`sectionHours*` zerados), cada chamada vale 1.
+- **Abono:** uma falta lançada (`attendance = 0`) **conta**, mesmo em encontro com abono. Nenhuma resposta real com abono preenchido foi observada até agora, então não dá pra saber se a Adalove muda o código da presença ao abonar; contar é o lado conservador. Quando há falta em encontro com abono, o dashboard e o export mostram também quanto restaria se o abono retirasse essas faltas.
+- **Divergência com a API:** o percentual calculado pelas chamadas é comparado com `absencesPercentage` (que vem arredondado a duas casas). Se diferirem além do arredondamento, os dois são exibidos lado a lado, com um aviso, em vez de esconder a diferença.
+
 Alguns campos usados em métricas do Progresso (`Activity.status == 3` para autoestudo "concluído", e a fórmula de nota necessária na prova) seguem a mesma lógica de suposição empírica, mas ainda não foram checados com a mesma profundidade — ver comentários em `adalove/models/dashboard_metrics.py`.
 
 ## Exportações do dashboard (botões "Exportar dados")
 
-A opção **Abrir Dashboard** do menu gera um único arquivo `dashboard.html` autocontido (sem dependências externas, funciona offline) e abre ele no navegador. Cada uma das seis abas do dashboard — Calendário, Projeto, Prova, Ponderadas, Notas e Faltas — tem seu próprio botão de exportação, discreto no rodapé da página, que baixa um arquivo `.md` daquela aba. O Markdown é gerado em Python por `adalove/report/markdown.py`, a partir dos mesmos dados que desenham o dashboard (`adalove/report/model.py`), e vai embutido no próprio `dashboard.html` — como o arquivo é aberto localmente, sem servidor, o botão só entrega o texto já pronto. O formato é coberto pelos testes `tests/test_markdown_*.py` e `tests/test_notas_faltas.py`.
+A opção **Abrir Dashboard** do menu gera um único arquivo `dashboard.html` autocontido (sem dependências externas, funciona offline) e abre ele no navegador. Cada uma das seis abas do dashboard — Calendário, Projeto, Prova, Ponderadas, Notas e Faltas — tem seu próprio botão de exportação, discreto no rodapé da página, que baixa um arquivo `.md` daquela aba. O Markdown é gerado em Python por `adalove/report/markdown.py`, a partir dos mesmos dados que desenham o dashboard (`adalove/report/model.py`), e vai embutido no próprio `dashboard.html` — como o arquivo é aberto localmente, sem servidor, o botão só entrega o texto já pronto. O formato é coberto pelos testes `tests/test_markdown_*.py`, `tests/test_notas_faltas.py` e `tests/test_projection.py`.
 
 | Aba | Arquivo baixado | Conteúdo |
 |---|---|---|
@@ -50,7 +76,7 @@ A opção **Abrir Dashboard** do menu gera um único arquivo `dashboard.html` au
 | **Projeto** | `projeto.md` | Todos os artefatos do projeto, organizados por sprint. |
 | **Prova** | `prova-<disciplina>.md` | Só a disciplina selecionada no momento na navegação à esquerda da aba (não todas de uma vez) — Instruções por sprint, Autoestudo, Links e Referências a livros. O nome do arquivo muda conforme a disciplina escolhida (ex: `prova-matemática.md`). |
 | **Ponderadas** | `ponderadas.md` | Todas as ponderadas por semana, com título, professor, peso e descrição. |
-| **Notas** | `notas.md` | Resumo (média parcial, média do avaliado, avaliadas e peso avaliado) e uma tabela por grupo — Prova, Artefatos de projeto, Ponderadas — com semana, atividade, peso, nota (ou "Pendente") e professor/disciplina. |
-| **Faltas** | `faltas.md` | Resumo (percentual vs. limite de 20%, períodos/horas com falta, encontros com falta e com abono) e a tabela de encontros por data, com a presença de cada período e o abono, quando houver. |
+| **Notas** | `notas.md` | Resumo (média parcial, média do avaliado, avaliadas e peso avaliado), projeção da nota final com os valores padrão (nota necessária na prova e média final projetada) e uma tabela por grupo — Prova, Artefatos de projeto, Ponderadas — com semana, atividade, peso, nota (ou "Pendente") e professor/disciplina. |
+| **Faltas** | `faltas.md` | Resumo (percentual vs. limite de 20%, períodos/horas com falta, encontros com falta e com abono), faltas restantes (em chamadas ou horas, com as alternativas por peso, abono e divergência com a API, quando houver) e a tabela de encontros por data, com a presença de cada período e o abono, quando houver. |
 
 A aba **Turma** não tem botão de exportação — ela só mostra, na própria tela, os dados da turma (módulo, orientador(a), grupo, data da sessão) e o mapeamento disciplina → professor(es).

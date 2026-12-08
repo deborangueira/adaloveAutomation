@@ -176,7 +176,7 @@ def test_notas_without_student_status_has_no_api_averages():
 
 def test_notas_hidden_by_turma():
     assert build_notas(notas_activities(), section(hide_grades=True), {}, STATUS) == {
-        "hidden": True, "summary": None, "groups": [],
+        "hidden": True, "summary": None, "groups": [], "projection": None,
     }
 
 

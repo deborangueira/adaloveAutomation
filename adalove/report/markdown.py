@@ -5,6 +5,7 @@ dashboard embeds them pre-rendered, so the format is defined (and tested)
 only here.
 """
 
+import math
 from datetime import date
 
 from adalove.config.subjects import SUBJECT_COLORS
@@ -169,6 +170,7 @@ def render_notas(report: dict) -> str:
         f"- **Peso avaliado:** {s['gradedWeight']} de {s['totalWeight']} pontos",
         "",
     ]
+    lines += _projection_lines(notas.get("projection"))
     for group in notas["groups"]:
         lines += [
             f"## {group['label']}",
@@ -190,6 +192,94 @@ def render_notas(report: dict) -> str:
             )
         lines.append("")
     return "\n".join(lines)
+
+
+EXAM_STATUS_LABELS = {
+    "folga": "folga: a meta já está garantida",
+    "alcancavel": "alcançável",
+    "exigente": "exigente",
+    "impossivel": "impossível: nem 10 na prova alcança a meta",
+}
+
+
+def _projection_lines(projection: dict | None) -> list[str]:
+    """The simulator's result with its default settings (the dashboard lets
+    the user change them; the export can't)."""
+    if not projection:
+        return []
+    r, d = projection["result"], projection["defaults"]
+    lines = [
+        "## Projeção",
+        "",
+        f"> Valores padrão: meta {format_number(d['target'], 1)}, participação {d['participation']} "
+        f"(×{format_number(r['multiplier'])}), itens sem nota com a média até o momento "
+        f"(ou {format_number(d['assumed']['outras'], 1)} se ainda não houver nota). "
+        "No dashboard dá para ajustar tudo isso no simulador.",
+        "",
+        f"- **Média até o momento:** {format_number(r['currentAverage'])}",
+        f"- **Meta efetiva (meta ÷ participação):** {format_number(r['effectiveTarget'])}",
+    ]
+    if r["examDone"]:
+        lines.append("- **Prova:** já tem nota — a média abaixo usa a nota real")
+    elif r["hasExam"]:
+        lines.append(
+            f"- **Nota necessária na prova:** {format_number(r['required'])} "
+            f"({EXAM_STATUS_LABELS[r['status']]})"
+        )
+    else:
+        lines.append("- **Prova:** nenhuma prova com peso neste módulo")
+    lines += [
+        f"- **Média final projetada:** {format_number(r['projectedFinal'])}",
+        f"- **Com participação {d['participation']}:** {format_number(r['projectedWithParticipation'])}",
+        "",
+    ]
+    return lines
+
+
+def _budget_lines(budget: dict | None, has_hours: bool, limit: float) -> list[str]:
+    if not budget:
+        return []
+    lines = ["## Faltas restantes", ""]
+    if budget["unit"] == "chamadas":
+        w = budget["weight"]
+        each = f" de {format_hours(w)}" if has_hours else ""
+        lines += [
+            f"- **Restam:** {budget['remainingCalls']} chamadas{each} "
+            f"(máximo {budget['maxAllowedCalls']}, já faltou {budget['missedCalls']:g})",
+        ]
+    else:
+        alternatives = " **ou** ".join(
+            f"{x['calls']} chamadas de {format_hours(x['weight'])}" for x in budget["remainingByWeight"]
+        )
+        lines += [
+            f"- **Restam:** {format_hours(budget['remainingHours'])} "
+            f"(máximo {format_hours(budget['maxAllowedHours'])}, já faltou {format_hours(budget['missedHours'])})",
+            f"- **Em chamadas:** {alternatives}",
+        ]
+    total = format_hours(budget["totalHours"]) if has_hours else f"{budget['totalHours']:g} chamadas"
+    lines.append(f"- **Base:** {format_percent(limit)} de {total} — todas as chamadas do módulo, inclusive as ainda não lançadas")
+    if budget["missedWithAllowanceHours"]:
+        extra = budget["remainingIfAllowanceExcused"]
+        lines.append(
+            f"- **Abono:** {_amount(budget['missedWithAllowanceHours'], budget, has_hours)} de falta em encontros com "
+            f"abono contam acima; se o abono retirar essas faltas, restariam {_amount(extra, budget, has_hours)}"
+        )
+    if budget["divergent"]:
+        lines.append(
+            f"- **Atenção:** pelas chamadas, as faltas somam {format_percent(budget['localPercentage'])}, "
+            f"mas a Adalove informa {format_percent(budget['apiPercentage'])}. "
+            "O cálculo acima usa as chamadas; confira na Adalove."
+        )
+    lines.append("")
+    return lines
+
+
+def _amount(hours: float, budget: dict, has_hours: bool) -> str:
+    if budget["unit"] == "chamadas":
+        # Rounds down: half a chamada can't be missed.
+        calls = math.floor(hours / budget["weight"] + 1e-9)
+        return f"{calls} chamada" + ("" if calls == 1 else "s")
+    return format_hours(hours)
 
 
 def _allowance_text(allowance: dict | None) -> str:
@@ -229,6 +319,7 @@ def render_faltas(report: dict) -> str:
     if s["encontrosComAbono"]:
         lines.append(f"- **Encontros com abono:** {s['encontrosComAbono']}")
     lines.append("")
+    lines += _budget_lines(faltas.get("budget"), s["hasHours"], s["limit"])
 
     if not faltas["encontros"]:
         return "\n".join(lines)

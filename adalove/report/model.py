@@ -20,6 +20,13 @@ from adalove.filters.activity import (
 from adalove.models.activity import Activity
 from adalove.models.section_info import SectionInfo
 from adalove.models.student_status import MAX_ABSENCE, StudentStatus
+from adalove.report.projection import (
+    ASSUMED_GROUPS,
+    DEFAULT_SETTINGS,
+    PARTICIPATION_MULTIPLIERS,
+    absence_budget,
+    project_grades,
+)
 from adalove.report.common import (
     INSTRUCAO_LABEL,
     NAO_PRESENTE,
@@ -260,7 +267,9 @@ def build_ponderadas(ponderadas: list[Activity], subjects_by_teacher: dict[str, 
 # ── Notas ────────────────────────────────────────────────────────────────
 
 # Graded activities split by what kind of card they are. The Prova do
-# Módulo is an encontro card (type 1) with a weight; everything weighted that
+# Módulo is an encontro card (type 1) with a weight — in real data it is the
+# only weighted encontro (2026-2B-T17: "Prova do Módulo", 20 of 100 points),
+# so "prova" is what the Notas projection solves for. Everything weighted that
 # doesn't fit the known kinds lands in "outras" instead of being dropped.
 _NOTAS_GROUPS = (
     ("prova", "Prova"),
@@ -311,7 +320,7 @@ def build_notas(
     kind (Prova / projeto / ponderadas), plus the module-wide averages the
     API already computes. A turma that hides grades gets only the flag."""
     if section.hide_grades:
-        return {"hidden": True, "summary": None, "groups": []}
+        return {"hidden": True, "summary": None, "groups": [], "projection": None}
 
     graded_acts = sorted(
         (a for a in activities if a.grade_weight > 0),
@@ -356,7 +365,28 @@ def build_notas(
     summary.pop("average")
     summary["evaluationResult"] = student_status.evaluation_result if student_status else None
     summary["doneEvaluationResult"] = student_status.done_evaluation_result if student_status else None
-    return {"hidden": False, "summary": summary, "groups": groups}
+    return {"hidden": False, "summary": summary, "groups": groups, "projection": _notas_projection(groups)}
+
+
+def _notas_projection(groups: list[dict]) -> dict | None:
+    """What the dashboard's simulator needs besides the groups' items: the
+    default settings, the participação multipliers, and the result with the
+    defaults (also used by the Markdown export)."""
+    items = [
+        {"group": g["key"], "weight": i["weight"], "grade": i["grade"]}
+        for g in groups
+        for i in g["items"]
+    ]
+    result = project_grades(items, DEFAULT_SETTINGS)
+    if result is None:
+        return None
+    return {
+        "defaults": DEFAULT_SETTINGS,
+        "participation": PARTICIPATION_MULTIPLIERS,
+        # Only the categories this turma actually has get an assumed-grade input.
+        "assumedGroups": [g["key"] for g in groups if g["key"] in ASSUMED_GROUPS],
+        "result": result,
+    }
 
 
 # ── Faltas ───────────────────────────────────────────────────────────────
@@ -393,7 +423,7 @@ def build_faltas(
     by date, plus the API's absence percentage against the 20% limit. A
     turma that hides attendance gets only the flag."""
     if section.hide_attendance:
-        return {"hidden": True, "summary": None, "encontros": []}
+        return {"hidden": True, "summary": None, "encontros": [], "budget": None}
 
     hours = list(section.period_hours)
     # Periods with 0h don't exist in this turma — unless no hours came at
@@ -443,7 +473,8 @@ def build_faltas(
         "encontrosComAbono": sum(1 for e in encontros if e["allowance"]),
         "hasHours": any(h > 0 for h in hours),
     }
-    return {"hidden": False, "summary": summary, "encontros": encontros}
+    budget = absence_budget(encontros, summary["hasHours"], MAX_ABSENCE, pct)
+    return {"hidden": False, "summary": summary, "encontros": encontros, "budget": budget}
 
 
 def build_report(

@@ -749,6 +749,73 @@ function showHiddenNotice(view, text) {
   root.appendChild(emptyState(text));
 }
 
+// ── Notas: projeção (pure functions) ───────────────────────────────────
+// Mirror of adalove/report/projection.py (project_grades and helpers): kept
+// as small pure functions so tests/test_projection.py can run them in node
+// and compare with Python. Items are {group, weight, grade|null}; averages
+// are Σ peso × nota / Σ peso, so everything stays in the 0..10 scale.
+// <projection>
+const PROJ_DEFAULT_GRADE = 7;
+const PROJ_DEMANDING_GRADE = 7;
+
+function participationMultiplier(table, letter) {
+  return table[letter] !== undefined ? table[letter] : table.B;
+}
+
+function currentAverage(items) {
+  const graded = items.filter(i => i.grade !== null);
+  const weight = graded.reduce((acc, i) => acc + i.weight, 0);
+  return weight ? graded.reduce((acc, i) => acc + i.weight * i.grade, 0) / weight : null;
+}
+
+function assumedGrade(group, settings, average) {
+  if (settings.mode === 'categoria') {
+    const v = settings.assumed[group];
+    return v === undefined ? PROJ_DEFAULT_GRADE : v;
+  }
+  return average === null ? PROJ_DEFAULT_GRADE : average;
+}
+
+function examStatus(raw) {
+  if (raw < 0) return 'folga';
+  if (raw > 10) return 'impossivel';
+  if (raw > PROJ_DEMANDING_GRADE) return 'exigente';
+  return 'alcancavel';
+}
+
+function projectGrades(items, settings, multipliers) {
+  const totalWeight = items.reduce((acc, i) => acc + i.weight, 0);
+  if (totalWeight <= 0) return null;
+  const multiplier = participationMultiplier(multipliers, settings.participation);
+  const effectiveTarget = settings.target / multiplier;
+  const average = currentAverage(items);
+  const isOpenExam = i => i.group === 'prova' && i.grade === null;
+  const examWeight = items.filter(i => i.group === 'prova').reduce((acc, i) => acc + i.weight, 0);
+  const openExamWeight = items.filter(isOpenExam).reduce((acc, i) => acc + i.weight, 0);
+  const fixedPoints = items.filter(i => !isOpenExam(i)).reduce((acc, i) =>
+    acc + i.weight * (i.grade !== null ? i.grade : assumedGrade(i.group, settings, average)), 0);
+
+  let requiredRaw = null, required = null, status = null, projected;
+  if (openExamWeight > 0) {
+    requiredRaw = (effectiveTarget * totalWeight - fixedPoints) / openExamWeight;
+    required = Math.min(10, Math.max(0, requiredRaw));
+    status = examStatus(requiredRaw);
+    projected = (fixedPoints + openExamWeight * required) / totalWeight;
+  } else {
+    projected = fixedPoints / totalWeight;
+  }
+  return {
+    totalWeight, examWeight,
+    hasExam: examWeight > 0,
+    examDone: examWeight > 0 && openExamWeight === 0,
+    currentAverage: average, multiplier, effectiveTarget,
+    requiredRaw, required, status,
+    projectedFinal: projected,
+    projectedWithParticipation: projected * multiplier,
+  };
+}
+// </projection>
+
 // ── Notas ────────────────────────────────────────────────────────────────
 safeRender('notas', function renderNotas() {
   const notas = DATA.notas;
@@ -854,6 +921,194 @@ safeRender('notas', function renderNotas() {
   renderContent(notas.groups[0]);
 });
 
+// ── Notas: simulador ─────────────────────────────────────────────────────
+// Recomputes the projection live as the user changes meta, participação,
+// mode and assumed grades; choices persist per turma in localStorage. A
+// DATA from an older Python (no `projection`) simply shows no simulator.
+const EXAM_STATUS = {
+  folga: { label: 'Folga', detail: 'A meta já está garantida, mesmo com 0 na prova', tone: 'success' },
+  alcancavel: { label: 'Alcançável', detail: 'Para chegar à meta', tone: null },
+  exigente: { label: 'Exigente', detail: 'Acima de 7 na prova', tone: 'warning' },
+  impossivel: { label: 'Impossível', detail: 'Nem 10 na prova alcança a meta', tone: 'danger' },
+};
+
+function clampGrade(v, fallback) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(10, Math.max(0, n)) : fallback;
+}
+
+// Stored settings merged over the defaults, discarding anything invalid.
+function sanitizeSettings(raw, defaults, multipliers) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const assumed = {};
+  Object.keys(defaults.assumed).forEach(g => {
+    assumed[g] = clampGrade(r.assumed && r.assumed[g], defaults.assumed[g]);
+  });
+  return {
+    target: clampGrade(r.target, defaults.target),
+    participation: multipliers[r.participation] !== undefined ? r.participation : defaults.participation,
+    mode: r.mode === 'categoria' || r.mode === 'manter' ? r.mode : defaults.mode,
+    assumed,
+  };
+}
+
+safeRender('notas', function renderSimulador() {
+  const notas = DATA.notas;
+  if (!notas || notas.hidden || !notas.projection) return;
+  const proj = notas.projection;
+  const root = document.getElementById('notas-projection');
+  const items = notas.groups.flatMap(g => g.items.map(i => ({ group: g.key, weight: i.weight, grade: i.grade })));
+  const groupLabel = Object.fromEntries(notas.groups.map(g => [g.key, g.label]));
+  const storageKey = `adalove:simulador:${DATA.turma}`;
+
+  let settings;
+  try {
+    settings = sanitizeSettings(JSON.parse(localStorage.getItem(storageKey)), proj.defaults, proj.participation);
+  } catch (e) {
+    settings = sanitizeSettings(null, proj.defaults, proj.participation);
+  }
+  const save = () => {
+    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch (e) { /* storage blocked */ }
+  };
+
+  const panel = el('div', 'panel simulator');
+  const head = el('div', 'sprint-card-head');
+  head.appendChild(el('h3', null, 'Projeção da nota final'));
+  const reset = el('button', 'simulator-reset', 'Restaurar padrões');
+  reset.type = 'button';
+  head.appendChild(reset);
+  panel.appendChild(head);
+  const results = el('div', 'stat-grid simulator-results');
+  panel.appendChild(results);
+  const controls = el('div', 'simulator-controls');
+  panel.appendChild(controls);
+  panel.appendChild(el('p', 'scope-note',
+    'Itens com nota usam a nota real; os sem nota (fora a prova) usam a nota assumida. A participação multiplica a média final ('
+    + Object.entries(proj.participation).map(([k, v]) => `${k} ×${fmtNumber(v)}`).join(', ')
+    + '), então a meta efetiva é meta ÷ multiplicador. Simulação local: nada é enviado à Adalove.'));
+  root.appendChild(panel);
+
+  function renderResults() {
+    const r = projectGrades(items, settings, proj.participation);
+    results.innerHTML = '';
+    if (!r) return;
+    if (r.examDone) {
+      results.appendChild(statCard({ label: 'Prova', value: 'Já avaliada', detail: 'A média final usa a nota real' }));
+    } else if (r.hasExam) {
+      const st = EXAM_STATUS[r.status];
+      const card = statCard({ label: 'Nota necessária na prova', value: fmtNumber(r.required), detail: st.detail, tone: st.tone });
+      card.querySelector('.panel-title').appendChild(el('span', `status-tag status-tag--${r.status}`, st.label));
+      results.appendChild(card);
+    } else {
+      results.appendChild(statCard({ label: 'Prova', value: '—', detail: 'Nenhuma prova com peso neste módulo' }));
+    }
+    results.appendChild(statCard({
+      label: 'Média final projetada', value: fmtNumber(r.projectedFinal),
+      detail: `Com participação ${settings.participation}: ${fmtNumber(r.projectedWithParticipation)}`,
+    }));
+    results.appendChild(statCard({
+      label: 'Média até o momento', value: fmtNumber(r.currentAverage),
+      detail: `Meta efetiva: ${fmtNumber(r.effectiveTarget)}`,
+    }));
+  }
+
+  function field(labelText, control) {
+    const wrap = el('label', 'simulator-field');
+    wrap.appendChild(el('span', 'panel-title', labelText));
+    wrap.appendChild(control);
+    return wrap;
+  }
+
+  function gradeInput(value, onChange) {
+    const input = el('input', 'simulator-input');
+    Object.assign(input, { type: 'number', min: '0', max: '10', step: '0.1', value: String(value) });
+    input.addEventListener('input', () => {
+      if (input.value === '' || !Number.isFinite(Number(input.value))) return;
+      onChange(clampGrade(input.value, value));
+    });
+    return input;
+  }
+
+  function choice(labelText, options, current, onChange) {
+    const group = el('div', 'simulator-field');
+    group.appendChild(el('span', 'panel-title', labelText));
+    const bar = el('div', 'kind-filter');
+    const buttons = options.map(o => {
+      const b = el('button', null, o.label);
+      b.type = 'button';
+      if (o.title) b.title = o.title;
+      bar.appendChild(b);
+      return b;
+    });
+    group.appendChild(bar);
+    setupTablist(bar, buttons, {
+      label: labelText,
+      initial: Math.max(0, options.findIndex(o => o.value === current)),
+      onSelect: i => onChange(options[i].value),
+    });
+    return group;
+  }
+
+  function update() { save(); renderResults(); }
+
+  function renderControls() {
+    controls.innerHTML = '';
+    controls.appendChild(field('Meta final', gradeInput(settings.target, v => { settings.target = v; update(); })));
+    controls.appendChild(choice('Participação',
+      Object.keys(proj.participation).map(k => ({ value: k, label: k, title: `×${fmtNumber(proj.participation[k])}` })),
+      settings.participation, v => { settings.participation = v; update(); }));
+    controls.appendChild(choice('Itens sem nota', [
+      { value: 'manter', label: 'Manter média até o momento' },
+      { value: 'categoria', label: 'Nota assumida por categoria' },
+    ], settings.mode, v => { settings.mode = v; renderControls(); update(); }));
+    if (settings.mode === 'categoria') {
+      proj.assumedGroups.forEach(g => {
+        controls.appendChild(field(`Nota assumida — ${groupLabel[g] || g}`,
+          gradeInput(settings.assumed[g], v => { settings.assumed[g] = v; update(); })));
+      });
+    }
+  }
+
+  reset.addEventListener('click', () => {
+    settings = sanitizeSettings(null, proj.defaults, proj.participation);
+    try { localStorage.removeItem(storageKey); } catch (e) { /* storage blocked */ }
+    renderControls();
+    renderResults();
+  });
+
+  renderControls();
+  renderResults();
+});
+
+// "Faltas restantes" — in chamadas when every chamada weighs the same, in
+// hours (translated into alternatives per weight) when they differ.
+function budgetCard(b, s) {
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  let value, detail;
+  if (b.unit === 'chamadas') {
+    value = plural(b.remainingCalls, 'chamada');
+    detail = `Máximo ${b.maxAllowedCalls}${s.hasHours ? ` chamadas de ${fmtHours(b.weight)}` : ''} · já faltou ${String(b.missedCalls).replace('.', ',')}`;
+  } else {
+    value = fmtHours(b.remainingHours);
+    detail = b.remainingByWeight.map(x => `${plural(x.calls, 'chamada')} de ${fmtHours(x.weight)}`).join(' ou ');
+  }
+  const card = statCard({ label: 'Faltas restantes', value, detail, tone: b.remainingHours <= 0 ? 'danger' : null });
+  const total = s.hasHours ? fmtHours(b.totalHours) : plural(b.totalHours, 'chamada');
+  const notes = [`${fmtPercent(s.limit)} de ${total} (todas as chamadas do módulo, inclusive as não lançadas).`];
+  if (b.missedWithAllowanceHours) {
+    // Remaining chamadas round down: half a chamada can't be missed.
+    const amount = h => (b.unit === 'chamadas' ? plural(Math.floor(h / b.weight + 1e-9), 'chamada') : fmtHours(h));
+    notes.push(`Inclui ${amount(b.missedWithAllowanceHours)} de falta em encontros com abono; se o abono retirar essas faltas, restariam ${amount(b.remainingIfAllowanceExcused)}.`);
+  }
+  if (b.divergent) {
+    notes.push(`Pelas chamadas, as faltas somam ${fmtPercent(b.localPercentage)}, mas a Adalove informa ${fmtPercent(b.apiPercentage)}. Confira na Adalove.`);
+    card.classList.add('stat-card--warning');
+  }
+  card.title = notes.join('\n');
+  notes.slice(1).forEach(n => card.appendChild(el('p', 'meta budget-note', n)));
+  return card;
+}
+
 // ── Faltas ───────────────────────────────────────────────────────────────
 safeRender('faltas', function renderFaltas() {
   const faltas = DATA.faltas;
@@ -885,6 +1140,7 @@ safeRender('faltas', function renderFaltas() {
     pctCard.insertBefore(meter, pctCard.lastChild);
   }
   summary.appendChild(pctCard);
+  if (faltas.budget) summary.appendChild(budgetCard(faltas.budget, s));
   summary.appendChild(statCard({
     label: 'Períodos com falta',
     value: s.hasHours ? `${s.missedPeriods} · ${fmtHours(s.missedHours)}` : String(s.missedPeriods),
