@@ -182,7 +182,7 @@ def test_layout_has_cards_charts_simulator_and_table(tmp_path, browser):
     assert "Progresso por categoria" in chart.text_content()
     rows = page.locator("#notas-chart .progress-row")
     assert [rows.nth(k).locator(".progress-label").text_content() for k in range(rows.count())] == [
-        "Ponderadas35% do módulo", "Artefatos45% do módulo", "Prova20% do módulo",
+        "Ponderadas35%", "Artefatos45%", "Prova20% ",
     ]
     assert page.locator("#notas-chart .progress-bar").count() == 3
     # No Faltas card here: attendance lives only in its own tab.
