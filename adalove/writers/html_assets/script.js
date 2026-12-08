@@ -997,7 +997,7 @@ if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCards() {
     suffix: `/ ${fmtNumber(m.accumulatedMax)} avaliados`,
     detail: edited
       ? `Sem as edições: ${fmtNumber(real.accumulated)} / ${fmtNumber(real.accumulatedMax)}`
-      : `Pontos do módulo (0–10) · ${m.gradedWeight} de ${m.totalWeight} pontos de peso avaliados`,
+      : null,
     simulated: edited,
   }));
   summary.appendChild(metricCard({
@@ -1030,7 +1030,7 @@ if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCharts() {
     const row = el('div', 'progress-row');
     row.style.setProperty('--cat', info.color);
     const label = el('span', 'progress-label', info.label);
-    label.appendChild(el('span', 'progress-share', `${fmtPercent(c.share)} do módulo`));
+    label.appendChild(el('span', 'progress-share', fmtPercent(c.share)));
     row.appendChild(label);
     const track = el('div', 'progress-bar');
     const pct = c.totalWeight ? (c.gradedWeight / c.totalWeight) * 100 : 0;
@@ -1050,7 +1050,6 @@ if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCharts() {
     bars.appendChild(row);
   });
   prog.appendChild(bars);
-  prog.appendChild(el('p', 'meta progress-note', 'Pontos de peso já avaliados / total da categoria · % do módulo = fatia do peso total.'));
 });
 
 // ── Notas: simulador ─────────────────────────────────────────────────────

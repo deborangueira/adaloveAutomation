@@ -182,9 +182,13 @@ def test_layout_has_cards_charts_simulator_and_table(tmp_path, browser):
     assert "Progresso por categoria" in chart.text_content()
     rows = page.locator("#notas-chart .progress-row")
     assert [rows.nth(k).locator(".progress-label").text_content() for k in range(rows.count())] == [
-        "Ponderadas35%", "Artefatos45%", "Prova20% ",
+        "Ponderadas35%", "Artefatos45%", "Prova20%",
     ]
     assert page.locator("#notas-chart .progress-bar").count() == 3
+    assert "do módulo" not in chart.text_content()
+    assert page.locator("#notas-chart .progress-note").count() == 0
+    assert metrics.nth(0).locator(".meta").count() == 0
+    assert "pontos de peso" not in metrics.nth(0).inner_text()
     # No Faltas card here: attendance lives only in its own tab.
     assert "faltas" not in page.locator("#notas-layout").text_content().lower()
 

@@ -1898,11 +1898,6 @@ a.link-item:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.progress-note {
-  margin: .75rem 0 0;
-  font-size: .72rem;
-}
-
 /* Simulator: controls | outcome. */
 .simulator-head {
   display: flex;
