@@ -1,5 +1,6 @@
-"""Aba Faltas simplificada: três números (check-ins usados, restantes e
-% de faltas) e, na lateral, a presença por dia com o status de cada chamada.
+"""Aba Faltas simplificada: dois números (check-ins restantes, com os dias
+completos, e % de faltas) e, na lateral, a presença por dia com o status de
+cada chamada.
 Tudo vem do JSON do report (build_faltas / absence_budget)."""
 
 import dataclasses
@@ -45,33 +46,49 @@ def _write_data(tmp_path, data):
     return path
 
 
-# ── Três números ─────────────────────────────────────────────────────────
+# ── Dois números ─────────────────────────────────────────────────────────
 
-def test_uniform_weights_show_single_numbers_and_bar(tmp_path, browser):
-    # 10 encontros × 3 × 2h = 60h → máx 12h = 6 check-ins; 2 faltas → restam 4.
+def test_uniform_weights_show_single_number_and_full_days(tmp_path, browser):
+    # 10 encontros × 3 × 2h = 60h → máx 12h = 6 check-ins; 2 faltas → restam 4 (8h = 1 dia de 6h).
     status = dataclasses.replace(STATUS, absences_percentage=0.07)
     path = write_html_dashboard(encontros(10, missed=[(0, 0), (1, 2)]), section(hours=(2, 2, 2)), {}, tmp_path,
                                 student_status=status)
     page, errors = _open(browser, path)
 
-    assert page.locator("#faltas-summary .faltas-number").count() == 3
-    used = _metric(page, "usados")
-    assert used.locator(".metric-value").inner_text() == "2"
-    assert "em 2 dias · 4h" in used.inner_text()
+    assert page.locator("#faltas-summary .faltas-number").count() == 2
+    assert _metric(page, "usados").count() == 0
 
     remaining = _metric(page, "restantes")
     assert remaining.locator(".metric-value").inner_text() == "4"
-    assert "2 de 6 check-ins usados · 2h cada" in remaining.inner_text()
-    bar = remaining.locator(".faltas-bar")
-    assert (bar.get_attribute("role"), bar.get_attribute("aria-valuenow"), bar.get_attribute("aria-valuemax")) == ("meter", "2", "6")
+    days = remaining.locator(".faltas-days-left")
+    assert days.inner_text() == "ou 1 dia completo"
+    assert "(6h)" in days.get_attribute("title")
+    assert remaining.inner_text().split("\n")[-1] == "ou 1 dia completo"  # nothing else below
+    assert page.locator(".faltas-bar").count() == 0
 
     pct = _metric(page, "percentual")
-    assert "7%" in pct.inner_text() and "de 20%" in pct.inner_text()
+    assert pct.locator(".metric-value").inner_text().startswith("7%") and "de 20%" in pct.inner_text()
+    assert "Faltam" not in pct.inner_text()
     assert pct.locator(".faltas-warning").count() == 0  # 0,07 ≈ 4/60: no divergence
 
-    assert "20% das 30 chamadas do módulo" in page.locator("#faltas-footnote").inner_text()
+    assert page.locator("#faltas-footnote").count() == 0
     assert page.locator("#faltas-note").is_hidden()  # no abono
+    # Two cards side by side: same row, no empty third column.
+    a, b = (page.locator(".faltas-number").nth(i).bounding_box() for i in range(2))
+    grid = page.locator("#faltas-summary").bounding_box()
+    assert a["y"] == b["y"] and b["x"] + b["width"] == pytest.approx(grid["x"] + grid["width"], abs=1)
     assert errors == []
+
+
+def test_full_days_plural_and_none(tmp_path, browser):
+    # 30 encontros × 6h = 180h → máx 36h → 6 dias completos.
+    path = write_html_dashboard(encontros(30), section(), {}, tmp_path, student_status=STATUS)
+    page, _ = _open(browser, path)
+    assert _metric(page, "restantes").locator(".faltas-days-left").inner_text() == "ou 6 dias completos"
+    # 2 encontros × 6h = 12h → máx 2h: no full day.
+    path = write_html_dashboard(encontros(2), section(), {}, tmp_path / "zero", student_status=STATUS)
+    page, _ = _open(browser, path)
+    assert _metric(page, "restantes").locator(".faltas-days-left").inner_text() == "ou nenhum dia completo"
 
 
 def test_mixed_weights_show_alternatives_per_weight(tmp_path, browser):
@@ -80,13 +97,13 @@ def test_mixed_weights_show_alternatives_per_weight(tmp_path, browser):
                                 student_status=STATUS)
     page, errors = _open(browser, path)
 
-    assert _metric(page, "usados").locator(".metric-value").inner_text() == "2"
     remaining = _metric(page, "restantes")
     options = remaining.locator(".faltas-options .metric-value")
     assert options.all_inner_texts() == ["5\nde 1h", "2\nde 2h"]
     assert remaining.locator(".faltas-or").inner_text() == "ou"
-    assert "3h de 8h usadas" in remaining.inner_text()
-    assert remaining.locator(".faltas-bar").get_attribute("aria-valuemax") == "8"
+    # 5h restantes ÷ 4h por encontro (1+1+2) → 1 dia.
+    assert remaining.locator(".faltas-days-left").inner_text() == "ou 1 dia completo"
+    assert "(4h)" in remaining.locator(".faltas-days-left").get_attribute("title")
     assert errors == []
 
 
@@ -104,7 +121,7 @@ def test_percentage_falls_back_to_chamadas_without_api(tmp_path, browser):
     page, _ = _open(browser, path)
     pct = _metric(page, "percentual")
     assert pct.locator(".metric-value").inner_text().startswith("6,7%")
-    assert "calculado pelas chamadas" in pct.inner_text()
+    assert "Calculado pelas chamadas" in pct.inner_text()
 
 
 def test_over_the_limit_is_danger(tmp_path, browser):
@@ -116,7 +133,7 @@ def test_over_the_limit_is_danger(tmp_path, browser):
     remaining = _metric(page, "restantes")
     assert remaining.locator(".metric-value").inner_text() == "0"
     assert "faltas-number--danger" in remaining.get_attribute("class")
-    assert "is-over" in remaining.locator(".faltas-bar").get_attribute("class")
+    assert remaining.locator(".faltas-days-left").inner_text() == "ou nenhum dia completo"
     assert "Limite de faltas atingido" in _metric(page, "percentual").inner_text()
 
 
@@ -176,27 +193,6 @@ def test_sidebar_lists_days_with_status_per_chamada(tmp_path, browser):
     assert errors == []
 
 
-def test_sidebar_filter_shows_only_days_with_absence(tmp_path, browser):
-    path = write_html_dashboard(encontros(8, missed=[(1, 0), (5, 2)]), section(), {}, tmp_path, student_status=STATUS)
-    page, errors = _open(browser, path)
-    rows = page.locator("#faltas-days .day-row")
-    assert rows.count() == 8
-
-    page.get_by_role("tab", name="Com falta (2)").click()
-    assert rows.count() == 2
-    assert all("has-absence" in rows.nth(i).get_attribute("class") for i in range(2))
-    page.get_by_role("tab", name="Todos").click()
-    assert rows.count() == 8
-    assert errors == []
-
-
-def test_filter_without_absences_shows_empty_message(tmp_path, browser):
-    path = write_html_dashboard(encontros(3), section(), {}, tmp_path, student_status=STATUS)
-    page, _ = _open(browser, path)
-    page.get_by_role("tab", name="Com falta (0)").click()
-    assert "Nenhuma falta registrada" in page.locator("#faltas-days").inner_text()
-
-
 def test_sidebar_scrolls_to_today_on_open(tmp_path, browser):
     path = write_html_dashboard(encontros(30), section(), {}, tmp_path, student_status=STATUS)
     page, _ = _open(browser, path, today="2026-05-25T09:00:00", viewport={"width": 1440, "height": 700})
@@ -224,7 +220,7 @@ def test_missing_budget_keeps_the_rest(tmp_path, browser):
     del data["faltas"]["budget"]
     page, errors = _open(browser, _write_data(tmp_path, data))
     assert _metric(page, "restantes").count() == 0
-    assert _metric(page, "usados").locator(".metric-value").inner_text() == "1"
+    assert page.locator(".faltas-days-left").count() == 0
     assert _metric(page, "percentual").locator(".metric-value").inner_text().startswith("10%")
     assert page.locator("#faltas-days .day-row").count() == 4
     assert page.locator(".render-error").count() == 0
@@ -235,7 +231,7 @@ def test_no_encontros_still_shows_numbers(tmp_path, browser):
     data = _build_data(encontros(2), section(), {}, student_status=STATUS)
     data["faltas"]["encontros"] = []
     page, errors = _open(browser, _write_data(tmp_path, data))
-    assert _metric(page, "usados").count() == 1
+    assert page.locator(".faltas-number").count() == 2
     assert "Nenhum encontro encontrado" in page.locator("#faltas-days").inner_text()
     assert errors == []
 
@@ -244,9 +240,14 @@ def test_old_detailed_blocks_are_gone(tmp_path, browser):
     path = write_html_dashboard(faltas_activities(), section(), {}, tmp_path, student_status=STATUS)
     page, _ = _open(browser, path)
     text = page.locator("#view-faltas").inner_text()
-    for removed in ("Períodos com falta", "Encontros com falta", "Faltas restantes"):
+    for removed in ("Períodos com falta", "Encontros com falta", "Faltas restantes", "Check-ins usados",
+                    "check-ins usados", "Faltam", "O limite é", "Todos", "Com falta"):
         assert removed not in text
-    assert page.locator(".stat-card, .period-chip").count() == 0
+    assert page.locator(".stat-card, .period-chip, .faltas-bar, .days-legend, .days-filter, #faltas-footnote").count() == 0
+    assert page.locator('#faltas-days [role="tablist"]').count() == 0
+    # Every day is listed, with the marks still labelled.
+    assert page.locator(".day-row").count() == 5
+    assert page.locator(".check-mark").first.get_attribute("aria-label").startswith("Período 1")
     assert page.locator("#export-faltas").is_visible()
 
 
@@ -258,5 +259,7 @@ def test_narrow_screen_stacks_sidebar_below_without_overflow(tmp_path, browser, 
     main = page.locator(".faltas-main").bounding_box()
     side = page.locator(".faltas-sidebar").bounding_box()
     assert side["y"] >= main["y"] + main["height"]
+    a, b = (page.locator(".faltas-number").nth(i).bounding_box() for i in range(2))
+    assert b["y"] >= a["y"] + a["height"]  # one card per row on phones
     assert page.evaluate("document.documentElement.scrollWidth") <= 360
     assert errors == []

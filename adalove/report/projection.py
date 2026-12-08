@@ -171,13 +171,18 @@ def absence_budget(
     has_hours: bool,
     limit: float,
     api_percentage: float | None = None,
+    full_day_hours: float | None = None,
 ) -> dict:
     """Faltas restantes before the limit, from build_faltas' encontros.
 
     Every chamada of the module counts toward the total — launched or not —
     because that's the base of the API's absencesPercentage (checked against
     real data: missed hours / hours of every period of every encontro).
-    Without hours, each chamada weighs 1."""
+    Without hours, each chamada weighs 1.
+
+    A full day is missing every chamada of one encontro: `full_day_hours` is
+    the sum of the turma's period hours (the number of periods without
+    hours); taken from the first encontro when not given."""
     slots = [
         (p["hours"] if has_hours else 1.0, p["status"], bool(e["allowance"]))
         for e in encontros
@@ -192,6 +197,10 @@ def absence_budget(
     weights = sorted({w for w, _, _ in slots}, reverse=True)
     uniform = weights[0] if len(weights) == 1 else None
     by_weight = None if uniform else [{"weight": w, "calls": math.floor(remaining / w + 1e-9)} for w in weights]
+
+    if full_day_hours is None and encontros:
+        full_day_hours = sum(p["hours"] if has_hours else 1.0 for p in encontros[0]["periods"])
+    full_days = math.floor(remaining / full_day_hours + 1e-9) if full_day_hours else None
 
     local_pct = missed / total if total else None
     # The API sends the percentage rounded to two decimals.
@@ -211,6 +220,8 @@ def absence_budget(
         "maxAllowedCalls": math.floor(max_allowed / uniform + 1e-9) if uniform else None,
         "missedCalls": missed / uniform if uniform else None,
         "remainingByWeight": by_weight,
+        "fullDayHours": full_day_hours or None,
+        "remainingFullDays": full_days,
         "missedWithAllowanceHours": missed_with_allowance,
         "remainingIfAllowanceExcused": (
             max(0.0, max_allowed - (missed - missed_with_allowance)) if missed_with_allowance else None

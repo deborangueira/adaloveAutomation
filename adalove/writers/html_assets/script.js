@@ -1540,9 +1540,9 @@ if (NOTAS_STATE) safeRender('notas', function renderNotasTable() {
 
 // ── Faltas ───────────────────────────────────────────────────────────────
 // A "check-in" is one chamada: one period (attendance1..3) of one encontro.
-// The tab answers three questions — how many check-ins were missed, how many
-// can still be missed before the 20% limit (budget, from absence_budget in
-// projection.py) and the current absence percentage — plus, in the sidebar,
+// The tab answers two questions — how many check-ins can still be missed
+// before the 20% limit (budget, from absence_budget in projection.py, also
+// as full days) and the current absence percentage — plus, in the sidebar,
 // presence per day. Each block renders on its own: a missing budget only
 // drops the "restantes" card.
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -1553,24 +1553,6 @@ const CHECK_STATUS = {
   futuro: { mark: '–', text: 'Ainda não aconteceu' },
 };
 
-// Usados vs. limit total (usados + restantes); in hours when weights differ.
-function faltasBar(used, limit, label) {
-  const bar = el('div', 'faltas-bar');
-  const ratio = limit > 0 ? used / limit : (used > 0 ? 1 : 0);
-  if (ratio >= 1) bar.classList.add('is-over');
-  else if (ratio >= 0.75) bar.classList.add('is-near');
-  bar.setAttribute('role', 'meter');
-  bar.setAttribute('aria-valuemin', '0');
-  bar.setAttribute('aria-valuemax', String(limit));
-  bar.setAttribute('aria-valuenow', String(Math.min(used, limit)));
-  bar.setAttribute('aria-label', label);
-  bar.title = label;
-  const fill = el('span');
-  fill.style.width = `${Math.min(100, ratio * 100)}%`;
-  bar.appendChild(fill);
-  return bar;
-}
-
 function faltasNumberCard(opts, tone) {
   const card = metricCard(opts);
   card.classList.add('faltas-number');
@@ -1578,12 +1560,10 @@ function faltasNumberCard(opts, tone) {
   return card;
 }
 
-function usedCard(s) {
-  const detail = [s.encontrosComFalta ? `em ${plural(s.encontrosComFalta, 'dia', 'dias')}` : 'nenhuma falta',
-    s.hasHours && s.missedHours ? fmtHours(s.missedHours) : null].filter(Boolean).join(' · ');
-  const card = faltasNumberCard({ label: 'Check-ins usados', value: String(s.missedPeriods), detail });
-  card.dataset.metric = 'usados';
-  return card;
+// "ou 4 dias completos": missing every chamada of an encontro (Python side).
+function fullDaysText(n) {
+  if (n <= 0) return 'nenhum dia completo';
+  return n === 1 ? '1 dia completo' : `${n} dias completos`;
 }
 
 function remainingCard(b, s) {
@@ -1591,11 +1571,6 @@ function remainingCard(b, s) {
   let card;
   if (b.unit === 'chamadas') {
     card = faltasNumberCard({ label: 'Check-ins restantes', value: String(b.remainingCalls) }, over ? 'danger' : null);
-    const used = s.missedPeriods;
-    const limit = used + b.remainingCalls;
-    const label = `${used} de ${limit} check-ins usados`;
-    card.appendChild(faltasBar(used, limit, label));
-    card.appendChild(el('p', 'meta', s.hasHours ? `${label} · ${fmtHours(b.weight)} cada` : label));
   } else {
     // Mixed weights: no single number — one option per weight ("12 de 1h ou 6 de 2h").
     card = faltasNumberCard({ label: 'Check-ins restantes', value: '' }, over ? 'danger' : null);
@@ -1608,10 +1583,12 @@ function remainingCard(b, s) {
       options.appendChild(row);
     });
     card.querySelector('.metric-value').replaceWith(options);
-    const limit = b.missedHours + b.remainingHours;
-    const label = `${fmtHours(b.missedHours)} de ${fmtHours(limit)} usadas`;
-    card.appendChild(faltasBar(b.missedHours, limit, label));
-    card.appendChild(el('p', 'meta', label));
+  }
+  if (b.remainingFullDays !== null && b.remainingFullDays !== undefined) {
+    const days = el('p', 'meta faltas-days-left', `ou ${fullDaysText(b.remainingFullDays)}`);
+    const size = s.hasHours ? fmtHours(b.fullDayHours) : plural(b.fullDayHours, 'chamada', 'chamadas');
+    days.title = `Dia completo = faltar todas as chamadas de um encontro (${size})`;
+    card.appendChild(days);
   }
   card.dataset.metric = 'restantes';
   return card;
@@ -1626,7 +1603,7 @@ function percentCard(s, b) {
   const over = has && pct >= s.limit;
   const detail = !has ? 'Percentual indisponível'
     : over ? 'Limite de faltas atingido'
-    : `Faltam ${fmtPercent(Math.max(0, s.limit - pct))} para o limite${fromApi ? '' : ' (calculado pelas chamadas)'}`;
+    : fromApi ? null : 'Calculado pelas chamadas';
   const card = faltasNumberCard({ label: '% de faltas', value: fmtPercent(pct), suffix: `de ${fmtPercent(s.limit)}`, detail },
     over ? 'danger' : null);
   if (b && b.divergent) {
@@ -1653,15 +1630,10 @@ safeRender('faltas', function renderFaltas() {
   const encontros = faltas.encontros || [];
 
   const summary = document.getElementById('faltas-summary');
-  safeRender('faltas', () => summary.appendChild(usedCard(s)));
   if (b) safeRender('faltas', () => summary.appendChild(remainingCard(b, s)));
   safeRender('faltas', () => summary.appendChild(percentCard(s, b)));
 
-  safeRender('faltas', function renderFaltasNotes() {
-    const totalChecks = encontros.reduce((n, e) => n + e.periods.length, 0);
-    document.getElementById('faltas-footnote').textContent = totalChecks
-      ? `O limite é ${fmtPercent(s.limit)} das ${totalChecks} chamadas do módulo, contando as ainda não lançadas.`
-      : `O limite é ${fmtPercent(s.limit)} das chamadas do módulo.`;
+  safeRender('faltas', function renderAbonoNote() {
     if (!s.encontrosComAbono) return;
     let text = `Abono em ${plural(s.encontrosComAbono, 'dia', 'dias')} (marcado na lista).`;
     if (b && b.missedWithAllowanceHours) {
@@ -1688,21 +1660,6 @@ safeRender('faltas', function renderFaltas() {
     }
 
     const withAbsence = encontros.filter(e => e.missedPeriods).length;
-    const filter = el('div', 'kind-filter days-filter');
-    const buttons = [el('button', null, 'Todos'), el('button', null, `Com falta (${withAbsence})`)];
-    buttons.forEach(btn => filter.appendChild(btn));
-    panel.appendChild(filter);
-
-    const legend = el('ul', 'days-legend');
-    legend.setAttribute('aria-hidden', 'true');
-    ['presente', 'falta', 'pendente'].forEach(k => {
-      const li = el('li');
-      li.appendChild(el('span', `check-mark ${k}`, CHECK_STATUS[k].mark));
-      li.appendChild(el('span', null, k === 'pendente' ? 'Não lançado / futuro' : CHECK_STATUS[k].text));
-      legend.appendChild(li);
-    });
-    panel.appendChild(legend);
-
     const scroll = el('div', 'sidebar-scroll days-scroll');
     scroll.tabIndex = 0;
     scroll.setAttribute('aria-label', 'Encontros do módulo, em ordem de data');
@@ -1765,27 +1722,12 @@ safeRender('faltas', function renderFaltas() {
       return li;
     }
 
-    let onlyAbsences = false;
-    function render() {
-      list.innerHTML = '';
-      const shown = encontros.filter(e => !onlyAbsences || e.missedPeriods);
-      if (!shown.length) {
-        list.appendChild(el('li', 'days-empty', 'Nenhuma falta registrada.'));
-        return;
-      }
-      let prevWeek = null;
-      shown.forEach(e => {
-        if (e.week && e.week !== prevWeek) list.appendChild(el('li', 'days-week', `Semana ${e.week}`));
-        prevWeek = e.week;
-        list.appendChild(dayRow(e));
-      });
-    }
-
-    setupTablist(filter, buttons, {
-      label: 'Filtrar dias',
-      onSelect: i => { onlyAbsences = i === 1; render(); },
+    let prevWeek = null;
+    encontros.forEach(e => {
+      if (e.week && e.week !== prevWeek) list.appendChild(el('li', 'days-week', `Semana ${e.week}`));
+      prevWeek = e.week;
+      list.appendChild(dayRow(e));
     });
-    render();
 
     // When the tab first opens, bring today (or the next encontro) into
     // view inside the list — the page itself doesn't move.

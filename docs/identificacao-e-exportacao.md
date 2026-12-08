@@ -66,18 +66,18 @@ As fórmulas abaixo são inspiradas no projeto open source [gradesinteli](https:
 
 No dashboard, meta, participação, modo e notas assumidas são ajustáveis e recalculados ao vivo; as escolhas ficam no `localStorage` do navegador, por turma. O export `notas.md` traz a projeção com os valores padrão. A métrica "nota necessária" do menu **Progresso** (`dashboard_metrics.py`) é o mesmo cálculo no modo padrão, mas supondo a prova fixa em 20% do módulo.
 
-**Aba Faltas** — três números e a presença por dia. Um **check-in** é uma chamada: um período (`attendance1/2/3`) de um encontro.
+**Aba Faltas** — dois números e a presença por dia. Um **check-in** é uma chamada: um período (`attendance1/2/3`) de um encontro.
 
-- **Check-ins usados:** chamadas com falta (`attendance = 0`), de `summary.missedPeriods`.
-- **Check-ins restantes:** o saldo abaixo (de `budget`), com uma barra de usados vs. limite (usados + restantes; em horas quando os pesos diferem).
+- **Check-ins restantes:** o saldo abaixo (de `budget`) e, logo abaixo do número, quantos **dias completos** ainda dá para faltar ("ou 4 dias completos").
 - **% de faltas:** `absencesPercentage` da API vs. o limite de 20% (o percentual calculado pelas chamadas só aparece se a API não mandar o valor, ou como aviso de divergência).
-- **Lateral "Presença por dia":** encontros em ordem de data, com um marcador por chamada — P presente, F falta, – não lançado/futuro (cor + letra + `aria-label` com período e horas), dias com falta destacados, abono marcado no dia e filtro Todos / Com falta. Ao abrir a aba, a lista rola até hoje (ou o próximo encontro).
+- **Lateral "Presença por dia":** todos os encontros em ordem de data, com um marcador por chamada — P presente, F falta, – não lançado/futuro (cor + letra + `aria-label`/tooltip com período e horas), dias com falta destacados, hoje marcado e abono marcado no dia. Ao abrir a aba, a lista rola até hoje (ou o próximo encontro).
 
 **Check-ins restantes** (saldo de faltas):
 
 - Total = soma das horas de **todas** as chamadas do módulo, inclusive as ainda não lançadas (períodos com 0h não existem na turma). Máximo permitido = ⌊total × 20%⌋; restantes = máximo − horas faltadas (nunca negativo). Conferido na resposta real: 30h faltadas ÷ 276h (46 encontros × 6h) = 10,9%, e a API informa `absencesPercentage` 0,11.
 - Se toda chamada tem as mesmas horas (ex.: 2/2/2), o saldo aparece como um número só de **check-ins** (horas ÷ peso, arredondando para baixo). Com pesos diferentes (ex.: 1/1/2), não existe um número único: o saldo vem em horas e o dashboard mostra as alternativas por peso ("12 de 1h **ou** 6 de 2h").
 - Sem horas configuradas (`sectionHours*` zerados), cada chamada vale 1.
+- **Dias completos** (`budget.remainingFullDays`): um dia completo é faltar todas as chamadas de um encontro. `fullDayHours` = soma de `sectionHours*` dos períodos usados (ex.: 2+2+2 = 6h, ou 1+1+2 = 4h); dias = ⌊horas restantes ÷ `fullDayHours`⌋. Sem horas, ⌊check-ins restantes ÷ nº de períodos por encontro⌋. Na T17: ⌊25h ÷ 6h⌋ = 4 dias.
 - **Abono:** uma falta lançada (`attendance = 0`) **conta**, mesmo em encontro com abono. Nenhuma resposta real com abono preenchido foi observada até agora, então não dá pra saber se a Adalove muda o código da presença ao abonar; contar é o lado conservador. Quando há falta em encontro com abono, o dashboard (numa nota curta) e o export mostram também quanto restaria se o abono retirasse essas faltas.
 - **Divergência com a API:** o percentual calculado pelas chamadas é comparado com `absencesPercentage` (que vem arredondado a duas casas). Se diferirem além do arredondamento, os dois são exibidos lado a lado, com um aviso, em vez de esconder a diferença.
 
@@ -94,6 +94,6 @@ A opção **Abrir Dashboard** do menu gera um único arquivo `dashboard.html` au
 | **Prova** | `prova-<disciplina>.md` | Só a disciplina selecionada no momento na navegação à esquerda da aba (não todas de uma vez) — Instruções por sprint, Autoestudo, Links e Referências a livros. O nome do arquivo muda conforme a disciplina escolhida (ex: `prova-matemática.md`). |
 | **Ponderadas** | `ponderadas.md` | Todas as ponderadas por semana, com título, professor, peso e descrição. |
 | **Notas** | `notas.md` | Resumo (total acumulado, média até o momento, média parcial, média do avaliado, avaliadas e peso avaliado), projeção da nota final com os valores padrão (nota necessária na prova e média final projetada) e uma tabela por grupo — Prova, Artefatos de projeto, Ponderadas, com o acumulado e a fatia do módulo de cada um — com semana, atividade, peso, nota (ou "Pendente") e professor/disciplina. |
-| **Faltas** | `faltas.md` | Resumo (percentual vs. limite de 20%, períodos/horas com falta, encontros com falta e com abono), faltas restantes (em chamadas ou horas, com as alternativas por peso, abono e divergência com a API, quando houver) e a tabela de encontros por data, com a presença de cada período e o abono, quando houver. |
+| **Faltas** | `faltas.md` | Resumo (percentual vs. limite de 20%, períodos/horas com falta, encontros com falta e com abono), faltas restantes (em chamadas ou horas, com as alternativas por peso, dias completos, abono e divergência com a API, quando houver) e a tabela de encontros por data, com a presença de cada período e o abono, quando houver. |
 
 A aba **Turma** não tem botão de exportação — ela só mostra, na própria tela, os dados da turma (módulo, orientador(a), grupo, data da sessão) e o mapeamento disciplina → professor(es).

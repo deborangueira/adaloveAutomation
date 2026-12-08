@@ -270,6 +270,9 @@ def _budget_lines(budget: dict | None, has_hours: bool, limit: float) -> list[st
             f"(máximo {format_hours(budget['maxAllowedHours'])}, já faltou {format_hours(budget['missedHours'])})",
             f"- **Em chamadas:** {alternatives}",
         ]
+    if budget.get("remainingFullDays") is not None:
+        day = format_hours(budget["fullDayHours"]) if has_hours else f"{budget['fullDayHours']:g} chamadas"
+        lines.append(f"- **Dias completos:** {full_days_text(budget['remainingFullDays'])} (encontro inteiro = {day})")
     total = format_hours(budget["totalHours"]) if has_hours else f"{budget['totalHours']:g} chamadas"
     lines.append(f"- **Base:** {format_percent(limit)} de {total} — todas as chamadas do módulo, inclusive as ainda não lançadas")
     if budget["missedWithAllowanceHours"]:
@@ -286,6 +289,13 @@ def _budget_lines(budget: dict | None, has_hours: bool, limit: float) -> list[st
         )
     lines.append("")
     return lines
+
+
+def full_days_text(n: int) -> str:
+    """"4 dias completos" / "1 dia completo" / "nenhum dia completo"."""
+    if n <= 0:
+        return "nenhum dia completo"
+    return "1 dia completo" if n == 1 else f"{n} dias completos"
 
 
 def _amount(hours: float, budget: dict, has_hours: bool) -> str:

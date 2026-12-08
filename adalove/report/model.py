@@ -504,7 +504,9 @@ def build_faltas(
         "encontrosComAbono": sum(1 for e in encontros if e["allowance"]),
         "hasHours": any(h > 0 for h in hours),
     }
-    budget = absence_budget(encontros, summary["hasHours"], MAX_ABSENCE, pct)
+    # Missing a whole encontro = every period this turma uses.
+    full_day = sum(hours[i] for i in periods_used) if summary["hasHours"] else len(periods_used)
+    budget = absence_budget(encontros, summary["hasHours"], MAX_ABSENCE, pct, full_day)
     return {"hidden": False, "summary": summary, "encontros": encontros, "budget": budget}
 
 

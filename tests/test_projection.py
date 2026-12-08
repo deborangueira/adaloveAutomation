@@ -259,6 +259,55 @@ def test_absence_budget_with_no_chamadas():
     assert b["totalHours"] == 0 and b["remainingHours"] == 0 and b["localPercentage"] is None
 
 
+def test_remaining_full_days_uniform():
+    # 2+2+2 = 6h por encontro; restam 8h → 1 dia completo.
+    b = build_faltas(encontros(10, missed=[(0, 0), (1, 2)]), section(hours=(2, 2, 2)), {}, None)["budget"]
+    assert (b["fullDayHours"], b["remainingFullDays"]) == (6, 1)
+
+
+def test_remaining_full_days_real_t17_shape():
+    # 46 encontros × 6h = 276h → máx 55h; 15 faltas de 2h = 30h → restam 25h → 4 dias.
+    missed = [(k, 0) for k in range(15)]
+    acts = encontros(23, missed=missed) + encontros(23, start_day=1, **{"week": 5})
+    b = build_faltas(acts, section(hours=(2, 2, 2)), {}, None)["budget"]
+    assert (b["totalHours"], b["remainingHours"], b["remainingFullDays"]) == (276, 25, 4)
+
+
+def test_remaining_full_days_mixed_weights():
+    # 1+1+2 = 4h por encontro; 20 encontros = 80h → máx 16h; 3h faltadas → 13h → 3 dias.
+    b = build_faltas(encontros(20, missed=[(0, 0), (1, 2)]), section(hours=(1, 1, 2)), {}, None)["budget"]
+    assert (b["fullDayHours"], b["remainingHours"], b["remainingFullDays"]) == (4, 13, 3)
+
+
+def test_remaining_full_days_without_hours_uses_periods():
+    # Sem horas: 30 chamadas → máx 6; 1 falta → restam 5 check-ins ÷ 3 períodos → 1 dia.
+    b = build_faltas(encontros(10, missed=[(0, 0)]), section(hours=(0, 0, 0)), {}, None)["budget"]
+    assert (b["fullDayHours"], b["remainingCalls"], b["remainingFullDays"]) == (3, 5, 1)
+
+
+def test_remaining_full_days_ignores_periods_without_hours():
+    # Período 3 com 0h não existe: dia completo = 2+2 = 4h.
+    b = build_faltas(encontros(10), section(hours=(2, 2, 0)), {}, None)["budget"]
+    assert (b["fullDayHours"], b["remainingHours"], b["remainingFullDays"]) == (4, 8, 2)
+
+
+def test_remaining_full_days_zero():
+    # 2 encontros × 6h = 12h → máx 2h: não dá para faltar um dia inteiro.
+    b = build_faltas(encontros(2), section(), {}, None)["budget"]
+    assert b["remainingFullDays"] == 0
+    b = build_faltas(encontros(2, missed=[(0, 0), (0, 1)]), section(), {}, None)["budget"]
+    assert b["remainingFullDays"] == 0
+
+
+def test_faltas_markdown_has_full_days():
+    md = render_faltas(build_report(encontros(10, missed=[(0, 0), (1, 2)]), section(), {}, student_status=None))
+    assert "- **Dias completos:** 1 dia completo (encontro inteiro = 6h)" in md
+    md = render_faltas(build_report(encontros(2), section(), {}, student_status=None))
+    assert "- **Dias completos:** nenhum dia completo" in md
+    md = render_faltas(build_report(encontros(20), section(hours=(0, 0, 0)), {}, student_status=None))
+    assert "- **Dias completos:** 4 dias completos (encontro inteiro = 3 chamadas)" in md
+
+
 def test_hidden_faltas_have_no_budget():
     assert build_faltas(encontros(3), section(hide_attendance=True), {}, None)["budget"] is None
 
@@ -407,7 +456,7 @@ def test_old_data_without_projection_or_budget_still_renders(tmp_path):
         page.click('.tab[data-view="faltas"]')
         summary = page.locator("#faltas-summary").text_content()
         assert "Check-ins restantes" not in summary
-        assert "Check-ins usados" in summary and "% de faltas" in summary
+        assert "% de faltas" in summary
         assert page.locator("#faltas-days .day-row").count() == len(data["faltas"]["encontros"])
         assert page.locator(".render-error").count() == 0
         assert errors == []
