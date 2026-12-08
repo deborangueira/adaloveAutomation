@@ -80,12 +80,18 @@ def test_uniform_weights_headline_and_ruler(tmp_path, browser):
     assert [sections.nth(i).get_attribute("data-metric") for i in range(sections.count())] == ["restantes", "percentual"]
     a, b = sections.nth(0).bounding_box(), sections.nth(1).bounding_box()
     assert b["y"] >= a["y"] + a["height"] - 1  # the sentence first, the ruler below it
+    # Desktop: sentence and ruler as a narrow margin note, the folha de chamada beside it taking the width.
+    main, side = page.locator(".faltas-main").bounding_box(), page.locator(".faltas-sidebar").bounding_box()
+    assert side["x"] >= main["x"] + main["width"] and side["width"] > main["width"]
 
     budget = _metric(page, "restantes")
     assert _headline(page).inner_text() == "Ainda dá para faltar 4 check-ins, ou 1 dia completo."
     assert budget.locator(".budget-number").inner_text() == "4"
-    # The number is data: mono, and the blue pen ("agora").
-    assert "Mono" in budget.locator(".budget-number").evaluate("e => getComputedStyle(e).fontFamily")
+    # The number is data: mono, in ink (not the blue pen, not red while there are check-ins left).
+    number = budget.locator(".budget-number")
+    assert "Mono" in number.evaluate("e => getComputedStyle(e).fontFamily")
+    assert number.evaluate("e => getComputedStyle(e).color") == _headline(page).evaluate("e => getComputedStyle(e).color")
+    assert "is-risk" not in budget.get_attribute("class")
     days = budget.locator(".budget-days")
     assert days.inner_text() == "ou 1 dia completo"
     assert "(6h)" in days.get_attribute("title")
@@ -122,6 +128,16 @@ def test_full_days_plural_none_and_large_counts(tmp_path, browser):
     page, _ = _open(browser, path)
     assert _headline(page).inner_text() == "Ainda dá para faltar 1 check-in, ou nenhum dia completo."
     assert _metric(page, "restantes").locator(".budget-days").inner_text() == "ou nenhum dia completo"
+
+    # Time left smaller than one chamada: no check-in left, written in red.
+    data = _build_data(encontros(3), section(), {}, student_status=STATUS)
+    data["faltas"]["budget"].update(remainingFullDays=0, remainingCalls=0, remainingHours=1)
+    page, _ = _open(browser, _write_data(tmp_path, data))
+    budget = _metric(page, "restantes")
+    assert "is-risk" in budget.get_attribute("class")
+    assert budget.locator(".budget-number").inner_text() == "0"
+    red = page.locator(".ruler-limit").evaluate("e => getComputedStyle(e).backgroundColor")
+    assert budget.locator(".budget-number").evaluate("e => getComputedStyle(e).color") == red
 
     # Many days: the sentence just carries the numbers.
     data = _build_data(encontros(3), section(), {}, student_status=STATUS)

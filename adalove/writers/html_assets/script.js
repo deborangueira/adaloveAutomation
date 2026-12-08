@@ -101,24 +101,59 @@ function downloadText(filename, content) {
 // this only once the containing tab is visible: a hidden (display:none)
 // ancestor makes scrollHeight/clientHeight both read 0, so the overflow
 // check would always come up empty.
+// The collapsed height ends at a block boundary (the end of a paragraph or
+// list that fits), so the fade always lands on running text and never on
+// the next block's bold heading. A first block taller than the limit keeps
+// the CSS limit, cutting inside its own text.
+function collapsedHeight(body) {
+  const limit = body.clientHeight;
+  const top = body.getBoundingClientRect().top;
+  const blocks = [...body.querySelectorAll('.rich > *')];
+  let cut = 0;
+  for (const b of blocks) {
+    const bottom = b.getBoundingClientRect().bottom - top;
+    if (bottom > limit) break;
+    cut = bottom;
+  }
+  return cut >= 60 ? Math.ceil(cut) : limit;
+}
+
 function makeExpandable(body) {
   requestAnimationFrame(() => {
     if (body.scrollHeight <= body.clientHeight + 4) return;
+    const collapsed = `${collapsedHeight(body)}px`;
+    body.style.maxHeight = collapsed;
     body.classList.add('collapsible');
     const toggle = el('button', 'ver-mais-btn', 'Ver tudo');
     toggle.type = 'button';
     toggle.addEventListener('click', () => {
       const expanded = body.classList.toggle('expanded');
+      body.style.maxHeight = expanded ? 'none' : collapsed;
       toggle.textContent = expanded ? 'Ver menos' : 'Ver tudo';
     });
     body.after(toggle);
   });
 }
 
+// A number in Overpass Mono: its decimal comma would take a whole mono cell
+// ("4 , 90"), so the comma gets its own span, tightened in CSS — the figure
+// reads as one word and its text stays "4,90".
+function numText(target, text) {
+  String(text).split(/(,)/).forEach(part => {
+    if (part === ',') target.appendChild(el('span', 'num-comma', ','));
+    else if (part) target.appendChild(document.createTextNode(part));
+  });
+  return target;
+}
+const numEl = (cls, text) => numText(el('span', cls), text);
+
 // ── Componentes ──────────────────────────────────────────────────────────
 // Small DOM factories shared by every tab, so each render function only
 // describes *what* to show. Styling lives in style.css under the same names.
 
+// Plus that turns into a minus when its <details> opens (CSS hides the
+// vertical stroke); same 2px round stroke as the other icons.
+const ICON_DISCLOSURE = '<line class="disclosure-v" x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>';
 const ICON_EXTERNAL = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>';
 
 function svgIcon(paths, cls, size = 13) {
@@ -1024,8 +1059,8 @@ function metricCard({ label, value, suffix, detail, simulated }) {
   if (simulated) title.appendChild(el('span', 'simulated-tag', 'Com edições'));
   card.appendChild(title);
   const row = el('p', 'metric-value');
-  row.appendChild(el('span', null, value));
-  if (suffix) row.appendChild(el('span', 'metric-suffix', suffix));
+  row.appendChild(numEl(null, value));
+  if (suffix) row.appendChild(numEl('metric-suffix', suffix));
   card.appendChild(row);
   if (detail) card.appendChild(el('p', 'meta', detail));
   return card;
@@ -1144,7 +1179,7 @@ function renderNotasHeadline(r, effective, settings) {
   if (!r) return;
   const main = el('span', 'headline-main');
   const add = (...parts) => parts.forEach(p => main.appendChild(typeof p === 'string' ? document.createTextNode(p) : p));
-  const num = (text) => el('span', 'num', text);
+  const num = (text) => numEl('num', text);
 
   const exams = effective.filter(i => i.group === 'prova');
   const open = exams.filter(i => i.grade === null);
@@ -1164,10 +1199,7 @@ function renderNotasHeadline(r, effective, settings) {
     h.classList.add('is-risk');
     add('Nem ', num('10'), ` na ${examTitle} alcança a meta de `, num(fmtNumber(settings.target)), '.');
   } else {
-    if (r.status === 'exigente') {
-      h.classList.add('is-risk');
-      subs.push('acima de 7 na prova');
-    }
+    if (r.status === 'exigente') subs.push('acima de 7 na prova');
     add('Você precisa de ', num(fmtNumber(r.required)), ` na ${examTitle}`);
     if (enc) {
       add(', ', num(headlineDate(enc.date)));
@@ -1291,7 +1323,10 @@ if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSim
   body.appendChild(outcome);
   panel.appendChild(body);
   const how = el('details', 'scope-details');
-  how.appendChild(el('summary', null, 'Como a simulação calcula'));
+  const howSummary = el('summary');
+  howSummary.appendChild(svgIcon(ICON_DISCLOSURE, 'disclosure-icon', 12));
+  howSummary.appendChild(document.createTextNode('Como a simulação calcula'));
+  how.appendChild(howSummary);
   how.appendChild(el('p', 'scope-note',
     'Itens com nota usam a nota (real ou editada na tabela); os sem nota (fora a prova) usam a nota assumida. A participação multiplica a média final ('
     + Object.entries(proj.participation).map(([k, v]) => `${k} ×${fmtNumber(v)}`).join(', ')
@@ -1634,6 +1669,8 @@ function budgetBlock(b, s) {
   }
 
   const mixed = b.unit !== 'chamadas';
+  // No check-in left (time left is smaller than one chamada): a risk.
+  if (!mixed && b.remainingCalls === 0) block.classList.add('is-risk');
   add('Ainda dá para faltar ');
   if (!mixed) {
     add(el('span', 'num budget-number', String(b.remainingCalls)), ' ', el('span', 'nowrap', b.remainingCalls === 1 ? 'check-in' : 'check-ins'));
@@ -1649,7 +1686,7 @@ function budgetBlock(b, s) {
         opt.appendChild(el('span', 'nowrap', x.calls === 1 ? 'check-in' : 'check-ins'));
         opt.appendChild(document.createTextNode(' '));
       }
-      opt.appendChild(el('span', 'num budget-unit', `de ${fmtHours(x.weight)}`));
+      opt.appendChild(numEl('num budget-unit', `de ${fmtHours(x.weight)}`));
       options.appendChild(opt);
     });
     add(options);
@@ -1695,7 +1732,7 @@ function rulerBlock(s, b) {
   const at = f => `${Math.max(0, Math.min(1, f)) * 100}%`;
 
   const reading = el('p', 'ruler-reading');
-  reading.appendChild(el('span', 'num ruler-number', fmtPercent(pct)));
+  reading.appendChild(numEl('num ruler-number', fmtPercent(pct)));
   reading.appendChild(document.createTextNode(` de faltas, com limite de ${fmtPercent(s.limit)}`));
   block.appendChild(reading);
 

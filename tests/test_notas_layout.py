@@ -349,6 +349,11 @@ def test_headline_says_the_needed_grade_with_the_exam_date(tmp_path, browser):
     assert nums.all_inner_texts() == ["5,75", "sex 11 dez"]
     assert all("Mono" in nums.nth(i).evaluate("e => getComputedStyle(e).fontFamily") for i in range(nums.count()))
     assert "is-risk" not in (headline.get_attribute("class") or "")
+    # Ink, not the blue pen: blue is only for now, selection and focus.
+    main_color = headline.locator(".headline-main").evaluate("e => getComputedStyle(e).color")
+    assert nums.nth(0).evaluate("e => getComputedStyle(e).color") == main_color
+    # The decimal comma is tightened inside the number, whose text stays "5,75".
+    assert nums.nth(0).locator(".num-comma").count() == 1
     assert errors == []
 
 
@@ -361,11 +366,13 @@ def test_headline_follows_the_simulator(tmp_path, browser):
     meta.fill("7,5")  # (750 − 585) / 20 = 8,25: above 7, a risk
     assert headline.locator(".headline-main").inner_text() == "Você precisa de 8,25 na Prova do Módulo, sex 11 dez."
     assert headline.locator(".headline-sub").inner_text() == "em 3 dias · acima de 7 na prova"
-    assert "is-risk" in headline.get_attribute("class")
+    assert "is-risk" not in headline.get_attribute("class")  # demanding, but reachable: still ink
 
     meta.fill("10")  # (1000 − 585) / 20 > 10
     assert headline.inner_text() == "Nem 10 na Prova do Módulo alcança a meta de 10,00."
     assert "is-risk" in headline.get_attribute("class")
+    first = headline.locator(".num").first.evaluate("e => getComputedStyle(e).color")
+    assert first != headline.locator(".headline-main").evaluate("e => getComputedStyle(e).color")  # red
 
     meta.fill("5")  # (500 − 585) / 20 < 0
     assert headline.inner_text() == "A meta de 5,00 já está garantida, mesmo com 0 na Prova do Módulo."

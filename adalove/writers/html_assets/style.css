@@ -588,12 +588,18 @@ main {
 
 /* ── Shared pieces ───────────────────────────────────────────────────────── */
 
-/* Panel: an area of the sheet — plain paper inside a hairline, no shadow. */
+/* Panel: a block written straight on the gridded sheet, opened by a fine
+   rule. No box, no fill — only the two dense tables get a paper area
+   (.sidebar-panel below). */
 .panel {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  padding: 1.1rem 1.25rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--rule-strong);
+}
+
+/* A number's decimal comma, tightened inside its mono span (see numText). */
+.num-comma {
+  margin: 0 -.2em;
+  letter-spacing: 0;
 }
 
 /* Headings are sentence case with weight; no small-caps labels. */
@@ -996,10 +1002,8 @@ a.link-item:hover .link-item-title {
   display: flex;
   flex-direction: column;
   gap: .6rem;
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  padding: 1rem 1.25rem 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule-strong);
 }
 
 .hoje-card-head {
@@ -1168,21 +1172,14 @@ a.link-item:hover .link-item-title {
   padding: 0 .4rem;
 }
 
-/* Sprints: one area of the sheet, each sprint opened by a rule. */
-#sprints {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  padding: .25rem 1.4rem 1.25rem;
-}
-
+/* Sprints: written on the sheet, each sprint opened by a rule. */
 .sprint-card {
-  padding-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule-strong);
 }
 
 .sprint-card + .sprint-card {
-  margin-top: 1.25rem;
-  border-top: 1px solid var(--rule-strong);
+  margin-top: 1.75rem;
 }
 
 .sprint-card-head {
@@ -1293,17 +1290,9 @@ ul.encontros li.today .title {
 }
 
 /* ── Projeto / Ponderadas ────────────────────────────────────────────────── */
-#projeto-content,
-#ponderadas-content {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  padding: .25rem 1.4rem 1.1rem;
-}
-
-#projeto-content:empty,
-#ponderadas-content:empty {
-  display: none;
+#projeto-content > .content-card:first-child,
+#ponderadas-content > .content-card:first-child {
+  border-top: 1px solid var(--rule-strong);
 }
 
 #projeto-content > .empty-state,
@@ -1312,12 +1301,12 @@ ul.encontros li.today .title {
 }
 
 .content-card {
-  padding: 1.1rem 0 .2rem;
+  padding: 1rem 0 .2rem;
 }
 
 .content-card + .content-card {
   border-top: 1px solid var(--rule);
-  margin-top: .9rem;
+  margin-top: 1.25rem;
 }
 
 .content-card-head {
@@ -1378,7 +1367,7 @@ ul.encontros li.today .title {
 
 /* ── Prova ───────────────────────────────────────────────────────────────── */
 #view-prova .split-content.panel {
-  padding-top: .6rem;
+  padding-top: .4rem;
 }
 
 /* ── Turma ───────────────────────────────────────────────────────────────── */
@@ -1465,6 +1454,18 @@ ul.encontros li.today .title {
   grid-template-columns: minmax(0, 1fr) minmax(400px, 500px);
 }
 
+/* Faltas: the sentence and the ruler are a margin note, narrow and sticky,
+   beside the folha de chamada, which takes the width. */
+.faltas-layout {
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+.faltas-main {
+  position: sticky;
+  top: calc(var(--header-h) + 1.75rem);
+}
+
 .tab-main {
   display: flex;
   flex-direction: column;
@@ -1478,11 +1479,16 @@ ul.encontros li.today .title {
   min-width: 0;
 }
 
-.sidebar-panel {
+/* The two dense tables (folha de chamada, atividades) keep a paper area,
+   drawn as a ruled band: rules above and below, no sides, no radius. */
+.panel.sidebar-panel {
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - var(--header-h) - 2.5rem);
-  padding: 1rem 1rem .8rem;
+  padding: .9rem 1rem .8rem;
+  background: var(--paper);
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 .sidebar-head {
@@ -1530,12 +1536,10 @@ ul.encontros li.today .title {
   white-space: nowrap;
 }
 
-.notas-headline .headline-main > .num:first-of-type,
-.faltas-headline .budget-number {
-  color: var(--pen);
-}
-
+/* Headline numbers are ink; red only when the number is a risk (no grade
+   on the exam reaches the target, no check-in left). */
 .notas-headline.is-risk .headline-main > .num:first-of-type,
+.faltas-budget.is-risk .budget-number,
 .faltas-budget.is-over .faltas-headline {
   color: var(--red);
 }
@@ -1757,7 +1761,7 @@ tr.is-edited .grade-input.is-invalid {
 .simulator-outcome {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .outcome-final {
@@ -1804,16 +1808,18 @@ tr.is-edited .grade-input.is-invalid {
   display: none;
 }
 
-.scope-details summary::before {
-  content: '+';
-  display: inline-block;
-  width: 1ch;
-  margin-right: .4rem;
-  font-family: var(--mono);
+.scope-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
 }
 
-.scope-details[open] summary::before {
-  content: '−';
+.disclosure-icon {
+  flex: none;
+}
+
+.scope-details[open] .disclosure-v {
+  display: none;
 }
 
 .scope-details summary:hover {
@@ -2350,15 +2356,17 @@ tr.is-edited .grade-input {
 /* ── Narrow screens ──────────────────────────────────────────────────────── */
 @media (max-width: 1100px) {
   .tab-layout,
-  .notas-layout {
+  .notas-layout,
+  .faltas-layout {
     grid-template-columns: 1fr;
   }
 
-  .tab-sidebar {
+  .tab-sidebar,
+  .faltas-main {
     position: static;
   }
 
-  .sidebar-panel {
+  .panel.sidebar-panel {
     max-height: none;
   }
 
@@ -2384,13 +2392,6 @@ tr.is-edited .grade-input {
   .notas-headline,
   .faltas-headline {
     font-size: 1.5rem;
-  }
-
-  #sprints,
-  #projeto-content,
-  #ponderadas-content {
-    padding-left: 1rem;
-    padding-right: 1rem;
   }
 
   ul.encontros li {
@@ -2459,7 +2460,7 @@ tr.is-edited .grade-input {
     font-size: 1.25rem;
   }
 
-  .sidebar-panel {
+  .panel.sidebar-panel {
     padding: .85rem .6rem .7rem;
   }
 
