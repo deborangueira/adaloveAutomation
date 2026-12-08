@@ -25,6 +25,7 @@ from adalove.report.projection import (
     DEFAULT_SETTINGS,
     PARTICIPATION_MULTIPLIERS,
     absence_budget,
+    notas_metrics,
     project_grades,
 )
 from adalove.report.common import (
@@ -310,6 +311,20 @@ def _notas_counts(acts: list[Activity]) -> dict:
     }
 
 
+def _notas_item_ids(acts: list[Activity]) -> list[str]:
+    """A stable id per graded activity, so the dashboard can remember a
+    locally edited grade across reloads: the API's studentActivityUuid, or —
+    if it ever comes empty — semana + título. Repeats get a "#n" suffix, so
+    ids stay unique."""
+    seen: dict[str, int] = defaultdict(int)
+    ids = []
+    for a in acts:
+        base = a.uuid or f"s{a.folder_number:02d}:{a.caption.strip()}"
+        seen[base] += 1
+        ids.append(base if seen[base] == 1 else f"{base}#{seen[base]}")
+    return ids
+
+
 def build_notas(
     activities: list[Activity],
     section: SectionInfo,
@@ -329,6 +344,7 @@ def build_notas(
     by_group: dict[str, list[Activity]] = defaultdict(list)
     for a in graded_acts:
         by_group[_notas_group(a)].append(a)
+    item_ids = dict(zip(map(id, graded_acts), _notas_item_ids(graded_acts)))
 
     groups = []
     for key, label in _NOTAS_GROUPS:
@@ -341,6 +357,7 @@ def build_notas(
             **_notas_counts(acts),
             "items": [
                 {
+                    "id": item_ids[id(a)],
                     "title": a.caption.strip(),
                     "week": a.folder_number,
                     "date": format_date(a.date),
@@ -365,6 +382,20 @@ def build_notas(
     summary.pop("average")
     summary["evaluationResult"] = student_status.evaluation_result if student_status else None
     summary["doneEvaluationResult"] = student_status.done_evaluation_result if student_status else None
+
+    # "Total acumulado" (module points, 0..10) for the summary and for each
+    # group, plus the group's share of the module weight — the cards of the
+    # dashboard and the Markdown export read the same figures.
+    metrics = notas_metrics([
+        {"group": g["key"], "weight": i["weight"], "grade": i["grade"]} for g in groups for i in g["items"]
+    ])
+    by_key = {c["key"]: c for c in metrics["categories"]} if metrics else {}
+    summary["accumulated"] = metrics["accumulated"] if metrics else None
+    summary["accumulatedMax"] = metrics["accumulatedMax"] if metrics else None
+    summary["currentAverage"] = metrics["average"] if metrics else None
+    for g in groups:
+        g["accumulated"] = by_key[g["key"]]["accumulated"] if g["key"] in by_key else None
+        g["share"] = by_key[g["key"]]["share"] if g["key"] in by_key else None
     return {"hidden": False, "summary": summary, "groups": groups, "projection": _notas_projection(groups)}
 
 

@@ -402,7 +402,8 @@ def test_old_data_without_projection_or_budget_still_renders(tmp_path):
         page.goto(path.as_uri())
         page.click('.tab[data-view="notas"]')
         assert page.locator(".simulator").count() == 0
-        assert page.locator("#notas-content .grade-list").count() == 1
+        assert page.locator("#notas-activities tbody tr").count() == 3
+        assert page.locator("#notas-summary .metric-card").count() == 2
         page.click('.tab[data-view="faltas"]')
         assert "Faltas restantes" not in page.locator("#faltas-summary").text_content()
         assert page.locator(".render-error").count() == 0

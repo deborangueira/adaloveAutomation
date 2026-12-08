@@ -123,6 +123,47 @@ def project_grades(items: list[dict], settings: dict | None = None) -> dict | No
     }
 
 
+def notas_metrics(items: list[dict]) -> dict | None:
+    """The Notas cards: module-wide and per-category "acumulado" and
+    "até o momento", from {"group", "weight", "grade"} items.
+
+    "Acumulado" is in module points on the 0..10 scale — Σ peso × nota ÷ peso
+    total do módulo (the same figure as StudentStatus.evaluationResult) —
+    and `accumulatedMax` is what those graded items could have given at most
+    (10 × peso avaliado ÷ peso total). A category's acumulado uses the same
+    module-wide denominator, so the categories add up to the total. "Até o
+    momento" is Σ peso × nota ÷ Σ peso over what's graded. None without
+    weight. Mirrored in html_assets/script.js (notasMetrics)."""
+    total_weight = sum(i["weight"] for i in items)
+    if total_weight <= 0:
+        return None
+
+    def stats(group_items: list[dict]) -> dict:
+        graded = [i for i in group_items if i["grade"] is not None]
+        graded_weight = sum(i["weight"] for i in graded)
+        points = sum(i["weight"] * i["grade"] for i in graded)
+        return {
+            "totalWeight": sum(i["weight"] for i in group_items),
+            "gradedWeight": graded_weight,
+            "gradedCount": len(graded),
+            "totalCount": len(group_items),
+            "accumulated": points / total_weight,
+            "average": points / graded_weight if graded_weight else None,
+        }
+
+    keys = list(dict.fromkeys(i["group"] for i in items))
+    overall = stats(items)
+    return {
+        **overall,
+        "accumulatedMax": 10 * overall["gradedWeight"] / total_weight,
+        "categories": [
+            {"key": k, **stats([i for i in items if i["group"] == k]),
+             "share": sum(i["weight"] for i in items if i["group"] == k) / total_weight}
+            for k in keys
+        ],
+    }
+
+
 # ── Faltas ───────────────────────────────────────────────────────────────
 
 def absence_budget(

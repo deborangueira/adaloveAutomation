@@ -46,7 +46,17 @@ As fórmulas abaixo são inspiradas no projeto open source [gradesinteli](https:
 
 **Prova.** É o grupo "Prova" da aba Notas: encontros (`type 1`/`2`) com `gradeWeight > 0`. Na resposta real o único é o card "Prova do Módulo" (20 pontos).
 
-**Nota necessária na prova** (aba Notas, painel "Projeção da nota final"):
+**Organização da aba Notas.** Duas colunas (a lateral desce para baixo em telas estreitas):
+
+- **Total acumulado** — Σ peso × nota ÷ peso total do módulo, em pontos de 0 a 10 (o mesmo valor de `evaluationResult`), com o sufixo "/ X avaliados" = 10 × peso já avaliado ÷ peso total; e **Média até o momento** — Σ peso × nota ÷ peso já avaliado.
+- **Um card por categoria** (Ponderadas, Artefatos, Outras, Prova — só as que têm peso), com o **acumulado** da categoria (mesmo denominador do total, então os cards somam o total) e a média **até o momento** dela.
+- **Distribuição do peso** do módulo por categoria e **progresso por categoria** (pontos de peso já avaliados ÷ total da categoria).
+- **Simulação da nota final** (abaixo).
+- Na lateral, a **tabela de atividades avaliativas**, ordenável pelo cabeçalho (semana, tipo, atividade, peso, nota — sem nota fica sempre no fim) e filtrável por categoria e por com/sem nota.
+
+**Notas editadas.** A nota de cada linha da tabela é editável (0 a 10, vírgula ou ponto; ↑/↓ mudam 0,1; valor inválido fica marcado e não é aplicado). É uma hipótese local: nunca vai para a Adalove, fica no `localStorage` (`adalove:notas-editadas:<turma>`, por id da atividade — o `studentActivityUuid`, ou semana + título se ele vier vazio) e é marcada como "Simulada · original: …", com botão de desfazer por linha e "Descartar edições" geral. Cards, progresso e simulador recalculam com as notas efetivas (as reais com as edições por cima); editar a nota da prova faz ela contar como feita. Edições de atividades que não existem mais são descartadas ao abrir. O export `notas.md` usa só as notas reais.
+
+**Nota necessária na prova** (aba Notas, painel "Simulação da nota final"):
 
 - Itens com nota usam a nota. Itens sem nota (fora a prova) usam uma nota assumida: no modo padrão, **manter a média até o momento** (Σ peso × nota ÷ Σ peso do que já tem nota; 7 se ainda não houver nenhuma); no modo alternativo, uma nota por categoria (Ponderadas, Artefatos de projeto, Outras).
 - Participação (A–E) multiplica a média final: A ×1,05, B ×1,00, C ×0,95, D ×0,90, E ×0,85. A meta efetiva é meta ÷ multiplicador (padrão: meta 7, participação B).
@@ -76,7 +86,7 @@ A opção **Abrir Dashboard** do menu gera um único arquivo `dashboard.html` au
 | **Projeto** | `projeto.md` | Todos os artefatos do projeto, organizados por sprint. |
 | **Prova** | `prova-<disciplina>.md` | Só a disciplina selecionada no momento na navegação à esquerda da aba (não todas de uma vez) — Instruções por sprint, Autoestudo, Links e Referências a livros. O nome do arquivo muda conforme a disciplina escolhida (ex: `prova-matemática.md`). |
 | **Ponderadas** | `ponderadas.md` | Todas as ponderadas por semana, com título, professor, peso e descrição. |
-| **Notas** | `notas.md` | Resumo (média parcial, média do avaliado, avaliadas e peso avaliado), projeção da nota final com os valores padrão (nota necessária na prova e média final projetada) e uma tabela por grupo — Prova, Artefatos de projeto, Ponderadas — com semana, atividade, peso, nota (ou "Pendente") e professor/disciplina. |
+| **Notas** | `notas.md` | Resumo (total acumulado, média até o momento, média parcial, média do avaliado, avaliadas e peso avaliado), projeção da nota final com os valores padrão (nota necessária na prova e média final projetada) e uma tabela por grupo — Prova, Artefatos de projeto, Ponderadas, com o acumulado e a fatia do módulo de cada um — com semana, atividade, peso, nota (ou "Pendente") e professor/disciplina. |
 | **Faltas** | `faltas.md` | Resumo (percentual vs. limite de 20%, períodos/horas com falta, encontros com falta e com abono), faltas restantes (em chamadas ou horas, com as alternativas por peso, abono e divergência com a API, quando houver) e a tabela de encontros por data, com a presença de cada período e o abono, quando houver. |
 
 A aba **Turma** não tem botão de exportação — ela só mostra, na própria tela, os dados da turma (módulo, orientador(a), grupo, data da sessão) e o mapeamento disciplina → professor(es).

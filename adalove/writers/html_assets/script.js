@@ -814,10 +814,102 @@ function projectGrades(items, settings, multipliers) {
     projectedWithParticipation: projected * multiplier,
   };
 }
+
+// Mirror of projection.notas_metrics: the Notas cards. "Acumulado" is in
+// module points (0..10): Σ peso × nota ÷ peso total do módulo, also per
+// category (same denominator, so they add up); "até o momento" is
+// Σ peso × nota ÷ Σ peso avaliado.
+function notasMetrics(items) {
+  const totalWeight = items.reduce((acc, i) => acc + i.weight, 0);
+  if (totalWeight <= 0) return null;
+  const stats = (list) => {
+    const graded = list.filter(i => i.grade !== null);
+    const gradedWeight = graded.reduce((acc, i) => acc + i.weight, 0);
+    const points = graded.reduce((acc, i) => acc + i.weight * i.grade, 0);
+    return {
+      totalWeight: list.reduce((acc, i) => acc + i.weight, 0),
+      gradedWeight,
+      gradedCount: graded.length,
+      totalCount: list.length,
+      accumulated: points / totalWeight,
+      average: gradedWeight ? points / gradedWeight : null,
+    };
+  };
+  const keys = [...new Set(items.map(i => i.group))];
+  const overall = stats(items);
+  return {
+    ...overall,
+    accumulatedMax: 10 * overall.gradedWeight / totalWeight,
+    categories: keys.map(k => {
+      const list = items.filter(i => i.group === k);
+      return { key: k, ...stats(list), share: list.reduce((acc, i) => acc + i.weight, 0) / totalWeight };
+    }),
+  };
+}
+
+// Locally edited grades (Notas table): a what-if layered over the real
+// grades, never sent anywhere. These three stay pure so tests can run them.
+
+// "7,5" / "7.5" / " 10 " → number in 0..10 (rounded to 2 decimals, the
+// API's precision); anything else → null (rejected).
+function parseGrade(text) {
+  const s = String(text === undefined || text === null ? '' : text).trim().replace(',', '.');
+  if (!/^\d+(\.\d*)?$|^\.\d+$/.test(s)) return null;
+  const n = Number(s);
+  if (!Number.isFinite(n) || n < 0 || n > 10) return null;
+  return Math.round(n * 100) / 100;
+}
+
+// Stored edits restricted to ids that still exist and to valid grades.
+function sanitizeEdits(raw, validIds) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const valid = new Set(validIds);
+  Object.keys(raw).forEach(id => {
+    const v = raw[id];
+    if (!valid.has(id) || typeof v !== 'number') return;
+    const g = parseGrade(String(v));
+    if (g !== null) out[id] = g;
+  });
+  return out;
+}
+
+// Items with the effective grade (edit over the real one), flagging which
+// were edited and keeping the original.
+function applyEdits(items, edits) {
+  return items.map(i => {
+    const has = Object.prototype.hasOwnProperty.call(edits, i.id);
+    return { ...i, originalGrade: i.grade, grade: has ? edits[i.id] : i.grade, edited: has };
+  });
+}
 // </projection>
 
 // ── Notas ────────────────────────────────────────────────────────────────
-safeRender('notas', function renderNotas() {
+// Two columns: cards, charts and the simulator on the left; the sortable,
+// filterable activities table (with locally editable grades) on the right.
+// Every block renders on its own (safeRender) from a shared state, and
+// re-renders whenever an edited grade changes the effective grades.
+
+// Category order, short labels and colors (--cat-* in style.css). A key the
+// dashboard doesn't know still gets a card, with the group's own label.
+const NOTAS_CATEGORIES = {
+  ponderadas: { label: 'Ponderadas', color: 'var(--cat-ponderadas)' },
+  projeto: { label: 'Artefatos', color: 'var(--cat-projeto)' },
+  outras: { label: 'Outras', color: 'var(--cat-outras)' },
+  prova: { label: 'Prova', color: 'var(--cat-prova)' },
+};
+const NOTAS_ORDER = Object.keys(NOTAS_CATEGORIES);
+const categoryInfo = (key, fallback) => NOTAS_CATEGORIES[key] || { label: fallback || key, color: 'var(--cat-outras)' };
+const byCategoryOrder = (a, b) => {
+  const ia = NOTAS_ORDER.indexOf(a.key), ib = NOTAS_ORDER.indexOf(b.key);
+  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+};
+
+// Shared by the Notas blocks: the flat item list, the edits and listeners.
+// null when the tab has nothing to show (hidden turma / old DATA).
+let NOTAS_STATE = null;
+
+safeRender('notas', function setupNotas() {
   const notas = DATA.notas;
   if (!notas) {
     showHiddenNotice('notas', UNAVAILABLE_TEXT);
@@ -828,103 +920,210 @@ safeRender('notas', function renderNotas() {
     return;
   }
 
-  const s = notas.summary;
+  // An older Python sent no item ids; derive one so editing still works.
+  const seen = {};
+  const items = notas.groups.flatMap(g => g.items.map(i => {
+    let id = i.id;
+    if (!id) {
+      const base = `s${String(i.week).padStart(2, '0')}:${i.title}`;
+      seen[base] = (seen[base] || 0) + 1;
+      id = seen[base] === 1 ? base : `${base}#${seen[base]}`;
+    }
+    return { ...i, id, group: g.key, groupLabel: g.label };
+  }));
+  items.forEach((i, idx) => { i.index = idx; });
+
+  const storageKey = `adalove:notas-editadas:${DATA.turma}`;
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(storageKey)); } catch (e) { /* storage blocked / bad JSON */ }
+  const edits = sanitizeEdits(stored, items.map(i => i.id));
+
+  const listeners = [];
+  NOTAS_STATE = {
+    items,
+    edits,
+    groupLabel: Object.fromEntries(notas.groups.map(g => [g.key, g.label])),
+    effective: () => applyEdits(items, NOTAS_STATE.edits),
+    editCount: () => Object.keys(NOTAS_STATE.edits).length,
+    subscribe: (fn) => { listeners.push(fn); safeRender('notas', fn); },
+    save() {
+      try {
+        if (this.editCount()) localStorage.setItem(storageKey, JSON.stringify(this.edits));
+        else localStorage.removeItem(storageKey);
+      } catch (e) { /* storage blocked */ }
+    },
+    // Sets (or, with null, removes) one edit; an edit equal to the real
+    // grade is no edit at all.
+    setEdit(id, grade) {
+      const item = items.find(i => i.id === id);
+      if (grade === null || (item && item.grade === grade)) delete this.edits[id];
+      else this.edits[id] = grade;
+      this.save();
+      this.changed();
+    },
+    clearEdits() {
+      this.edits = {};
+      this.save();
+      this.changed();
+    },
+    changed: () => listeners.forEach(fn => safeRender('notas', fn)),
+  };
+  // Drop edits whose activity is gone (cleaned on load, as stored).
+  if (stored && JSON.stringify(stored) !== JSON.stringify(edits)) NOTAS_STATE.save();
+
+  if (!items.length) {
+    document.getElementById('notas-layout').replaceWith(emptyState('Nenhuma atividade avaliativa encontrada.'));
+    NOTAS_STATE = null;
+  }
+});
+
+// MetricCard — a big figure with an optional suffix ("/ 5,80 avaliados").
+function metricCard({ label, value, suffix, detail, simulated }) {
+  const card = el('div', 'panel metric-card');
+  const title = el('p', 'panel-title', label);
+  if (simulated) title.appendChild(el('span', 'simulated-tag', 'Com edições'));
+  card.appendChild(title);
+  const row = el('p', 'metric-value');
+  row.appendChild(el('span', null, value));
+  if (suffix) row.appendChild(el('span', 'metric-suffix', suffix));
+  card.appendChild(row);
+  if (detail) card.appendChild(el('p', 'meta', detail));
+  return card;
+}
+
+// ── Notas: cards de topo e por categoria ────────────────────────────────
+if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCards() {
+  const st = NOTAS_STATE;
+  const m = notasMetrics(st.effective());
   const summary = document.getElementById('notas-summary');
-  summary.appendChild(statCard({
-    label: 'Média parcial',
-    value: fmtNumber(s.evaluationResult),
-    detail: 'Sobre o peso total do módulo',
+  const cats = document.getElementById('notas-categories');
+  summary.innerHTML = '';
+  cats.innerHTML = '';
+  if (!m) return;
+  const edited = st.editCount() > 0;
+  const real = edited ? notasMetrics(st.items) : null;
+
+  summary.appendChild(metricCard({
+    label: 'Total acumulado',
+    value: fmtNumber(m.accumulated),
+    suffix: `/ ${fmtNumber(m.accumulatedMax)} avaliados`,
+    detail: edited
+      ? `Sem as edições: ${fmtNumber(real.accumulated)} / ${fmtNumber(real.accumulatedMax)}`
+      : `Pontos do módulo (0–10) · ${m.gradedWeight} de ${m.totalWeight} pontos de peso avaliados`,
+    simulated: edited,
   }));
-  summary.appendChild(statCard({
-    label: 'Média do avaliado',
-    value: fmtNumber(s.doneEvaluationResult),
-    detail: 'Só atividades que já têm nota',
-  }));
-  summary.appendChild(statCard({
-    label: 'Avaliadas',
-    value: `${s.gradedCount} de ${s.totalCount}`,
-    detail: 'Atividades avaliativas com nota',
-  }));
-  summary.appendChild(statCard({
-    label: 'Peso avaliado',
-    value: `${s.gradedWeight} de ${s.totalWeight}`,
-    detail: 'Pontos já avaliados / total',
+  summary.appendChild(metricCard({
+    label: 'Média até o momento',
+    value: fmtNumber(m.average),
+    detail: edited
+      ? `Sem as edições: ${fmtNumber(real.average)}`
+      : `${m.gradedCount} de ${m.totalCount} atividades com nota`,
+    simulated: edited,
   }));
 
-  const navRoot = document.getElementById('notas-nav');
-  const contentRoot = document.getElementById('notas-content');
-  if (!notas.groups.length) {
-    contentRoot.appendChild(emptyState('Nenhuma atividade avaliativa encontrada.'));
-    return;
-  }
-
-  // Ponderadas read best by disciplina (each has its own eixo); everything
-  // else follows the module's weeks.
-  const subLabel = (group, item) => (group.key === 'ponderadas'
-    ? (item.subject || item.axis || 'Sem disciplina')
-    : `Semana ${String(item.week).padStart(2, '0')}`);
-
-  function renderContent(group) {
-    contentRoot.innerHTML = '';
-    const panel = el('div', 'panel');
-    const head = el('div', 'sprint-card-head');
-    head.appendChild(el('h3', null, group.label));
-    head.appendChild(el('span', 'meta',
-      `${group.gradedCount} de ${group.totalCount} avaliadas · ${group.gradedWeight} de ${group.totalWeight} pontos · média do avaliado ${fmtNumber(group.average)}`));
-    panel.appendChild(head);
-
-    const items = group.key === 'ponderadas'
-      ? [...group.items].sort((a, b) => subLabel(group, a).localeCompare(subLabel(group, b), 'pt-BR') || a.week - b.week)
-      : group.items;
-
-    const list = el('ul', 'encontros grade-list');
-    let prev = null;
-    items.forEach(item => {
-      const sub = subLabel(group, item);
-      if (sub !== prev) list.appendChild(el('li', 'week-label', sub));
-      prev = sub;
-
-      const li = el('li');
-      const color = subjectColor(item.subject);
-      if (color) li.style.setProperty('--subject', color);
-      if (item.grade === null) li.classList.add('pending');
-
-      li.appendChild(el('span', 'week-pill', String(item.week)));
-      const main = el('div', 'grade-main');
-      const title = el('span', 'title', sentenceCase(item.title));
-      title.title = item.title;
-      main.appendChild(title);
-      const meta = [item.axis && group.key === 'ponderadas' ? item.axis : null, item.professor].filter(Boolean).join(' · ');
-      if (meta) main.appendChild(el('span', 'meta', meta));
-      li.appendChild(main);
-
-      const pill = el('span', 'weight-pill');
-      pill.appendChild(el('strong', null, String(item.weight)));
-      pill.appendChild(document.createTextNode(item.weight === 1 ? 'ponto' : 'pontos'));
-      li.appendChild(pill);
-
-      const grade = el('span', item.grade === null ? 'grade-chip pending' : 'grade-chip',
-        item.grade === null ? 'Pendente' : fmtNumber(item.grade));
-      if (item.makeup) grade.title = 'Nota de prova substitutiva';
-      li.appendChild(grade);
-      list.appendChild(li);
+  m.categories.filter(c => c.totalWeight > 0).sort(byCategoryOrder).forEach(c => {
+    const info = categoryInfo(c.key, st.groupLabel[c.key]);
+    const card = el('div', 'panel category-card');
+    card.dataset.category = c.key;
+    card.style.setProperty('--cat', info.color);
+    const head = el('div', 'category-card-head');
+    head.appendChild(el('p', 'panel-title', info.label));
+    head.appendChild(el('span', 'meta', `${fmtPercent(c.share)} do módulo`));
+    card.appendChild(head);
+    const body = el('div', 'category-card-body');
+    [['Acumulado', fmtNumber(c.accumulated)], ['Até o momento', fmtNumber(c.average)]].forEach(([label, value]) => {
+      const col = el('div', 'category-card-col');
+      col.appendChild(el('span', 'category-card-label', label));
+      col.appendChild(el('span', 'category-card-value', value));
+      body.appendChild(col);
     });
-    panel.appendChild(list);
-    contentRoot.appendChild(panel);
-  }
-
-  navList(navRoot, notas.groups, {
-    label: 'Avaliações',
-    getLabel: g => `${g.label} (${g.gradedCount}/${g.totalCount})`,
-    onSelect: renderContent,
+    card.appendChild(body);
+    card.appendChild(el('p', 'meta', `${c.gradedCount} de ${c.totalCount} avaliadas`));
+    cats.appendChild(card);
   });
-  renderContent(notas.groups[0]);
+});
+
+// ── Notas: gráficos (distribuição + progresso) ──────────────────────────
+if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCharts() {
+  const st = NOTAS_STATE;
+  const m = notasMetrics(st.effective());
+  const root = document.getElementById('notas-chart');
+  root.innerHTML = '';
+  if (!m) return;
+  const cats = m.categories.filter(c => c.totalWeight > 0).sort(byCategoryOrder);
+
+  // Distribuição do peso: a CSS conic-gradient ring.
+  const dist = el('div', 'notas-chart-col');
+  dist.appendChild(el('h3', 'panel-title', 'Distribuição do peso'));
+  const distBody = el('div', 'distribution');
+  let start = 0;
+  const stops = cats.map(c => {
+    const end = start + c.share * 100;
+    const stop = `${categoryInfo(c.key).color} ${start}% ${end}%`;
+    start = end;
+    return stop;
+  });
+  const ring = el('div', 'distribution-ring');
+  ring.style.background = `conic-gradient(${stops.join(', ')})`;
+  ring.setAttribute('role', 'img');
+  ring.setAttribute('aria-label', 'Peso do módulo por categoria: '
+    + cats.map(c => `${categoryInfo(c.key, st.groupLabel[c.key]).label} ${fmtPercent(c.share)}`).join(', '));
+  const center = el('span', 'distribution-center');
+  center.appendChild(el('strong', null, String(m.totalWeight)));
+  center.appendChild(el('span', null, 'pontos'));
+  ring.appendChild(center);
+  distBody.appendChild(ring);
+  const legend = el('ul', 'distribution-legend');
+  cats.forEach(c => {
+    const li = el('li');
+    li.style.setProperty('--cat', categoryInfo(c.key).color);
+    li.appendChild(el('span', 'legend-dot'));
+    li.appendChild(el('span', 'legend-label', categoryInfo(c.key, st.groupLabel[c.key]).label));
+    li.appendChild(el('span', 'legend-value', `${c.totalWeight} pts · ${fmtPercent(c.share)}`));
+    legend.appendChild(li);
+  });
+  distBody.appendChild(legend);
+  dist.appendChild(distBody);
+  root.appendChild(dist);
+
+  root.appendChild(el('div', 'notas-chart-divider'));
+
+  // Progresso por categoria: how much of each category's weight is graded.
+  const prog = el('div', 'notas-chart-col');
+  prog.appendChild(el('h3', 'panel-title', 'Progresso por categoria'));
+  const bars = el('div', 'progress-bars');
+  cats.forEach(c => {
+    const info = categoryInfo(c.key, st.groupLabel[c.key]);
+    const row = el('div', 'progress-row');
+    row.style.setProperty('--cat', info.color);
+    row.appendChild(el('span', 'progress-label', info.label));
+    const track = el('div', 'progress-bar');
+    const pct = c.totalWeight ? (c.gradedWeight / c.totalWeight) * 100 : 0;
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', `${info.label}: peso avaliado`);
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', String(c.totalWeight));
+    track.setAttribute('aria-valuenow', String(c.gradedWeight));
+    track.setAttribute('aria-valuetext', `${c.gradedWeight} de ${c.totalWeight} pontos avaliados (${c.gradedCount} de ${c.totalCount} atividades)`);
+    const fill = el('span');
+    fill.style.width = `${pct}%`;
+    track.appendChild(fill);
+    row.appendChild(track);
+    const value = el('span', 'progress-value', `${c.gradedWeight}/${c.totalWeight}`);
+    value.title = `${c.gradedCount} de ${c.totalCount} atividades · pontos de peso avaliados`;
+    row.appendChild(value);
+    bars.appendChild(row);
+  });
+  prog.appendChild(bars);
+  prog.appendChild(el('p', 'meta progress-note', 'Pontos de peso já avaliados / total da categoria.'));
+  root.appendChild(prog);
 });
 
 // ── Notas: simulador ─────────────────────────────────────────────────────
 // Recomputes the projection live as the user changes meta, participação,
-// mode and assumed grades; choices persist per turma in localStorage. A
-// DATA from an older Python (no `projection`) simply shows no simulator.
+// mode and assumed grades — and with the effective grades, so edits in the
+// table count. Choices persist per turma in localStorage. A DATA from an
+// older Python (no `projection`) simply shows no simulator.
 const EXAM_STATUS = {
   folga: { label: 'Folga', detail: 'A meta já está garantida, mesmo com 0 na prova', tone: 'success' },
   alcancavel: { label: 'Alcançável', detail: 'Para chegar à meta', tone: null },
@@ -952,13 +1151,61 @@ function sanitizeSettings(raw, defaults, multipliers) {
   };
 }
 
-safeRender('notas', function renderSimulador() {
-  const notas = DATA.notas;
-  if (!notas || notas.hidden || !notas.projection) return;
-  const proj = notas.projection;
+// "7" / "7,5" / "7,38": no trailing zeros in an editable field.
+function fmtGradeInput(v) {
+  return fmtNumber(v, Number.isInteger(v) ? 0 : Number.isInteger(Math.round(v * 100) / 10) ? 1 : 2);
+}
+
+// A 0..10 text input accepting "7,5" or "7.5"; ↑/↓ step by 0,1. Invalid
+// text is flagged and not applied; leaving the field restores the value.
+function gradeField(input, { getValue, onValid, allowEmpty = false, onEmpty, label }) {
+  input.type = 'text';
+  input.inputMode = 'decimal';
+  input.autocomplete = 'off';
+  if (label) input.setAttribute('aria-label', label);
+  const show = () => {
+    const v = getValue();
+    input.value = v === null || v === undefined ? '' : fmtGradeInput(v);
+    setInvalid(false);
+  };
+  const setInvalid = (on) => {
+    input.classList.toggle('is-invalid', on);
+    if (on) {
+      input.setAttribute('aria-invalid', 'true');
+      input.title = 'Use um número de 0 a 10 (ex.: 7,5)';
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('title');
+    }
+  };
+  const apply = () => {
+    if (input.value.trim() === '' && allowEmpty) { setInvalid(false); return; }
+    const g = parseGrade(input.value);
+    setInvalid(g === null);
+    if (g !== null) onValid(g);
+  };
+  input.addEventListener('input', apply);
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const base = parseGrade(input.value);
+    const current = base === null ? (getValue() ?? 0) : base;
+    const next = Math.min(10, Math.max(0, Math.round((current + (e.key === 'ArrowUp' ? 0.1 : -0.1)) * 10) / 10));
+    input.value = fmtGradeInput(next);
+    apply();
+  });
+  input.addEventListener('blur', () => {
+    if (input.value.trim() === '' && allowEmpty && onEmpty) onEmpty();
+    show();
+  });
+  show();
+  return { show };
+}
+
+if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSimulador() {
+  const st = NOTAS_STATE;
+  const proj = DATA.notas.projection;
   const root = document.getElementById('notas-projection');
-  const items = notas.groups.flatMap(g => g.items.map(i => ({ group: g.key, weight: i.weight, grade: i.grade })));
-  const groupLabel = Object.fromEntries(notas.groups.map(g => [g.key, g.label]));
   const storageKey = `adalove:simulador:${DATA.turma}`;
 
   let settings;
@@ -972,65 +1219,82 @@ safeRender('notas', function renderSimulador() {
   };
 
   const panel = el('div', 'panel simulator');
-  const head = el('div', 'sprint-card-head');
-  head.appendChild(el('h3', null, 'Projeção da nota final'));
+  const head = el('div', 'simulator-head');
+  head.appendChild(el('h3', null, 'Simulação da nota final'));
   const reset = el('button', 'simulator-reset', 'Restaurar padrões');
   reset.type = 'button';
   head.appendChild(reset);
   panel.appendChild(head);
-  const results = el('div', 'stat-grid simulator-results');
-  panel.appendChild(results);
+  const body = el('div', 'simulator-body');
   const controls = el('div', 'simulator-controls');
-  panel.appendChild(controls);
+  const outcome = el('div', 'simulator-outcome');
+  outcome.setAttribute('aria-live', 'polite');
+  body.appendChild(controls);
+  body.appendChild(el('div', 'simulator-divider'));
+  body.appendChild(outcome);
+  panel.appendChild(body);
   panel.appendChild(el('p', 'scope-note',
-    'Itens com nota usam a nota real; os sem nota (fora a prova) usam a nota assumida. A participação multiplica a média final ('
+    'Itens com nota usam a nota (real ou editada na tabela); os sem nota (fora a prova) usam a nota assumida. A participação multiplica a média final ('
     + Object.entries(proj.participation).map(([k, v]) => `${k} ×${fmtNumber(v)}`).join(', ')
     + '), então a meta efetiva é meta ÷ multiplicador. Simulação local: nada é enviado à Adalove.'));
   root.appendChild(panel);
 
-  function renderResults() {
-    const r = projectGrades(items, settings, proj.participation);
-    results.innerHTML = '';
+  const projItems = () => st.effective().map(i => ({ group: i.group, weight: i.weight, grade: i.grade }));
+
+  function renderOutcome() {
+    const effective = st.effective();
+    const r = projectGrades(projItems(), settings, proj.participation);
+    outcome.innerHTML = '';
     if (!r) return;
+    const exam = el('div', 'outcome-exam');
+    exam.appendChild(el('span', 'panel-title', 'Nota necessária na prova'));
     if (r.examDone) {
-      results.appendChild(statCard({ label: 'Prova', value: 'Já avaliada', detail: 'A média final usa a nota real' }));
+      const examEdited = effective.some(i => i.group === 'prova' && i.edited);
+      exam.appendChild(el('span', 'outcome-value is-success', 'Feita'));
+      exam.appendChild(el('span', 'meta', examEdited ? 'A média final usa a nota editada da prova' : 'A média final usa a nota real'));
     } else if (r.hasExam) {
-      const st = EXAM_STATUS[r.status];
-      const card = statCard({ label: 'Nota necessária na prova', value: fmtNumber(r.required), detail: st.detail, tone: st.tone });
-      card.querySelector('.panel-title').appendChild(el('span', `status-tag status-tag--${r.status}`, st.label));
-      results.appendChild(card);
+      const info = EXAM_STATUS[r.status];
+      exam.appendChild(el('span', `outcome-value${info.tone ? ` is-${info.tone}` : ''}`, fmtNumber(r.required)));
+      const status = el('span', 'outcome-status');
+      status.appendChild(el('span', `status-tag status-tag--${r.status}`, info.label));
+      status.appendChild(el('span', 'meta', info.detail));
+      exam.appendChild(status);
     } else {
-      results.appendChild(statCard({ label: 'Prova', value: '—', detail: 'Nenhuma prova com peso neste módulo' }));
+      exam.appendChild(el('span', 'outcome-value', '—'));
+      exam.appendChild(el('span', 'meta', 'Nenhuma prova com peso neste módulo'));
     }
-    results.appendChild(statCard({
-      label: 'Média final projetada', value: fmtNumber(r.projectedFinal),
-      detail: `Com participação ${settings.participation}: ${fmtNumber(r.projectedWithParticipation)}`,
-    }));
-    results.appendChild(statCard({
-      label: 'Média até o momento', value: fmtNumber(r.currentAverage),
-      detail: `Meta efetiva: ${fmtNumber(r.effectiveTarget)}`,
-    }));
+    outcome.appendChild(exam);
+
+    const final = el('div', 'outcome-final');
+    const row = (label, value, strong) => {
+      const line = el('div', 'outcome-row');
+      line.appendChild(el('span', null, label));
+      line.appendChild(el(strong ? 'strong' : 'span', null, value));
+      return line;
+    };
+    final.appendChild(row('Média final projetada', fmtNumber(r.projectedFinal), true));
+    final.appendChild(row(`Com participação ${settings.participation} (×${fmtNumber(r.multiplier)})`, fmtNumber(r.projectedWithParticipation), true));
+    final.appendChild(row('Meta efetiva', fmtNumber(r.effectiveTarget)));
+    const m = notasMetrics(effective);
+    if (m) final.appendChild(row('Peso ainda sem nota', fmtPercent(1 - m.gradedWeight / m.totalWeight)));
+    outcome.appendChild(final);
   }
 
-  function field(labelText, control) {
-    const wrap = el('label', 'simulator-field');
+  function field(labelText, control, cls) {
+    const wrap = el('label', `simulator-field${cls ? ` ${cls}` : ''}`);
     wrap.appendChild(el('span', 'panel-title', labelText));
     wrap.appendChild(control);
     return wrap;
   }
 
-  function gradeInput(value, onChange) {
+  function settingInput(label, get, set) {
     const input = el('input', 'simulator-input');
-    Object.assign(input, { type: 'number', min: '0', max: '10', step: '0.1', value: String(value) });
-    input.addEventListener('input', () => {
-      if (input.value === '' || !Number.isFinite(Number(input.value))) return;
-      onChange(clampGrade(input.value, value));
-    });
+    gradeField(input, { getValue: get, onValid: v => { set(v); update(); }, label });
     return input;
   }
 
-  function choice(labelText, options, current, onChange) {
-    const group = el('div', 'simulator-field');
+  function choice(labelText, options, current, onChange, cls) {
+    const group = el('div', `simulator-field${cls ? ` ${cls}` : ''}`);
     group.appendChild(el('span', 'panel-title', labelText));
     const bar = el('div', 'kind-filter');
     const buttons = options.map(o => {
@@ -1049,23 +1313,27 @@ safeRender('notas', function renderSimulador() {
     return group;
   }
 
-  function update() { save(); renderResults(); }
+  function update() { save(); renderOutcome(); }
 
   function renderControls() {
     controls.innerHTML = '';
-    controls.appendChild(field('Meta final', gradeInput(settings.target, v => { settings.target = v; update(); })));
+    controls.appendChild(field('Meta final', settingInput('Meta final', () => settings.target, v => { settings.target = v; })));
     controls.appendChild(choice('Participação',
       Object.keys(proj.participation).map(k => ({ value: k, label: k, title: `×${fmtNumber(proj.participation[k])}` })),
-      settings.participation, v => { settings.participation = v; update(); }));
-    controls.appendChild(choice('Itens sem nota', [
-      { value: 'manter', label: 'Manter média até o momento' },
-      { value: 'categoria', label: 'Nota assumida por categoria' },
+      settings.participation, v => { settings.participation = v; update(); }, 'participation-field'));
+    controls.appendChild(choice('Nota para itens sem nota', [
+      { value: 'manter', label: 'Até o momento', title: 'Manter a média até o momento' },
+      { value: 'categoria', label: 'Por categoria', title: 'Uma nota assumida por categoria' },
     ], settings.mode, v => { settings.mode = v; renderControls(); update(); }));
     if (settings.mode === 'categoria') {
+      const row = el('div', 'simulator-assumed');
       proj.assumedGroups.forEach(g => {
-        controls.appendChild(field(`Nota assumida — ${groupLabel[g] || g}`,
-          gradeInput(settings.assumed[g], v => { settings.assumed[g] = v; update(); })));
+        const info = categoryInfo(g, st.groupLabel[g]);
+        const f = field(info.label, settingInput(`Nota assumida — ${info.label}`, () => settings.assumed[g], v => { settings.assumed[g] = v; }), 'assumed-field');
+        f.style.setProperty('--cat', info.color);
+        row.appendChild(f);
       });
+      controls.appendChild(row);
     }
   }
 
@@ -1073,11 +1341,211 @@ safeRender('notas', function renderSimulador() {
     settings = sanitizeSettings(null, proj.defaults, proj.participation);
     try { localStorage.removeItem(storageKey); } catch (e) { /* storage blocked */ }
     renderControls();
-    renderResults();
+    renderOutcome();
   });
 
   renderControls();
-  renderResults();
+  st.subscribe(renderOutcome);
+});
+
+// ── Notas: tabela de atividades (sidebar) ───────────────────────────────
+if (NOTAS_STATE) safeRender('notas', function renderNotasTable() {
+  const st = NOTAS_STATE;
+  const root = document.getElementById('notas-activities');
+  const panel = el('div', 'panel activities-panel');
+
+  const head = el('div', 'activities-head');
+  head.appendChild(el('h2', 'panel-title', 'Atividades avaliativas'));
+  const discard = el('button', 'activities-discard', 'Descartar edições');
+  discard.type = 'button';
+  head.appendChild(discard);
+  panel.appendChild(head);
+
+  const filters = el('div', 'activities-filters');
+  const select = (label, options) => {
+    const s = el('select', 'activities-select');
+    s.setAttribute('aria-label', label);
+    options.forEach(([value, text]) => {
+      const o = el('option', null, text);
+      o.value = value;
+      s.appendChild(o);
+    });
+    filters.appendChild(s);
+    return s;
+  };
+  const groupsPresent = [...new Set(st.items.map(i => i.group))]
+    .map(key => ({ key })).sort(byCategoryOrder).map(g => g.key);
+  const catSelect = select('Filtrar por categoria', [['', 'Todas as categorias'],
+    ...groupsPresent.map(k => [k, categoryInfo(k, st.groupLabel[k]).label])]);
+  const statusSelect = select('Filtrar por nota', [['', 'Com e sem nota'], ['com', 'Com nota'], ['sem', 'Sem nota']]);
+  panel.appendChild(filters);
+
+  const scroll = el('div', 'activities-scroll');
+  const table = el('table', 'activities-table');
+  const caption = el('caption', 'sr-only', 'Atividades avaliativas — clique no cabeçalho para ordenar; a nota pode ser editada como simulação local');
+  table.appendChild(caption);
+  const colgroup = el('colgroup');
+  ['col-week', 'col-type', 'col-title', 'col-weight', 'col-grade'].forEach(c => colgroup.appendChild(el('col', c)));
+  table.appendChild(colgroup);
+  const thead = el('thead');
+  const headRow = el('tr');
+  const COLUMNS = [
+    { key: 'week', label: 'Sem.' },
+    { key: 'group', label: 'Tipo' },
+    { key: 'title', label: 'Atividade' },
+    { key: 'weight', label: 'Peso', numeric: true },
+    { key: 'grade', label: 'Nota', numeric: true },
+  ];
+  let sortKey = 'week';
+  let sortDir = 'asc';
+  const headers = COLUMNS.map(col => {
+    const th = el('th');
+    th.scope = 'col';
+    if (col.numeric) th.classList.add('num');
+    th.classList.add(`th-${col.key}`);
+    const b = el('button', 'sort-btn');
+    b.type = 'button';
+    b.appendChild(el('span', null, col.label));
+    b.appendChild(el('span', 'sort-indicator'));
+    b.addEventListener('click', () => {
+      if (sortKey === col.key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      else { sortKey = col.key; sortDir = 'asc'; }
+      renderRows();
+    });
+    th.appendChild(b);
+    headRow.appendChild(th);
+    return { col, th };
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  const tbody = el('tbody');
+  table.appendChild(tbody);
+  scroll.appendChild(table);
+  panel.appendChild(scroll);
+  const count = el('p', 'meta activities-count');
+  panel.appendChild(count);
+  panel.appendChild(el('p', 'meta activities-note',
+    'Edite uma nota para simular: os cards e a projeção usam a nota editada. Fica só neste navegador — nada é enviado à Adalove, e o export .md usa as notas reais.'));
+  root.appendChild(panel);
+
+  const sortValue = (i, key) => (key === 'group' ? categoryInfo(i.group, i.groupLabel).label
+    : key === 'title' ? sentenceCase(i.title) : i[key]);
+
+  function compare(a, b) {
+    const va = sortValue(a, sortKey), vb = sortValue(b, sortKey);
+    // Sem nota always sorts last, whatever the direction.
+    if (va === null && vb === null) return a.index - b.index;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const c = typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb), 'pt-BR');
+    return c * dir || a.index - b.index;
+  }
+
+  function updateRowState(tr, item) {
+    tr.classList.toggle('is-edited', item.edited);
+    tr.classList.toggle('pending', item.grade === null);
+    const tag = tr.querySelector('.simulated-tag');
+    const undo = tr.querySelector('.grade-undo');
+    tag.hidden = !item.edited;
+    undo.hidden = !item.edited;
+    const original = item.originalGrade === null ? 'sem nota' : fmtNumber(item.originalGrade);
+    tag.textContent = `Simulada · original: ${original}`;
+    tag.title = `Nota editada só neste navegador — a nota na Adalove é: ${original}`;
+  }
+
+  function renderDiscard() {
+    const n = st.editCount();
+    discard.hidden = n === 0;
+    discard.textContent = n === 1 ? 'Descartar 1 edição' : `Descartar ${n} edições`;
+  }
+
+  function renderRows() {
+    headers.forEach(({ col, th }) => {
+      const on = col.key === sortKey;
+      th.setAttribute('aria-sort', on ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+      th.querySelector('.sort-indicator').textContent = on ? (sortDir === 'asc' ? '↑' : '↓') : '';
+    });
+    const all = st.effective();
+    const shown = all
+      .filter(i => !catSelect.value || i.group === catSelect.value)
+      .filter(i => !statusSelect.value || (statusSelect.value === 'com') === (i.grade !== null))
+      .sort(compare);
+    tbody.innerHTML = '';
+    shown.forEach(item => {
+      const tr = el('tr');
+      tr.dataset.id = item.id;
+      const info = categoryInfo(item.group, item.groupLabel);
+      tr.style.setProperty('--cat', info.color);
+      tr.appendChild(el('td', 'num week-cell', String(item.week).padStart(2, '0')));
+      const typeCell = el('td', 'type-cell');
+      typeCell.appendChild(el('span', 'category-badge', info.label));
+      tr.appendChild(typeCell);
+      const titleCell = el('td', 'activity-cell');
+      const title = el('span', 'activity-title', sentenceCase(item.title));
+      title.title = item.title;
+      titleCell.appendChild(title);
+      const meta = [item.subject || item.axis, item.makeup ? 'Substitutiva' : null].filter(Boolean).join(' · ');
+      if (meta) titleCell.appendChild(el('span', 'activity-meta', meta));
+      tr.appendChild(titleCell);
+      const tag = el('span', 'simulated-tag', 'Nota simulada');
+      titleCell.appendChild(tag);
+      tr.appendChild(el('td', 'num weight-cell', String(item.weight)));
+
+      const gradeCell = el('td', 'num grade-cell');
+      const wrap = el('div', 'grade-edit');
+      const input = el('input', 'grade-input');
+      input.placeholder = '—';
+      const undo = el('button', 'grade-undo');
+      undo.type = 'button';
+      undo.setAttribute('aria-label', `Desfazer edição — ${sentenceCase(item.title)}`);
+      undo.title = 'Desfazer edição';
+      undo.appendChild(svgIcon('<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>', 'grade-undo-icon', 12));
+      let current = item;
+      const field = gradeField(input, {
+        label: `Nota de ${sentenceCase(item.title)}`,
+        getValue: () => current.grade,
+        allowEmpty: true,
+        onValid: g => {
+          st.setEdit(item.id, g);
+          current = st.effective().find(i => i.id === item.id);
+          updateRowState(tr, current);
+          renderDiscard();
+        },
+      });
+      undo.addEventListener('click', () => {
+        st.setEdit(item.id, null);
+        current = st.effective().find(i => i.id === item.id);
+        field.show();
+        updateRowState(tr, current);
+        renderDiscard();
+        input.focus();
+      });
+      wrap.appendChild(input);
+      wrap.appendChild(undo);
+      gradeCell.appendChild(wrap);
+      tr.appendChild(gradeCell);
+      updateRowState(tr, item);
+      tbody.appendChild(tr);
+    });
+    if (!shown.length) {
+      const tr = el('tr');
+      const td = el('td', 'activities-empty', 'Nenhuma atividade com esses filtros.');
+      td.colSpan = COLUMNS.length;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+    count.textContent = `${shown.length} de ${all.length} atividades`;
+    renderDiscard();
+  }
+
+  discard.addEventListener('click', () => {
+    st.clearEdits();
+    renderRows();
+  });
+  catSelect.addEventListener('change', renderRows);
+  statusSelect.addEventListener('change', renderRows);
+  renderRows();
 });
 
 // "Faltas restantes" — in chamadas when every chamada weighs the same, in

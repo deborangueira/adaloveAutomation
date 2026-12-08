@@ -164,6 +164,15 @@ def render_notas(report: dict) -> str:
     lines += [
         "## Resumo",
         "",
+    ]
+    if s.get("accumulated") is not None:
+        lines += [
+            f"- **Total acumulado:** {format_number(s['accumulated'])} de "
+            f"{format_number(s['accumulatedMax'])} possíveis no que já foi avaliado "
+            "(pontos do módulo, escala 0–10)",
+            f"- **Média até o momento:** {format_number(s['currentAverage'])}",
+        ]
+    lines += [
         f"- **Média parcial (sobre o módulo inteiro):** {format_number(s['evaluationResult'])}",
         f"- **Média do que já foi avaliado:** {format_number(s['doneEvaluationResult'])}",
         f"- **Atividades avaliadas:** {s['gradedCount']} de {s['totalCount']}",
@@ -177,7 +186,12 @@ def render_notas(report: dict) -> str:
             "",
             f"> {group['gradedCount']} de {group['totalCount']} avaliadas · "
             f"{group['gradedWeight']} de {group['totalWeight']} pontos · "
-            f"média do avaliado: {format_number(group['average'])}",
+            f"média do avaliado: {format_number(group['average'])}"
+            + (
+                f" · acumulado: {format_number(group['accumulated'])} "
+                f"({format_percent(group['share'])} do módulo)"
+                if group.get("accumulated") is not None else ""
+            ),
             "",
             "| Semana | Atividade | Peso | Nota | Professor / eixo |",
             "|---|---|---|---|---|",
