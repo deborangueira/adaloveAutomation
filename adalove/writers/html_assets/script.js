@@ -1540,79 +1540,269 @@ if (NOTAS_STATE) safeRender('notas', function renderNotasTable() {
 
 // ── Faltas ───────────────────────────────────────────────────────────────
 // A "check-in" is one chamada: one period (attendance1..3) of one encontro.
-// The tab answers two questions — how many check-ins can still be missed
-// before the 20% limit (budget, from absence_budget in projection.py, also
-// as full days) and the current absence percentage — plus, in the sidebar,
-// presence per day. Each block renders on its own: a missing budget only
-// drops the "restantes" card.
+// Main column: one hero panel with the check-ins still available (number +
+// one block per full day) and a semicircular gauge of % de faltas with the
+// 20% mark. Sidebar: presence per day as a week × weekday calendar, one
+// lettered mark per chamada. Each block renders on its own (safeRender): a
+// missing budget only drops the "restantes" half.
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const SVG_NS = 'http://www.w3.org/2000/svg';
 const CHECK_STATUS = {
   presente: { mark: 'P', text: 'Presente' },
   falta: { mark: 'F', text: 'Falta' },
   pendente: { mark: '–', text: 'Não lançado' },
   futuro: { mark: '–', text: 'Ainda não aconteceu' },
 };
+const MAX_DAY_BLOCKS = 12;
 
-function faltasNumberCard(opts, tone) {
-  const card = metricCard(opts);
-  card.classList.add('faltas-number');
-  if (tone) card.classList.add(`faltas-number--${tone}`);
-  return card;
+function svgEl(tag, attrs, cls) {
+  const n = document.createElementNS(SVG_NS, tag);
+  Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, String(v)));
+  if (cls) n.setAttribute('class', cls);
+  return n;
 }
 
-// "ou 4 dias completos": missing every chamada of an encontro (Python side).
 function fullDaysText(n) {
   if (n <= 0) return 'nenhum dia completo';
   return n === 1 ? '1 dia completo' : `${n} dias completos`;
 }
 
-function remainingCard(b, s) {
-  const over = b.remainingHours <= 0;
-  let card;
-  if (b.unit === 'chamadas') {
-    card = faltasNumberCard({ label: 'Check-ins restantes', value: String(b.remainingCalls) }, over ? 'danger' : null);
-  } else {
-    // Mixed weights: no single number — one option per weight ("12 de 1h ou 6 de 2h").
-    card = faltasNumberCard({ label: 'Check-ins restantes', value: '' }, over ? 'danger' : null);
-    const options = el('div', 'faltas-options');
-    [...b.remainingByWeight].sort((x, y) => x.weight - y.weight).forEach((x, i) => {
-      if (i) options.appendChild(el('span', 'faltas-or', 'ou'));
-      const row = el('p', 'metric-value');
-      row.appendChild(el('span', null, String(x.calls)));
-      row.appendChild(el('span', 'metric-suffix', `de ${fmtHours(x.weight)}`));
-      options.appendChild(row);
-    });
-    card.querySelector('.metric-value').replaceWith(options);
-  }
-  if (b.remainingFullDays !== null && b.remainingFullDays !== undefined) {
-    const days = el('p', 'meta faltas-days-left', `ou ${fullDaysText(b.remainingFullDays)}`);
-    const size = s.hasHours ? fmtHours(b.fullDayHours) : plural(b.fullDayHours, 'chamada', 'chamadas');
-    days.title = `Dia completo = faltar todas as chamadas de um encontro (${size})`;
-    card.appendChild(days);
-  }
-  card.dataset.metric = 'restantes';
-  return card;
+// The periods of one encontro, as weights (hours, or 1 each without hours):
+// the shape of a "full day" in the day blocks.
+function dayShape(encontros, hasHours) {
+  const first = encontros.find(e => e.periods && e.periods.length);
+  return first ? first.periods.map(p => (hasHours ? p.hours : 1)) : [];
 }
 
-function percentCard(s, b) {
+function dayBlock(shape, cls) {
+  const block = el('span', cls);
+  shape.forEach(w => {
+    const slot = el('span', 'day-slot');
+    slot.style.flexGrow = String(w);
+    block.appendChild(slot);
+  });
+  return block;
+}
+
+// Check-ins restantes: the number (or one option per weight) and, below it,
+// one block per full day still available — each split into its chamadas,
+// proportional to their hours. The blocks are decoration; the caption says it.
+function budgetBlock(b, s, encontros) {
+  const block = el('section', 'faltas-budget');
+  block.dataset.metric = 'restantes';
+  const over = b.remainingHours <= 0;
+  if (over) block.classList.add('is-over');
+  block.appendChild(el('h2', 'panel-title', 'Check-ins restantes'));
+
+  const mixed = b.unit !== 'chamadas';
+  if (!mixed) {
+    block.appendChild(el('p', 'budget-number', String(b.remainingCalls)));
+  } else {
+    // Pesos diferentes: no single number — each weight is its own option.
+    const options = el('ul', 'budget-options');
+    options.setAttribute('aria-label', 'Alternativas (uma ou outra)');
+    [...b.remainingByWeight].sort((x, y) => x.weight - y.weight).forEach((x, i) => {
+      const li = el('li', 'budget-option');
+      if (i) li.appendChild(el('span', 'budget-or', 'ou'));
+      li.appendChild(el('span', 'budget-number', String(x.calls)));
+      li.appendChild(el('span', 'budget-unit', `de ${fmtHours(x.weight)}`));
+      options.appendChild(li);
+    });
+    block.appendChild(options);
+  }
+
+  const days = b.remainingFullDays;
+  if (days !== null && days !== undefined) {
+    const shape = dayShape(encontros, s.hasHours);
+    if (shape.length) {
+      const strip = el('div', 'day-blocks');
+      strip.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < Math.min(days, MAX_DAY_BLOCKS); i++) strip.appendChild(dayBlock(shape, 'day-block'));
+      if (days > MAX_DAY_BLOCKS) strip.appendChild(el('span', 'day-more', `+${days - MAX_DAY_BLOCKS}`));
+      // Uniform weights: check-ins left over after the full days, as a partial day.
+      const loose = mixed ? 0 : b.remainingCalls - days * shape.length;
+      if (loose > 0 && days <= MAX_DAY_BLOCKS) strip.appendChild(dayBlock(shape.slice(0, loose), 'day-block is-partial'));
+      if (strip.childNodes.length) block.appendChild(strip);
+    }
+    // Mixed weights already read "N de 1h ou M de 2h": the days line says
+    // "equivale a" so the two "ou" never chain.
+    const caption = el('p', 'budget-days', `${mixed ? 'equivale a' : 'ou'} ${fullDaysText(days)}`);
+    const size = s.hasHours ? fmtHours(b.fullDayHours) : plural(b.fullDayHours, 'chamada', 'chamadas');
+    caption.title = `Dia completo = faltar todas as chamadas de um encontro (${size})`;
+    block.appendChild(caption);
+  }
+  return block;
+}
+
+// % de faltas: semicircle from 0 to 25%, with the 20% limit marked and the
+// stretch past it tinted. Value text sits inside the arc.
+function gaugeBlock(s, b) {
+  const block = el('section', 'faltas-gauge');
+  block.dataset.metric = 'percentual';
+  block.appendChild(el('h2', 'panel-title', '% de faltas'));
+
   // The API's absencesPercentage is the official figure; the local one only
   // stands in when the API didn't send it.
   const fromApi = s.absencesPercentage !== null && s.absencesPercentage !== undefined;
   const pct = fromApi ? s.absencesPercentage : (b ? b.localPercentage : null);
   const has = pct !== null && pct !== undefined;
   const over = has && pct >= s.limit;
+  const scaleMax = s.limit * 1.25;
+  const tone = !has ? 'none' : over ? 'over' : pct >= s.limit * 0.75 ? 'near' : 'ok';
+
+  const cx = 100, cy = 100, r = 78;
+  const point = f => {
+    const a = Math.PI * (1 - Math.max(0, Math.min(1, f)));
+    return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+  };
+  const arc = (f0, f1) => {
+    const [x0, y0] = point(f0), [x1, y1] = point(f1);
+    return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  };
+  const limitF = s.limit / scaleMax;
+
+  const svg = svgEl('svg', { viewBox: '0 0 200 122', role: 'img' }, `gauge gauge--${tone}`);
+  const label = has
+    ? `${fmtPercent(pct)} de faltas, limite de ${fmtPercent(s.limit)}${over ? ' — limite atingido' : ''}`
+    : `Percentual de faltas indisponível, limite de ${fmtPercent(s.limit)}`;
+  svg.setAttribute('aria-label', label);
+  const title = svgEl('title', {});
+  title.textContent = label;
+  svg.appendChild(title);
+  svg.appendChild(svgEl('path', { d: arc(0, limitF) }, 'gauge-track'));
+  svg.appendChild(svgEl('path', { d: arc(limitF, 1) }, 'gauge-zone'));
+  if (has && pct > 0) svg.appendChild(svgEl('path', { d: arc(0, pct / scaleMax) }, 'gauge-value'));
+  // The limit mark: a tick across the arc plus its label outside.
+  const a = Math.PI * (1 - limitF);
+  const tick = (rr) => [cx + rr * Math.cos(a), cy - rr * Math.sin(a)];
+  const [tx0, ty0] = tick(r - 15), [tx1, ty1] = tick(r + 13), [lx, ly] = tick(r + 22);
+  svg.appendChild(svgEl('line', { x1: tx0, y1: ty0, x2: tx1, y2: ty1 }, 'gauge-limit'));
+  const limitText = svgEl('text', { x: lx, y: ly, 'text-anchor': 'middle' }, 'gauge-limit-label');
+  limitText.textContent = fmtPercent(s.limit);
+  svg.appendChild(limitText);
+  const zero = svgEl('text', { x: cx - r, y: cy + 18, 'text-anchor': 'middle' }, 'gauge-scale');
+  zero.textContent = '0%';
+  svg.appendChild(zero);
+  const value = svgEl('text', { x: cx, y: cy - 8, 'text-anchor': 'middle' }, 'gauge-number');
+  value.textContent = fmtPercent(pct);
+  svg.appendChild(value);
+  const of = svgEl('text', { x: cx, y: cy + 14, 'text-anchor': 'middle' }, 'gauge-of');
+  of.textContent = `de ${fmtPercent(s.limit)}`;
+  svg.appendChild(of);
+  block.appendChild(svg);
+
   const detail = !has ? 'Percentual indisponível'
     : over ? 'Limite de faltas atingido'
     : fromApi ? null : 'Calculado pelas chamadas';
-  const card = faltasNumberCard({ label: '% de faltas', value: fmtPercent(pct), suffix: `de ${fmtPercent(s.limit)}`, detail },
-    over ? 'danger' : null);
+  if (detail) block.appendChild(el('p', `gauge-detail${over ? ' is-over' : ''}`, detail));
   if (b && b.divergent) {
     const text = `Pelas chamadas: ${fmtPercent(b.localPercentage)}; a Adalove informa ${fmtPercent(b.apiPercentage)}. Confira na Adalove.`;
-    card.appendChild(el('p', 'meta faltas-warning', text));
-    card.title = text;
+    const warn = el('p', 'faltas-warning', text);
+    warn.title = text;
+    block.appendChild(warn);
   }
-  card.dataset.metric = 'percentual';
-  return card;
+  return block;
+}
+
+// Presença por dia: a calendar — one row per week (Monday first), one column
+// per weekday that has encontros; each day shows its date and one lettered
+// mark per chamada. Title and disciplina go to the tooltip / screen reader.
+function attendanceCalendar(encontros) {
+  const days = encontros.map(e => ({ e, d: parseBrDate(e.date) })).filter(x => x.d);
+  const weekdays = [1, 2, 3, 4, 5];
+  if (days.some(x => x.d.getDay() === 6)) weekdays.push(6);
+  if (days.some(x => x.d.getDay() === 0)) weekdays.push(0);
+  const mondayKey = d => {
+    const m = new Date(d);
+    m.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return `${m.getFullYear()}${_pad(m.getMonth() + 1)}${_pad(m.getDate())}`;
+  };
+  const weeks = [];
+  days.forEach(x => {
+    const key = mondayKey(x.d);
+    let w = weeks[weeks.length - 1];
+    if (!w || w.key !== key) { w = { key, week: x.e.week, byDay: {} }; weeks.push(w); }
+    (w.byDay[x.d.getDay()] = w.byDay[x.d.getDay()] || []).push(x);
+  });
+
+  const table = el('table', 'cal');
+  table.appendChild(el('caption', 'sr-only', 'Presença por dia: uma linha por semana; em cada dia, uma marca por chamada (P presente, F falta, – não lançado)'));
+  const thead = el('thead');
+  const hr = el('tr');
+  const corner = el('th', 'cal-week');
+  corner.appendChild(el('span', 'sr-only', 'Semana'));
+  hr.appendChild(corner);
+  weekdays.forEach(wd => {
+    const th = el('th', null, WEEKDAYS[wd]);
+    th.scope = 'col';
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr);
+  table.appendChild(thead);
+
+  const tbody = el('tbody');
+  weeks.forEach(w => {
+    const tr = el('tr');
+    const th = el('th', 'cal-week', w.week ? `S${w.week}` : '');
+    th.scope = 'row';
+    if (w.week) th.setAttribute('aria-label', `Semana ${w.week}`);
+    tr.appendChild(th);
+    weekdays.forEach(wd => {
+      const td = el('td');
+      (w.byDay[wd] || []).forEach(x => td.appendChild(calendarDay(x.e)));
+      if (!td.childNodes.length) td.classList.add('cal-empty');
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  return table;
+}
+
+function calendarDay(e) {
+  const key = dateKey(e.date);
+  const future = key > TODAY_KEY;
+  const day = el('div', 'cal-day');
+  day.dataset.date = e.date;
+  const color = subjectColor(e.subject);
+  if (color) day.style.setProperty('--subject', color);
+  if (e.missedPeriods) day.classList.add('has-absence');
+  if (future) day.classList.add('is-future');
+  if (key === TODAY_KEY) {
+    day.classList.add('is-today');
+    day.setAttribute('aria-current', 'date');
+  }
+  const what = [e.label, sentenceCase(e.title)].filter(Boolean).join(': ');
+  day.title = `${friendlyDate(e.date)}${key === TODAY_KEY ? ' (hoje)' : ''} — ${what}`;
+
+  const head = el('span', 'cal-date');
+  head.appendChild(el('span', null, shortDate(e.date)));
+  if (e.allowance) {
+    const tag = el('span', 'cal-allowance', 'A');
+    const detail = [e.allowance.type, e.allowance.period && `Período: ${e.allowance.period}`, e.allowance.reason,
+      e.allowance.ticket && `Chamado ${e.allowance.ticket}`].filter(Boolean).join(' — ');
+    tag.title = detail ? `Abono: ${detail}` : 'Abono';
+    tag.setAttribute('role', 'img');
+    tag.setAttribute('aria-label', tag.title);
+    head.appendChild(tag);
+  }
+  day.appendChild(head);
+  day.appendChild(el('span', 'sr-only', what));
+
+  const marks = el('span', 'cal-marks');
+  e.periods.forEach(p => {
+    const statusKey = p.status === 'pendente' && future ? 'futuro' : p.status;
+    const info = CHECK_STATUS[statusKey] || { mark: '?', text: `Registro ${p.code}` };
+    const mark = el('span', `check-mark ${p.status}`, info.mark);
+    const label = `Período ${p.index}${p.hours ? ` (${fmtHours(p.hours)})` : ''}: ${info.text}`
+      + (p.status === 'falta' && e.allowance ? ' (dia com abono)' : '');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', label);
+    mark.title = label;
+    marks.appendChild(mark);
+  });
+  day.appendChild(marks);
+  return day;
 }
 
 safeRender('faltas', function renderFaltas() {
@@ -1629,13 +1819,13 @@ safeRender('faltas', function renderFaltas() {
   const b = faltas.budget || null;
   const encontros = faltas.encontros || [];
 
-  const summary = document.getElementById('faltas-summary');
-  if (b) safeRender('faltas', () => summary.appendChild(remainingCard(b, s)));
-  safeRender('faltas', () => summary.appendChild(percentCard(s, b)));
+  const hero = document.getElementById('faltas-summary');
+  if (b) safeRender('faltas', () => hero.appendChild(budgetBlock(b, s, encontros)));
+  safeRender('faltas', () => hero.appendChild(gaugeBlock(s, b)));
 
   safeRender('faltas', function renderAbonoNote() {
     if (!s.encontrosComAbono) return;
-    let text = `Abono em ${plural(s.encontrosComAbono, 'dia', 'dias')} (marcado na lista).`;
+    let text = `Abono em ${plural(s.encontrosComAbono, 'dia', 'dias')} (marcado com A no calendário).`;
     if (b && b.missedWithAllowanceHours) {
       const amount = b.unit === 'chamadas'
         ? plural(Math.floor(b.remainingIfAllowanceExcused / b.weight + 1e-9), 'check-in', 'check-ins')
@@ -1658,85 +1848,22 @@ safeRender('faltas', function renderFaltas() {
       panel.appendChild(el('p', 'days-empty', 'Nenhum encontro encontrado.'));
       return;
     }
-
-    const withAbsence = encontros.filter(e => e.missedPeriods).length;
     const scroll = el('div', 'sidebar-scroll days-scroll');
     scroll.tabIndex = 0;
-    scroll.setAttribute('aria-label', 'Encontros do módulo, em ordem de data');
-    const list = el('ul', 'days-list');
-    scroll.appendChild(list);
+    scroll.setAttribute('aria-label', 'Calendário de presença do módulo');
+    scroll.appendChild(attendanceCalendar(encontros));
     panel.appendChild(scroll);
-    const count = el('p', 'meta days-count', `${plural(withAbsence, 'dia', 'dias')} com falta de ${encontros.length} encontros`);
-    panel.appendChild(count);
 
-    function checkMark(p, e, future) {
-      const key = p.status === 'pendente' && future ? 'futuro' : p.status;
-      const info = CHECK_STATUS[key] || { mark: '?', text: `Registro ${p.code}` };
-      const mark = el('span', `check-mark ${p.status}`, info.mark);
-      const label = `Período ${p.index}${p.hours ? ` (${fmtHours(p.hours)})` : ''}: ${info.text}`
-        + (p.status === 'falta' && e.allowance ? ' (dia com abono)' : '');
-      mark.setAttribute('role', 'img');
-      mark.setAttribute('aria-label', label);
-      mark.title = label;
-      return mark;
-    }
-
-    function dayRow(e) {
-      const key = dateKey(e.date);
-      const future = key > TODAY_KEY;
-      const li = el('li', 'day-row');
-      li.dataset.date = e.date;
-      const color = subjectColor(e.subject);
-      if (color) li.style.setProperty('--subject', color);
-      if (e.missedPeriods) li.classList.add('has-absence');
-      if (future) li.classList.add('is-future');
-      if (key === TODAY_KEY) {
-        li.classList.add('is-today');
-        li.setAttribute('aria-current', 'date');
-      }
-
-      const d = parseBrDate(e.date);
-      const date = el('span', 'day-date');
-      date.title = e.date;
-      date.appendChild(el('span', 'day-weekday', d ? WEEKDAYS[d.getDay()] : ''));
-      date.appendChild(el('span', 'day-day', d ? shortDate(e.date) : e.date));
-      li.appendChild(date);
-
-      const info = el('span', 'day-info');
-      const label = el('span', 'day-label', e.label || '');
-      if (e.allowance) {
-        const tag = el('span', 'day-allowance', 'Abono');
-        tag.title = [e.allowance.type, e.allowance.period && `Período: ${e.allowance.period}`, e.allowance.reason,
-          e.allowance.ticket && `Chamado ${e.allowance.ticket}`].filter(Boolean).join(' — ') || 'Abono';
-        label.appendChild(tag);
-      }
-      info.appendChild(label);
-      const title = el('span', 'day-title', sentenceCase(e.title));
-      title.title = e.title;
-      info.appendChild(title);
-      li.appendChild(info);
-
-      const checks = el('span', 'day-checks');
-      e.periods.forEach(p => checks.appendChild(checkMark(p, e, future)));
-      li.appendChild(checks);
-      return li;
-    }
-
-    let prevWeek = null;
-    encontros.forEach(e => {
-      if (e.week && e.week !== prevWeek) list.appendChild(el('li', 'days-week', `Semana ${e.week}`));
-      prevWeek = e.week;
-      list.appendChild(dayRow(e));
-    });
-
-    // When the tab first opens, bring today (or the next encontro) into
-    // view inside the list — the page itself doesn't move.
+    // When the tab first opens, bring today's week (or the next encontro's)
+    // into view inside the calendar — the page itself doesn't move.
     onFirstShow('faltas', function scrollToToday() {
-      const rows = [...list.querySelectorAll('.day-row')];
-      const target = rows.find(r => dateKey(r.dataset.date) >= TODAY_KEY) || rows[rows.length - 1];
-      if (!target || target === rows[0]) return;
-      // A third of the list stays above it, so the latest days keep context.
-      scroll.scrollTop += target.getBoundingClientRect().top - scroll.getBoundingClientRect().top - scroll.clientHeight / 3;
+      const cells = [...scroll.querySelectorAll('.cal-day')];
+      const target = cells.find(c => dateKey(c.dataset.date) >= TODAY_KEY) || cells[cells.length - 1];
+      const row = target && target.closest('tr');
+      const firstRow = scroll.querySelector('tbody tr');
+      if (!row || row === firstRow) return;
+      // A third of the list stays above it, so the latest weeks keep context.
+      scroll.scrollTop += row.getBoundingClientRect().top - scroll.getBoundingClientRect().top - scroll.clientHeight / 3;
     });
   });
 });

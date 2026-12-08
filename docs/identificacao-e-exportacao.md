@@ -66,11 +66,11 @@ As fórmulas abaixo são inspiradas no projeto open source [gradesinteli](https:
 
 No dashboard, meta, participação, modo e notas assumidas são ajustáveis e recalculados ao vivo; as escolhas ficam no `localStorage` do navegador, por turma. O export `notas.md` traz a projeção com os valores padrão. A métrica "nota necessária" do menu **Progresso** (`dashboard_metrics.py`) é o mesmo cálculo no modo padrão, mas supondo a prova fixa em 20% do módulo.
 
-**Aba Faltas** — dois números e a presença por dia. Um **check-in** é uma chamada: um período (`attendance1/2/3`) de um encontro.
+**Aba Faltas** — um painel principal e a presença por dia. Um **check-in** é uma chamada: um período (`attendance1/2/3`) de um encontro.
 
-- **Check-ins restantes:** o saldo abaixo (de `budget`) e, logo abaixo do número, quantos **dias completos** ainda dá para faltar ("ou 4 dias completos").
-- **% de faltas:** `absencesPercentage` da API vs. o limite de 20% (o percentual calculado pelas chamadas só aparece se a API não mandar o valor, ou como aviso de divergência).
-- **Lateral "Presença por dia":** todos os encontros em ordem de data, com um marcador por chamada — P presente, F falta, – não lançado/futuro (cor + letra + `aria-label`/tooltip com período e horas), dias com falta destacados, hoje marcado e abono marcado no dia. Ao abrir a aba, a lista rola até hoje (ou o próximo encontro).
+- **Check-ins restantes:** o saldo abaixo (de `budget`) em número grande — com pesos diferentes, uma opção por peso ("5 de 1h · ou · 2 de 2h") — e, abaixo, um bloco por **dia completo** que ainda dá para faltar, dividido nas chamadas do encontro na proporção das horas (os check-ins que sobram, com peso uniforme, aparecem como um dia parcial). A legenda diz "ou 4 dias completos" (ou "equivale a 1 dia completo" com pesos diferentes, para não encadear dois "ou").
+- **% de faltas:** medidor semicircular de 0 a 25% com a marca dos 20% e o trecho acima do limite tingido; a cor muda perto (≥ 15%) e no limite. Usa `absencesPercentage` da API (o percentual calculado pelas chamadas só aparece se a API não mandar o valor, ou como aviso de divergência). O SVG tem `role="img"` e `aria-label` com o valor e o limite.
+- **Lateral "Presença por dia":** calendário com uma linha por semana (segunda a sexta; sábado/domingo só se houver encontro) e, em cada dia, a data e uma marca por chamada — P presente, F falta, – não lançado/futuro (cor + letra + `aria-label`/tooltip com período e horas). Dias com falta destacados, hoje com contorno e `aria-current="date"`, dias futuros esmaecidos, abono marcado com "A" (detalhes no tooltip); título e disciplina do encontro ficam no tooltip e no texto para leitor de tela. Ao abrir a aba, o calendário rola até a semana de hoje (ou do próximo encontro).
 
 **Check-ins restantes** (saldo de faltas):
 

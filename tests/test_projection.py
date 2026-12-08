@@ -457,7 +457,7 @@ def test_old_data_without_projection_or_budget_still_renders(tmp_path):
         summary = page.locator("#faltas-summary").text_content()
         assert "Check-ins restantes" not in summary
         assert "% de faltas" in summary
-        assert page.locator("#faltas-days .day-row").count() == len(data["faltas"]["encontros"])
+        assert page.locator("#faltas-days .cal-day").count() == len(data["faltas"]["encontros"])
         assert page.locator(".render-error").count() == 0
         assert errors == []
         browser.close()
