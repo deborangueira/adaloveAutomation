@@ -1217,62 +1217,7 @@ a.link-item:hover {
   margin-top: .5rem;
 }
 
-/* ── Notas / Faltas ──────────────────────────────────────────────────────── */
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.stat-grid:empty {
-  display: none;
-}
-
-.stat-card .panel-title {
-  margin-bottom: .35rem;
-}
-
-.stat-card .meta {
-  margin: .35rem 0 0;
-}
-
-.stat-value {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-
-.stat-card--danger {
-  border-top: 3px solid var(--danger);
-}
-
-.stat-card--danger .stat-value {
-  color: var(--danger);
-}
-
-.stat-card--success {
-  border-top: 3px solid var(--success);
-}
-
-.stat-card--success .stat-value {
-  color: var(--success);
-}
-
-.stat-card--warning {
-  border-top: 3px solid var(--warning);
-}
-
-.stat-card--warning .stat-value {
-  color: var(--warning);
-}
-
-.stat-card .budget-note {
-  font-size: .72rem;
-}
-
+/* ── Simulator status tags (Notas) ─────────────────────────────────────── */
 .status-tag {
   margin-left: .5rem;
   padding: .05rem .45rem;
@@ -1299,81 +1244,284 @@ a.link-item:hover {
   color: var(--danger);
 }
 
-.absence-meter {
-  height: 6px;
-  margin-top: .55rem;
+/* ── Faltas ───────────────────────────────────────────────────────────────
+   Three figures on the left (check-ins usados, restantes, % de faltas);
+   attendance per day in the sidebar. Status is never color alone: every
+   chamada also carries a letter (P / F / –) and an aria-label. */
+.faltas-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.faltas-numbers:empty {
+  display: none;
+}
+
+.faltas-number {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+
+.faltas-number .panel-title {
+  margin: 0;
+}
+
+.faltas-number .metric-value {
+  font-size: 2.6rem;
+  line-height: 1.05;
+}
+
+.faltas-number .meta {
+  margin: 0;
+}
+
+.faltas-number--danger {
+  border-top: 3px solid var(--danger);
+}
+
+.faltas-number--danger .metric-value {
+  color: var(--danger);
+}
+
+/* Mixed chamada weights: "12 de 1h ou 6 de 2h", one option per line. */
+.faltas-options {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+}
+
+.faltas-options .metric-value {
+  font-size: 2rem;
+}
+
+.faltas-or {
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.faltas-bar {
+  height: 8px;
+  margin-top: .35rem;
   border-radius: var(--radius-pill);
   background: var(--bg-alt);
+  box-shadow: inset 0 0 0 1px var(--border);
   overflow: hidden;
 }
 
-.absence-meter span {
+.faltas-bar span {
   display: block;
   height: 100%;
   border-radius: inherit;
+  background: var(--accent);
+}
+
+.faltas-bar.is-near span {
+  background: var(--warning);
+}
+
+.faltas-bar.is-over span {
   background: var(--danger);
 }
 
-/* Attendance rows (Faltas). */
-ul.attendance-list li.has-absence {
+.faltas-warning {
+  color: var(--warning);
+  font-size: .72rem;
+}
+
+.faltas-note,
+.faltas-footnote {
+  margin: 0;
+  font-size: .78rem;
+  color: var(--text-muted);
+}
+
+.faltas-note {
+  padding: .5rem .75rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+.faltas-note[hidden] {
+  display: none;
+}
+
+/* Sidebar: presença por dia. */
+.days-filter {
+  margin-bottom: .5rem;
+}
+
+.days-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  margin: 0 0 .6rem;
+  padding: 0;
+  list-style: none;
+  font-size: .72rem;
+  color: var(--text-muted);
+}
+
+.days-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.days-list {
+  list-style: none;
+  margin: 0;
+  padding: .25rem;
+}
+
+.days-week {
+  margin: .6rem .35rem .2rem;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.days-week:first-child {
+  margin-top: .2rem;
+}
+
+.day-row {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem;
+  padding: .35rem .45rem .35rem .55rem;
+  border-left: 3px solid var(--subject, var(--border));
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.day-row + .day-row {
+  margin-top: .15rem;
+}
+
+.day-row.has-absence {
   background: var(--danger-tint);
 }
 
-ul.attendance-list .periods {
-  flex: none;
-  display: inline-flex;
-  gap: .25rem;
-  margin-left: auto;
-}
-
-.period-chip {
-  display: inline-block;
-  min-width: 2.6rem;
-  padding: .05rem .4rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  font-size: .7rem;
-  text-align: center;
-  white-space: nowrap;
+.day-row.is-future {
   color: var(--text-muted);
+}
+
+.day-row.is-today {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-tint);
+}
+
+.day-date {
+  display: flex;
+  flex-direction: column;
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
 }
 
-.period-chip.presente {
+.day-weekday {
+  font-size: .66rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-muted);
+}
+
+.day-day {
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.day-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.day-label {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.day-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .8rem;
+}
+
+.day-allowance {
+  padding: 0 .4rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: .64rem;
+  font-weight: 700;
+  cursor: help;
+}
+
+.day-checks {
+  display: inline-flex;
+  gap: .2rem;
+}
+
+.check-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.check-mark.presente {
   color: var(--success);
-  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
 }
 
-.period-chip.falta {
+.check-mark.falta {
   /* --card-bg is white in light mode and near-black in dark, where the
      danger hue is light — readable on both. */
   color: var(--card-bg);
   background: var(--danger);
   border-color: var(--danger);
-  font-weight: 700;
 }
 
-.allowance-tag {
-  flex: none;
-  padding: .05rem .45rem;
-  border-radius: var(--radius-pill);
-  background: var(--accent-tint);
-  color: var(--accent);
-  font-size: .7rem;
-  font-weight: 600;
-  cursor: help;
+.check-mark.pendente {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--text-muted) 55%, transparent);
 }
 
-@media (max-width: 760px) {
-  ul.attendance-list li {
-    flex-wrap: wrap;
-  }
-
-  ul.attendance-list .periods {
-    margin-left: 0;
-  }
+.check-mark.outro {
+  color: var(--warning);
+  border-color: var(--warning);
 }
 
+.days-empty {
+  padding: 1rem;
+  text-align: center;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.days-count {
+  margin: .5rem 0 0;
+  font-size: .72rem;
+}
 
 /* ── Notas: two-column layout ─────────────────────────────────────────────
    Cards, charts and simulator on the left; the activities table on the
@@ -1393,18 +1541,53 @@ ul.attendance-list .periods {
   }
 }
 
-.notas-layout {
+/* Two-column tab layout shared by Notas and Faltas: main figures on the
+   left, a sticky list on the right that drops below on narrow screens. */
+.tab-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
   gap: 1.25rem;
   align-items: start;
 }
 
-.notas-main {
+.tab-main {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
+}
+
+.tab-sidebar {
+  position: sticky;
+  top: calc(var(--header-h) + 1rem);
+  min-width: 0;
+}
+
+/* The sidebar's panel fills the viewport height; its list scrolls inside. */
+.sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--header-h) - 2.5rem);
+  padding: .9rem .9rem .75rem;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .6rem;
+}
+
+.sidebar-head .panel-title {
+  margin: 0;
+}
+
+.sidebar-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .notas-metrics {
@@ -1846,29 +2029,6 @@ ul.attendance-list .periods {
 }
 
 /* Activities table (sidebar). */
-.notas-sidebar {
-  position: sticky;
-  top: calc(var(--header-h) + 1rem);
-  min-width: 0;
-}
-
-.activities-panel {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - var(--header-h) - 2.5rem);
-  padding: .9rem .9rem .75rem;
-}
-
-.activities-head {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  margin-bottom: .6rem;
-}
-
-.activities-head .panel-title {
-  margin: 0;
-}
 
 .activities-filters {
   display: flex;
@@ -1885,14 +2045,6 @@ ul.attendance-list .periods {
   background: var(--bg-alt);
   color: var(--text);
   font-size: .78rem;
-}
-
-.activities-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
 }
 
 .activities-table {
@@ -2115,19 +2267,19 @@ tr.is-edited .grade-input.is-invalid {
 }
 
 @media (max-width: 1100px) {
-  .notas-layout {
+  .tab-layout {
     grid-template-columns: 1fr;
   }
 
-  .notas-sidebar {
+  .tab-sidebar {
     position: static;
   }
 
-  .activities-panel {
+  .sidebar-panel {
     max-height: none;
   }
 
-  .activities-scroll {
+  .sidebar-scroll {
     max-height: 70vh;
   }
 }
@@ -2174,6 +2326,10 @@ tr.is-edited .grade-input.is-invalid {
 }
 
 @media (max-width: 480px) {
+  .faltas-number .metric-value {
+    font-size: 2.2rem;
+  }
+
   .notas-metrics {
     grid-template-columns: 1fr;
   }

@@ -365,7 +365,7 @@ def test_simulator_recomputes_and_persists(tmp_path):
         assert "5,75" in page.locator("#notas-projection .simulator").inner_text()
 
         page.click('.tab[data-view="faltas"]')
-        assert "Faltas restantes" in page.locator("#faltas-summary").text_content()
+        assert "Check-ins restantes" in page.locator("#faltas-summary").text_content()
         assert errors == []
         browser.close()
 
@@ -405,7 +405,10 @@ def test_old_data_without_projection_or_budget_still_renders(tmp_path):
         assert page.locator("#notas-activities tbody tr").count() == 3
         assert page.locator("#notas-summary .metric-card").count() == 2
         page.click('.tab[data-view="faltas"]')
-        assert "Faltas restantes" not in page.locator("#faltas-summary").text_content()
+        summary = page.locator("#faltas-summary").text_content()
+        assert "Check-ins restantes" not in summary
+        assert "Check-ins usados" in summary and "% de faltas" in summary
+        assert page.locator("#faltas-days .day-row").count() == len(data["faltas"]["encontros"])
         assert page.locator(".render-error").count() == 0
         assert errors == []
         browser.close()

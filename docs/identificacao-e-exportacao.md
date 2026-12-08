@@ -66,19 +66,26 @@ As fórmulas abaixo são inspiradas no projeto open source [gradesinteli](https:
 
 No dashboard, meta, participação, modo e notas assumidas são ajustáveis e recalculados ao vivo; as escolhas ficam no `localStorage` do navegador, por turma. O export `notas.md` traz a projeção com os valores padrão. A métrica "nota necessária" do menu **Progresso** (`dashboard_metrics.py`) é o mesmo cálculo no modo padrão, mas supondo a prova fixa em 20% do módulo.
 
-**Faltas restantes** (aba Faltas):
+**Aba Faltas** — três números e a presença por dia. Um **check-in** é uma chamada: um período (`attendance1/2/3`) de um encontro.
+
+- **Check-ins usados:** chamadas com falta (`attendance = 0`), de `summary.missedPeriods`.
+- **Check-ins restantes:** o saldo abaixo (de `budget`), com uma barra de usados vs. limite (usados + restantes; em horas quando os pesos diferem).
+- **% de faltas:** `absencesPercentage` da API vs. o limite de 20% (o percentual calculado pelas chamadas só aparece se a API não mandar o valor, ou como aviso de divergência).
+- **Lateral "Presença por dia":** encontros em ordem de data, com um marcador por chamada — P presente, F falta, – não lançado/futuro (cor + letra + `aria-label` com período e horas), dias com falta destacados, abono marcado no dia e filtro Todos / Com falta. Ao abrir a aba, a lista rola até hoje (ou o próximo encontro).
+
+**Check-ins restantes** (saldo de faltas):
 
 - Total = soma das horas de **todas** as chamadas do módulo, inclusive as ainda não lançadas (períodos com 0h não existem na turma). Máximo permitido = ⌊total × 20%⌋; restantes = máximo − horas faltadas (nunca negativo). Conferido na resposta real: 30h faltadas ÷ 276h (46 encontros × 6h) = 10,9%, e a API informa `absencesPercentage` 0,11.
-- Se toda chamada tem as mesmas horas (ex.: 2/2/2), o saldo aparece em **chamadas** (horas ÷ peso, arredondando para baixo). Com pesos diferentes (ex.: 1/1/2), aparece em **horas**, traduzido em alternativas: "N chamadas de 2h **ou** M chamadas de 1h".
+- Se toda chamada tem as mesmas horas (ex.: 2/2/2), o saldo aparece como um número só de **check-ins** (horas ÷ peso, arredondando para baixo). Com pesos diferentes (ex.: 1/1/2), não existe um número único: o saldo vem em horas e o dashboard mostra as alternativas por peso ("12 de 1h **ou** 6 de 2h").
 - Sem horas configuradas (`sectionHours*` zerados), cada chamada vale 1.
-- **Abono:** uma falta lançada (`attendance = 0`) **conta**, mesmo em encontro com abono. Nenhuma resposta real com abono preenchido foi observada até agora, então não dá pra saber se a Adalove muda o código da presença ao abonar; contar é o lado conservador. Quando há falta em encontro com abono, o dashboard e o export mostram também quanto restaria se o abono retirasse essas faltas.
+- **Abono:** uma falta lançada (`attendance = 0`) **conta**, mesmo em encontro com abono. Nenhuma resposta real com abono preenchido foi observada até agora, então não dá pra saber se a Adalove muda o código da presença ao abonar; contar é o lado conservador. Quando há falta em encontro com abono, o dashboard (numa nota curta) e o export mostram também quanto restaria se o abono retirasse essas faltas.
 - **Divergência com a API:** o percentual calculado pelas chamadas é comparado com `absencesPercentage` (que vem arredondado a duas casas). Se diferirem além do arredondamento, os dois são exibidos lado a lado, com um aviso, em vez de esconder a diferença.
 
 Alguns campos usados em métricas do Progresso (`Activity.status == 3` para autoestudo "concluído", e a fórmula de nota necessária na prova) seguem a mesma lógica de suposição empírica, mas ainda não foram checados com a mesma profundidade — ver comentários em `adalove/models/dashboard_metrics.py`.
 
 ## Exportações do dashboard (botões "Exportar dados")
 
-A opção **Abrir Dashboard** do menu gera um único arquivo `dashboard.html` autocontido (sem dependências externas, funciona offline) e abre ele no navegador. Cada uma das seis abas do dashboard — Calendário, Projeto, Prova, Ponderadas, Notas e Faltas — tem seu próprio botão de exportação, discreto no rodapé da página, que baixa um arquivo `.md` daquela aba. O Markdown é gerado em Python por `adalove/report/markdown.py`, a partir dos mesmos dados que desenham o dashboard (`adalove/report/model.py`), e vai embutido no próprio `dashboard.html` — como o arquivo é aberto localmente, sem servidor, o botão só entrega o texto já pronto. O formato é coberto pelos testes `tests/test_markdown_*.py`, `tests/test_notas_faltas.py` e `tests/test_projection.py`.
+A opção **Abrir Dashboard** do menu gera um único arquivo `dashboard.html` autocontido (sem dependências externas, funciona offline) e abre ele no navegador. Cada uma das seis abas do dashboard — Calendário, Projeto, Prova, Ponderadas, Notas e Faltas — tem seu próprio botão de exportação, discreto no rodapé da página, que baixa um arquivo `.md` daquela aba. O Markdown é gerado em Python por `adalove/report/markdown.py`, a partir dos mesmos dados que desenham o dashboard (`adalove/report/model.py`), e vai embutido no próprio `dashboard.html` — como o arquivo é aberto localmente, sem servidor, o botão só entrega o texto já pronto. O formato é coberto pelos testes `tests/test_markdown_*.py`, `tests/test_notas_faltas.py` e `tests/test_projection.py`; o layout das abas Notas e Faltas, por `tests/test_notas_layout.py` e `tests/test_faltas_layout.py`.
 
 | Aba | Arquivo baixado | Conteúdo |
 |---|---|---|

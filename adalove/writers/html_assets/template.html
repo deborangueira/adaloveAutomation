@@ -70,25 +70,24 @@ __STYLE__
     </div>
   </section>
   <section class="view" id="view-notas">
-    <div class="notas-layout" id="notas-layout">
-      <div class="notas-main">
+    <div class="tab-layout notas-layout" id="notas-layout">
+      <div class="tab-main notas-main">
         <div class="notas-metrics" id="notas-summary"></div>
         <div class="notas-categories" id="notas-categories"></div>
         <div class="panel notas-chart" id="notas-chart"></div>
         <div id="notas-projection"></div>
       </div>
-      <aside class="notas-sidebar" id="notas-activities" aria-label="Atividades avaliativas"></aside>
+      <aside class="tab-sidebar notas-sidebar" id="notas-activities" aria-label="Atividades avaliativas"></aside>
     </div>
   </section>
   <section class="view" id="view-faltas">
-    <div class="stat-grid" id="faltas-summary"></div>
-    <div class="panel" id="faltas-panel">
-      <div class="kind-filter" id="faltas-filter">
-        <button class="active" data-filter="todos">Todos os encontros</button>
-        <button data-filter="faltas">Só com falta</button>
+    <div class="tab-layout faltas-layout" id="faltas-layout">
+      <div class="tab-main faltas-main">
+        <div class="faltas-numbers" id="faltas-summary"></div>
+        <p class="faltas-note" id="faltas-note" hidden></p>
+        <p class="faltas-footnote" id="faltas-footnote"></p>
       </div>
-      <p class="scope-note" id="faltas-legend"></p>
-      <div id="faltas-content"></div>
+      <aside class="tab-sidebar faltas-sidebar" id="faltas-days" aria-label="Presença por dia"></aside>
     </div>
   </section>
   <section class="view" id="view-turma">

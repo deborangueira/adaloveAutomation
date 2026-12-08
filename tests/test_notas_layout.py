@@ -285,7 +285,7 @@ def test_hidden_turma_shows_only_the_notice(tmp_path, browser):
     page, errors = _open_notas(browser, path)
     assert "oculta as notas" in page.locator("#view-notas").inner_text()
     assert page.locator(".activities-table").count() == 0
-    assert page.locator(".metric-card").count() == 0
+    assert page.locator("#view-notas .metric-card").count() == 0
     assert errors == []
 
 
