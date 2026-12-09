@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Adalove — Dashboard</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23f3eee4'/%3E%3Cpath d='M8 25h5M19 25h5M10.5 25L16 7l5.5 18M12.6 18.5h6.8' fill='none' stroke='%2317140f' stroke-width='2.2' stroke-linecap='square'/%3E%3Cpath d='M5 28.5h22' stroke='%23d9940f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2e9d3'/%3E%3Cpath d='M8 25h5M19 25h5M10.5 25L16 7l5.5 18M12.6 18.5h6.8' fill='none' stroke='%231c1a15' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 __STYLE__
 </style>
@@ -30,10 +30,6 @@ __STYLE__
 </header>
 <main>
   <section class="view" id="view-calendario">
-    <div class="story-head">
-      <h2 class="story-title" id="calendario-title">Calendário</h2>
-      <p class="story-dek" id="calendario-dek" hidden></p>
-    </div>
     <div class="split-layout split-layout--wide">
       <div class="calendar-sidebar">
         <div class="hoje-card" id="hoje-card"></div>
@@ -47,9 +43,6 @@ __STYLE__
     </div>
   </section>
   <section class="view" id="view-projeto">
-    <div class="story-head">
-      <h2 class="story-title" id="projeto-title">Projeto</h2>
-    </div>
     <div class="split-layout">
       <nav class="split-nav" id="projeto-nav"></nav>
       <div class="split-divider"></div>
@@ -57,10 +50,6 @@ __STYLE__
     </div>
   </section>
   <section class="view" id="view-prova">
-    <div class="story-head">
-      <h2 class="story-title">Prova</h2>
-      <p class="story-dek">Conteúdo das 8 primeiras semanas do módulo.</p>
-    </div>
     <div class="split-layout">
       <nav class="split-nav" id="prova-nav"></nav>
       <div class="split-divider"></div>
@@ -75,9 +64,6 @@ __STYLE__
     </div>
   </section>
   <section class="view" id="view-ponderadas">
-    <div class="story-head">
-      <h2 class="story-title" id="ponderadas-title">Ponderadas</h2>
-    </div>
     <div class="split-layout">
       <nav class="split-nav" id="ponderadas-nav"></nav>
       <div class="split-divider"></div>
@@ -87,7 +73,7 @@ __STYLE__
   <section class="view" id="view-notas">
     <div class="tab-layout notas-layout" id="notas-layout">
       <div class="tab-main notas-main">
-        <h2 class="notas-headline" id="notas-headline" hidden></h2>
+        <section class="lead-figure notas-headline" id="notas-headline" aria-live="polite" hidden></section>
         <div class="notas-metrics" id="notas-summary"></div>
         <div class="panel notas-chart" id="notas-chart"></div>
         <div id="notas-projection"></div>
@@ -105,12 +91,9 @@ __STYLE__
     </div>
   </section>
   <section class="view" id="view-turma">
-    <div class="story-head">
-      <h2 class="story-title turma-caption" id="turma-caption"></h2>
-      <p class="story-dek" id="turma-dek" hidden></p>
-    </div>
     <div class="turma-layout">
       <div class="panel turma-ficha">
+        <h2 class="panel-title turma-caption" id="turma-caption"></h2>
         <dl class="info-list" id="turma-details"></dl>
       </div>
       <div class="split-divider"></div>

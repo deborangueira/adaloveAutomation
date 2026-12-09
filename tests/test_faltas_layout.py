@@ -63,10 +63,20 @@ def _marks_fit_their_cells(page):
     })""")
 
 
-# ── Manchete: check-ins restantes ────────────────────────────────────────
+# ── Número em destaque: check-ins restantes ──────────────────────────────
 
 def _headline(page):
+    """The lead figure's value line ("4 check-ins")."""
     return _metric(page, "restantes").locator(".faltas-headline")
+
+
+def _lead_text(page):
+    """Label, value and days line of the lead figure, one per line."""
+    m = _metric(page, "restantes")
+    parts = [m.locator(".lead-label").inner_text(), _headline(page).inner_text()]
+    if m.locator(".budget-days").count():
+        parts.append(m.locator(".budget-days").inner_text())
+    return " / ".join(parts)
 
 
 def test_uniform_weights_headline_and_ruler(tmp_path, browser):
@@ -79,27 +89,26 @@ def test_uniform_weights_headline_and_ruler(tmp_path, browser):
     sections = page.locator("#faltas-summary > section")
     assert [sections.nth(i).get_attribute("data-metric") for i in range(sections.count())] == ["restantes", "percentual"]
     a, b = sections.nth(0).bounding_box(), sections.nth(1).bounding_box()
-    assert b["y"] >= a["y"] + a["height"] - 1  # the sentence first, the ruler below it
-    # Desktop: sentence and ruler as a narrow margin note, the folha de chamada beside it taking the width.
+    assert b["y"] >= a["y"] + a["height"] - 1  # the figure first, the ruler below it
+    # Desktop: figure and ruler as a narrow column, the folha de chamada beside it taking the width.
     main, side = page.locator(".faltas-main").bounding_box(), page.locator(".faltas-sidebar").bounding_box()
     assert side["x"] >= main["x"] + main["width"] and side["width"] > main["width"]
 
     budget = _metric(page, "restantes")
-    assert _headline(page).inner_text() == "Ainda dá para faltar 4 check-ins, ou 1 dia completo."
+    assert _lead_text(page) == "Ainda dá para faltar / 4 check-ins / ou 1 dia completo"
     assert budget.locator(".budget-number").inner_text() == "4"
-    # The number is the news: set in the display serif, heavier than the sentence, in ink (not the
-    # amber accent, not red while there are check-ins left).
+    # The number is the figure: the system display face, bold, larger and heavier than its label,
+    # in ink (not the amber accent, not red while there are check-ins left).
     number = budget.locator(".budget-number")
-    assert "Bodoni Moda" in number.evaluate("e => getComputedStyle(e).fontFamily")
-    assert int(number.evaluate("e => getComputedStyle(e).fontWeight")) > int(
-        _headline(page).evaluate("e => getComputedStyle(e).fontWeight"))
+    label = budget.locator(".lead-label")
+    assert "-apple-system" in number.evaluate("e => getComputedStyle(e).fontFamily")
+    size = lambda loc: float(loc.evaluate("e => parseFloat(getComputedStyle(e).fontSize)"))
+    weight = lambda loc: int(loc.evaluate("e => getComputedStyle(e).fontWeight"))
+    assert size(number) > 2 * size(label) and weight(number) > weight(label)
     assert number.evaluate("e => getComputedStyle(e).color") == _headline(page).evaluate("e => getComputedStyle(e).color")
     assert "is-risk" not in budget.get_attribute("class")
     days = budget.locator(".budget-days")
     assert days.inner_text() == "ou 1 dia completo"
-    # What a dia completo is: visible text by the ruler, not a hover-only tooltip.
-    note = _metric(page, "percentual").locator(".faltas-day-note")
-    assert note.is_visible() and "(6h)" in note.inner_text()
     assert days.get_attribute("title") is None
     assert page.locator(".day-block, .day-blocks, svg.gauge").count() == 0  # no decoration left
 
@@ -126,13 +135,13 @@ def test_full_days_plural_none_and_large_counts(tmp_path, browser):
     # 30 encontros × 6h = 180h → máx 36h → 18 check-ins = 6 dias completos.
     path = write_html_dashboard(encontros(30), section(), {}, tmp_path, student_status=STATUS)
     page, _ = _open(browser, path)
-    assert _headline(page).inner_text() == "Ainda dá para faltar 18 check-ins, ou 6 dias completos."
+    assert _lead_text(page) == "Ainda dá para faltar / 18 check-ins / ou 6 dias completos"
     assert _metric(page, "restantes").locator(".budget-days").inner_text() == "ou 6 dias completos"
 
     # 2 encontros × 6h = 12h → máx 2h = 1 check-in: no full day.
     path = write_html_dashboard(encontros(2), section(), {}, tmp_path / "zero", student_status=STATUS)
     page, _ = _open(browser, path)
-    assert _headline(page).inner_text() == "Ainda dá para faltar 1 check-in, ou nenhum dia completo."
+    assert _lead_text(page) == "Ainda dá para faltar / 1 check-in / ou nenhum dia completo"
     assert _metric(page, "restantes").locator(".budget-days").inner_text() == "ou nenhum dia completo"
 
     # Time left smaller than one chamada: no check-in left, written in red.
@@ -145,7 +154,7 @@ def test_full_days_plural_none_and_large_counts(tmp_path, browser):
     red = page.locator(".ruler-limit").evaluate("e => getComputedStyle(e).backgroundColor")
     assert budget.locator(".budget-number").evaluate("e => getComputedStyle(e).color") == red
 
-    # Many days: the sentence just carries the numbers.
+    # Many days: the figure just carries the numbers.
     data = _build_data(encontros(3), section(), {}, student_status=STATUS)
     data["faltas"]["budget"].update(remainingFullDays=20, remainingCalls=60, remainingHours=120)
     page, _ = _open(browser, _write_data(tmp_path, data))
@@ -160,8 +169,8 @@ def test_mixed_weights_options_and_days_read_without_double_ou(tmp_path, browser
                                 student_status=STATUS)
     page, errors = _open(browser, path)
     budget = _metric(page, "restantes")
-    assert _headline(page).inner_text() == (
-        "Ainda dá para faltar 5 check-ins de 1h ou 2 de 2h, o equivalente a 1 dia completo."
+    assert _lead_text(page) == (
+        "Ainda dá para faltar / 5 check-ins de 1h ou 2 de 2h / o equivalente a 1 dia completo"
     )
     options = budget.locator(".budget-option")
     assert options.count() == 2
@@ -172,9 +181,6 @@ def test_mixed_weights_options_and_days_read_without_double_ou(tmp_path, browser
     assert budget.locator(".budget-or").count() == 1
     days = budget.locator(".budget-days")
     assert days.inner_text() == "o equivalente a 1 dia completo"
-    # What a dia completo is: visible text by the ruler, not a hover-only tooltip.
-    note = _metric(page, "percentual").locator(".faltas-day-note")
-    assert note.is_visible() and "(4h)" in note.inner_text()
     assert days.get_attribute("title") is None
     assert errors == []
 
@@ -221,8 +227,10 @@ def test_over_the_limit_budget(tmp_path, browser):
     page, _ = _open(browser, path)
     budget = _metric(page, "restantes")
     assert "is-over" in budget.get_attribute("class")
-    assert _headline(page).inner_text() == "Você atingiu o limite de faltas."
-    assert budget.locator(".budget-number, .budget-days").count() == 0
+    assert _headline(page).inner_text() == "0 check-ins"
+    red = page.locator(".ruler-limit").evaluate("e => getComputedStyle(e).backgroundColor")
+    assert _headline(page).evaluate("e => getComputedStyle(e).color") == red
+    assert budget.locator(".budget-days").count() == 0
 
 
 def test_allowance_note_and_calendar_tag(tmp_path, browser):

@@ -22,6 +22,12 @@ from tests.test_projection import encontros
 SCRIPT_JS = Path(__file__).resolve().parents[1] / "adalove" / "writers" / "html_assets" / "script.js"
 
 
+
+def _lead(page):
+    """The Notas lead figure as (label, value): "Nota necessária na …", "5,75"."""
+    h = page.locator("#notas-headline")
+    return h.locator(".lead-label").inner_text(), h.locator(".lead-value").inner_text()
+
 def with_uuid(activity, uuid):
     return dataclasses.replace(activity, uuid=uuid)
 
@@ -192,9 +198,10 @@ def test_layout_has_cards_charts_simulator_and_table(tmp_path, browser):
     # No Faltas card here: attendance lives only in its own tab.
     assert "faltas" not in page.locator("#notas-layout").text_content().lower()
 
-    # The note needed on the exam is the tab's headline, not a figure inside
+    # The note needed on the exam is the tab's lead figure, not a figure inside
     # the simulator (no duplicate).
-    assert page.locator("#notas-headline").inner_text().startswith("Você precisa de 5,75 na Prova do Módulo")
+    label, value = _lead(page)
+    assert label.startswith("Nota necessária na Prova do Módulo") and value == "5,75"
     assert "5,75" not in page.locator("#notas-projection .simulator").inner_text()
     assert page.locator("#notas-activities tbody tr").count() == 3
     assert page.locator(".activities-discard").is_hidden()
@@ -234,7 +241,7 @@ def test_editing_grades_recomputes_persists_and_undoes(tmp_path, browser):
     # (45×8 + 35×9) / 100 = 6,75; prova: (700 − 675) / 20 = 1,25
     assert "6,75" in total.inner_text() and "Com edições" in total.inner_text()
     assert "Sem as edições: 5,85" in total.inner_text()
-    assert "Você precisa de 1,25 na Prova do Módulo" in headline.inner_text()
+    assert _lead(page)[1] == "1,25" and _lead(page)[0].startswith("Nota necessária na Prova do Módulo")
     # Progresso recomputes too: editing the open prova grades its 20 points.
     assert "20/20" not in page.locator("#notas-chart").inner_text()
     row = _row(page, "Artefato 1")
@@ -262,22 +269,22 @@ def test_editing_grades_recomputes_persists_and_undoes(tmp_path, browser):
     _row(page, "Prova do Módulo").locator(".grade-input").fill("9,5")
     assert "20/20" in page.locator("#notas-chart").inner_text()
     # (45×8 + 35×9 + 20×9,5) / 100 = 8,65
-    assert headline.inner_text() == "Com a nota da Prova do Módulo, a média final projetada é 8,65."
+    assert _lead(page) == ("Média final projetada", "8,65")
     assert "Descartar 2 edições" in page.locator(".activities-discard").inner_text()
 
     page.reload()
     page.click('.tab[data-view="notas"]')
     assert _row(page, "Artefato 1").locator(".grade-input").input_value() == "8"
-    assert "a média final projetada é 8,65" in page.locator("#notas-headline").inner_text()
+    assert _lead(page) == ("Média final projetada", "8,65")
 
     _row(page, "Prova do Módulo").locator(".grade-undo").click()
-    assert "Você precisa de 1,25" in page.locator("#notas-headline").inner_text()
+    assert _lead(page)[1] == "1,25"
     assert _row(page, "Prova do Módulo").locator(".grade-input").input_value() == ""
     assert _row(page, "Prova do Módulo").locator(".grade-undo").is_hidden()
 
     page.click(".activities-discard")
     assert "5,85" in page.locator("#notas-summary .metric-card").nth(0).inner_text()
-    assert "Você precisa de 5,75" in page.locator("#notas-headline").inner_text()
+    assert _lead(page)[1] == "5,75"
     assert page.locator(".activities-discard").is_hidden()
     assert page.evaluate("localStorage.getItem('adalove:notas-editadas:T1')") is None
     # The export never sees the edits.
@@ -340,25 +347,27 @@ def test_headline_says_the_needed_grade_with_the_exam_date(tmp_path, browser):
     path = write_html_dashboard(_exam_acts(), section(), {}, tmp_path, student_status=STATUS)
     page, errors = _open_notas_on(browser, path)
     headline = page.locator("#notas-headline")
-    assert headline.locator(".headline-main").inner_text() == "Você precisa de 5,75 na Prova do Módulo, sex 11 dez."
-    assert headline.locator(".headline-sub").inner_text() == "em 3 dias"
-    # It is the first thing in the tab, and its numbers are marked as data: lining figures in the
-    # display serif, the needed grade heavier than the sentence around it.
+    # A figure with a short label, no sentence and no conclusion ("em 3 dias", "acima de 7") around it.
+    assert _lead(page) == ("Nota necessária na Prova do Módulo · sex 11 dez", "5,75")
+    assert headline.locator(".headline-sub, .headline-main").count() == 0
+    assert "em 3 dias" not in headline.inner_text()
+    # It is the first thing in the tab; the number is set large and bold in the system display face,
+    # with lining figures, well above its label.
     first = page.locator("#view-notas .notas-main > :visible").first
     assert first.get_attribute("id") == "notas-headline"
-    nums = headline.locator(".num")
-    assert nums.all_inner_texts() == ["5,75", "sex 11 dez"]
-    assert all("Bodoni Moda" in nums.nth(i).evaluate("e => getComputedStyle(e).fontFamily") for i in range(nums.count()))
-    assert all("lining-nums" in nums.nth(i).evaluate("e => getComputedStyle(e).fontVariantNumeric")
-               for i in range(nums.count()))
+    num = headline.locator(".lead-value .num")
+    label = headline.locator(".lead-label")
+    assert "-apple-system" in num.evaluate("e => getComputedStyle(e).fontFamily")
+    assert "lining-nums" in num.evaluate("e => getComputedStyle(e).fontVariantNumeric")
+    size = lambda loc: float(loc.evaluate("e => parseFloat(getComputedStyle(e).fontSize)"))
     weight = lambda loc: int(loc.evaluate("e => getComputedStyle(e).fontWeight"))
-    assert weight(nums.nth(0)) > weight(headline.locator(".headline-main"))
+    assert size(num) > 2 * size(label) and weight(num) > weight(label)
     assert "is-risk" not in (headline.get_attribute("class") or "")
     # Ink, not the amber accent: amber is only for now, selection, focus and edits.
-    main_color = headline.locator(".headline-main").evaluate("e => getComputedStyle(e).color")
-    assert nums.nth(0).evaluate("e => getComputedStyle(e).color") == main_color
-    # The decimal comma is tightened inside the number, whose text stays "5,75".
-    assert nums.nth(0).locator(".num-comma").count() == 1
+    ink = page.evaluate("getComputedStyle(document.body).color")
+    assert num.evaluate("e => getComputedStyle(e).color") == ink
+    # The decimal comma stays inside the number, whose text stays "5,75".
+    assert num.locator(".num-comma").count() == 1
     assert errors == []
 
 
@@ -367,26 +376,25 @@ def test_headline_follows_the_simulator(tmp_path, browser):
     page, errors = _open_notas_on(browser, path)
     headline = page.locator("#notas-headline")
     meta = page.locator('#notas-projection input[aria-label="Meta final"]')
+    ink = page.evaluate("getComputedStyle(document.body).color")
+    color = lambda: headline.locator(".lead-value .num").evaluate("e => getComputedStyle(e).color")
 
-    meta.fill("7,5")  # (750 − 585) / 20 = 8,25: above 7, a risk
-    assert headline.locator(".headline-main").inner_text() == "Você precisa de 8,25 na Prova do Módulo, sex 11 dez."
-    assert headline.locator(".headline-sub").inner_text() == "em 3 dias · acima de 7 na prova"
-    assert "is-risk" not in headline.get_attribute("class")  # demanding, but reachable: still ink
+    meta.fill("7,5")  # (750 − 585) / 20 = 8,25: above 7, demanding but reachable — still ink
+    assert _lead(page) == ("Nota necessária na Prova do Módulo · sex 11 dez", "8,25")
+    assert "is-risk" not in headline.get_attribute("class") and color() == ink
 
-    meta.fill("10")  # (1000 − 585) / 20 > 10
-    assert headline.inner_text() == "Nem 10 na Prova do Módulo alcança a meta de 10,00."
-    assert "is-risk" in headline.get_attribute("class")
-    first = headline.locator(".num").first.evaluate("e => getComputedStyle(e).color")
-    assert first != headline.locator(".headline-main").evaluate("e => getComputedStyle(e).color")  # red
+    meta.fill("10")  # (1000 − 585) / 20 = 20,75 > 10: shown as is, in red
+    assert _lead(page)[1] == "20,75"
+    assert "is-risk" in headline.get_attribute("class") and color() != ink
 
-    meta.fill("5")  # (500 − 585) / 20 < 0
-    assert headline.inner_text() == "A meta de 5,00 já está garantida, mesmo com 0 na Prova do Módulo."
+    meta.fill("5")  # (500 − 585) / 20 < 0: nothing needed on the exam
+    assert _lead(page)[1] == "0,00"
     assert "is-risk" not in headline.get_attribute("class")
 
     # Participação A (×1,05) lowers the effective target: (7 ÷ 1,05 × 100 − 585) / 20 ≈ 4,08.
     meta.fill("7")
     page.locator('#notas-projection [role="tab"]', has_text="A").first.click()
-    assert "Você precisa de 4,08 na Prova do Módulo" in headline.inner_text()
+    assert _lead(page)[1] == "4,08"
     assert errors == []
 
 
@@ -398,6 +406,6 @@ def test_headline_never_invents_a_date(tmp_path, browser):
     path = tmp_path / "dashboard.html"
     path.write_text(_render_template(json.dumps(data, ensure_ascii=False).replace("</", "<\\/")), encoding="utf-8")
     page, errors = _open_notas_on(browser, path)
-    assert page.locator("#notas-headline").inner_text() == "Você precisa de 5,75 na Prova do Módulo."
-    assert page.locator("#notas-headline .headline-sub").count() == 0
+    assert _lead(page) == ("Nota necessária na Prova do Módulo", "5,75")
+    assert page.locator("#notas-headline .lead-date").count() == 0
     assert errors == []

@@ -402,18 +402,19 @@ def test_simulator_recomputes_and_persists(tmp_path):
         page.click('.tab[data-view="notas"]')
         sim = page.locator("#notas-projection .simulator")
         headline = page.locator("#notas-headline")
-        assert "Você precisa de 5,75" in headline.inner_text()  # default: meta 7, participação B
+        value = headline.locator(".lead-value")
+        assert value.inner_text() == "5,75"  # default: meta 7, participação B
 
         sim.get_by_role("tab", name="E", exact=True).click()
         # (7/0.85 × 100 − 585) / 20 ≈ 11,9 → impossível
-        assert headline.inner_text().startswith("Nem 10 na")
+        assert "is-risk" in headline.get_attribute("class")
         assert "Média final projetada" in sim.inner_text()
 
         page.reload()
         page.click('.tab[data-view="notas"]')
-        assert page.locator("#notas-headline").inner_text().startswith("Nem 10 na")
+        assert "is-risk" in page.locator("#notas-headline").get_attribute("class")
         page.click(".simulator-reset")
-        assert "Você precisa de 5,75" in page.locator("#notas-headline").inner_text()
+        assert page.locator("#notas-headline .lead-value").inner_text() == "5,75"
 
         page.click('.tab[data-view="faltas"]')
         assert "Ainda dá para faltar" in page.locator("#faltas-summary").text_content()

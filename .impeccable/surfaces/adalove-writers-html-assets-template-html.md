@@ -1,5 +1,5 @@
 ---
-version: 2
+version: 3
 slug: "adalove-writers-html-assets-template-html"
 primary_target: "adalove/writers/html_assets/template.html"
 related_targets: ["adalove/writers/html_assets/style.css","adalove/writers/html_assets/script.js"]
@@ -11,22 +11,23 @@ Modo: Operate. Público: a estudante do Inteli acompanhando o próprio módulo, 
 - toda funcionalidade, cálculo e conteúdo se mantêm (simulador, notas editáveis com localStorage, filtros, export .md, troca de turma, tablists com teclado e ARIA, layout mobile);
 - os dados vêm só da API; nada inventado;
 - elementos que a usuária removeu em 2026-12-08 não voltam (cards de categoria, anel de distribuição, card de Faltas em Notas, legenda e filtro de dias, barra e contadores de Faltas);
+- em 2026-12-09 ela também tirou os títulos grandes de abertura de cada aba, as frases-conclusão ("em 2 dias · acima de 7 na prova" e afins) e a maior parte das linhas divisórias;
 - os testes Playwright continuam passando.
 
 ## Direction contract
 
-THESIS: O dashboard é o boletim do módulo: uma edição de jornal acadêmico impressa para uma única leitora, em que cada aba abre como uma matéria e os números da estudante são as manchetes. Recusa o painel SaaS de cards e métricas e também o caderno quadriculado anterior.
+THESIS: O dashboard é uma app da Apple impressa em papel pólen: calmo, direto, com a hierarquia feita de peso, tamanho e espaço. Cada aba começa no conteúdo, sem manchete; os números que importam aparecem como número grande com rótulo curto, no jeito dos widgets. Recusa a página editorial anterior (títulos grandes, fios, frases que concluem pela leitora).
 
-OWN-WORLD: Papel creme de jornal, tinta quase preta e um só acento quente, o âmbar de marca-texto, para agora, seleção, foco e o que a estudante editou. Vermelho só para falta e risco, sempre com letra ou texto. Bodoni Moda, Didone de contraste alto com eixo óptico, nos títulos e nos números grandes; Schibsted Grotesk, desenhada para uma casa de jornais, no texto e nos dados tabulares. Fios de tinta separam colunas e matérias, nada de card nem sombra. Disciplinas como siglas com quadradinho de cor. No escuro, a edição noturna: papel quase preto, tinta creme, âmbar de lâmpada de sódio.
+OWN-WORLD: Fundo em papel pólen (creme-amarelado quente) com um grão quase imperceptível desenhado em SVG; cartões num tom mais claro do mesmo papel, com cantos contínuos e uma sombra mínima. Tipografia do sistema (SF no Mac e no iPhone), com tracking ajustado ao tamanho e algarismos tabulares. Um só acento quente, âmbar, para agora, seleção, foco e o que a estudante editou; vermelho só para falta e risco, sempre com letra ou texto. Linhas só onde a tabela precisa para ser lida (atividades, folha de chamada), finas. No escuro, o mesmo papel sob uma luz quente.
 
-STORY: Ao abrir uma aba, a estudante lê a manchete da matéria e já sabe o essencial (quanto precisa na prova, quantos check-ins ainda tem, o que vem a seguir); o resto da matéria detalha e deixa simular, filtrar e exportar.
+STORY: Ao abrir uma aba, a estudante vê direto o que importa: a nota necessária na prova, quantos check-ins ainda pode faltar, o encontro de hoje. O resto é consulta, simulação, filtro e export.
 
-FIRST VIEWPORT: Cabeçalho como cabeça de jornal: o nome Adalove em Bodoni Moda, as abas como seções com um fio âmbar que desliza sob a ativa, a régua de semanas e o seletor de turma, fechado por um fio duplo de tinta. Abaixo, a abertura da matéria: um título grande em Bodoni Moda que já é a notícia (no Calendário, o encontro de hoje com sigla, sprint e data embaixo; em Projeto e Ponderadas, a contagem) e uma linha fina. Em Notas, a manchete "Você precisa de 4,90 na prova" com o número em Bodoni Moda pesado; em Faltas, "Ainda dá para faltar N check-ins, ou N dias completos." numa coluna estreita, a % de faltas embaixo dela e a folha de chamada à direita, ocupando a largura; a coluna da manchete tem a altura da folha, com a frase no topo e a % embaixo, alinhadas aos fios da folha.
+FIRST VIEWPORT: Barra translúcida do mesmo papel, com o nome Adalove, as abas com um traço de tinta que desliza sob a ativa, a régua de semanas e o seletor de turma em pílula. Abaixo, direto os cartões da aba: em Notas, "4,90" grande sob "Nota necessária na Prova do Módulo · sex 11 dez"; em Faltas, "12 check-ins" sob "Ainda dá para faltar", com "ou 4 dias completos" embaixo; no Calendário, o cartão Hoje e o Resumo do módulo ao lado dos cartões de sprint.
 
-FORM: Boletim editorial, direção fixada pela usuária. seed: none (pinned): "Boletim editorial: como uma revista ou jornal acadêmico. Papel creme, tinta preta, títulos grandes com fonte serifada de contraste alto, fios tipográficos e um único acento quente. Cada aba abre como uma matéria." Escolhido pela usuária em 2026-12-09, substituindo o mundo "caderno de módulo".
+FORM: Pólen, direção fixada pela usuária. seed: none (pinned): "eu quero que você siga uma interface semelhante à da Apple. Eu quero que você traga os elementos que remetem ao papel: a cor do papel pólen, talvez até mesmo a textura. Eu quero isso, mas com a elegância da Apple." Escolhido pela usuária em 2026-12-09, substituindo o "boletim editorial".
 
-Assinatura: o fio âmbar que desliza entre as seções e a manchete numérica de cada matéria.
+Assinatura: a régua de semanas no cabeçalho e o Resumo do módulo com barras de composição retangulares e geométricas, as duas formas que a usuária pediu para manter.
 
-Movimento: três momentos, todos só com transform e opacity, abaixo de 300ms, desligados em ações de teclado e reduzidos a opacidade com prefers-reduced-motion: o fio da aba ativa desliza (240ms, ease-in-out); a matéria entra ao trocar de aba (título e corpo, 6–8px, 200ms, ease-out, dois tempos só na primeira exibição); as barras de progresso e a régua de faltas crescem por scaleX na primeira exibição. Sem feedback animado nos números do simulador (mudam com a digitação) e sem animar "Ver tudo" (exigiria animar altura).
+Movimento: três momentos, só transform e opacity, abaixo de 300ms, desligados depois de qualquer tecla e reduzidos a opacidade com prefers-reduced-motion: o traço da aba ativa desliza (260ms, ease-in-out); o conteúdo entra ao trocar de aba (6–8px, 200ms, curva de assentamento sem bounce); as barras crescem por scaleX na primeira exibição de Notas e Faltas. Pressão em scale(0.97) a 120ms.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

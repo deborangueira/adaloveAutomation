@@ -7,7 +7,6 @@ report/markdown.py and embedded too, so the browser only triggers the
 download — no formatting rules live in JavaScript.
 """
 
-import base64
 import json
 import re
 from html import escape
@@ -23,17 +22,6 @@ from adalove.report.markdown import render_exports
 from adalove.report.model import build_report
 
 _ASSETS_DIR = Path(__file__).parent / "html_assets"
-# Bodoni Moda (display serif, opsz + wght axes) and Schibsted Grotesk (text
-# sans, wght axis), both SIL OFL 1.1, see html_assets/fonts/OFL.txt:
-# variable woff2 files split into the latin and latin-ext subsets, matched by
-# the unicode-range of each @font-face in style.css. Each placeholder in
-# style.css is replaced by that file as a data: URI.
-_FONT_FILES = {
-    "__FONT_BODONI_LATIN__": _ASSETS_DIR / "fonts" / "bodoni-moda-latin.woff2",
-    "__FONT_BODONI_LATIN_EXT__": _ASSETS_DIR / "fonts" / "bodoni-moda-latin-ext.woff2",
-    "__FONT_SCHIBSTED_LATIN__": _ASSETS_DIR / "fonts" / "schibsted-grotesk-latin.woff2",
-    "__FONT_SCHIBSTED_LATIN_EXT__": _ASSETS_DIR / "fonts" / "schibsted-grotesk-latin-ext.woff2",
-}
 
 _BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
 
@@ -133,11 +121,7 @@ def _render_template(data_json: str) -> str:
     template = (_ASSETS_DIR / "template.html").read_text(encoding="utf-8")
     style = (_ASSETS_DIR / "style.css").read_text(encoding="utf-8").rstrip("\n")
     script = (_ASSETS_DIR / "script.js").read_text(encoding="utf-8").rstrip("\n")
-    # The fonts are embedded as data: URIs for the same reason — the page is
-    # opened from the filesystem, often offline, so it can't fetch them.
-    for placeholder, font_file in _FONT_FILES.items():
-        font_b64 = base64.b64encode(font_file.read_bytes()).decode("ascii")
-        style = style.replace(placeholder, f"data:font/woff2;base64,{font_b64}")
+    # No fonts to embed: the page uses the system face (SF on Apple devices).
     return (
         template
         .replace("__STYLE__", style)

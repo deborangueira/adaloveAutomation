@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from adalove.models.activity import Activity
@@ -244,11 +245,13 @@ def test_markdown_exports_are_embedded_for_every_tab(tmp_output):
     assert exports["prova"]["Programação"].startswith("# Programação")
 
 
-def test_font_is_embedded_so_the_page_works_offline(tmp_output):
+def test_type_needs_no_download_so_the_page_works_offline(tmp_output):
     activities = [make_activity("Aula 1", professor="Prof A", type=2, folder_number=1, date="2026-05-04T11:00:00Z")]
     html = write_html_dashboard(activities, make_section("T1"), TEACHER_SUBJECTS, tmp_output).read_text(encoding="utf-8")
-    assert "__FONT_URL__" not in html
-    assert "url(data:font/woff2;base64," in html
+    # The system face (SF on Apple devices): nothing to fetch, nothing left to fill in.
+    assert "__FONT" not in html and "@font-face" not in html
+    assert "-apple-system" in html
+    assert not re.search(r"url\((?!\"?data:|#|%23)", html)  # no external url() in the CSS
 
 
 def test_write_html_dashboard_includes_available_turmas(tmp_output):

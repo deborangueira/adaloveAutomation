@@ -1,34 +1,32 @@
 ---
 name: Adalove
-description: O dashboard do módulo como um boletim editorial, uma edição de jornal acadêmico impressa para uma única leitora.
+description: O dashboard do módulo com a calma de uma app da Apple, sobre papel pólen.
 colors:
-  paper: "#f3eee4"
-  paper-2: "#ebe4d6"
-  field: "#faf7f0"
-  ink: "#17140f"
-  muted: "#5f574a"
-  fio: "#17140f"
-  rule-mid: "#b3a690"
-  rule: "#dbd2c1"
-  accent: "#8c5700"
-  accent-bright: "#d9940f"
-  accent-wash: "rgba(232, 164, 26, 0.26)"
-  accent-tint: "rgba(232, 164, 26, 0.13)"
-  red: "#b3241b"
-  red-tint: "rgba(179, 36, 27, 0.08)"
-  paper-night: "#14120e"
-  paper-2-night: "#1e1b16"
-  field-night: "#1b1813"
-  ink-night: "#ece4d4"
-  muted-night: "#a69d8c"
-  fio-night: "#c9bfac"
-  rule-mid-night: "#5d5547"
-  rule-night: "#2f2a22"
-  accent-night: "#e9b04a"
-  accent-wash-night: "rgba(233, 176, 74, 0.26)"
-  accent-tint-night: "rgba(233, 176, 74, 0.1)"
+  paper: "#f2e9d3"
+  surface: "#f9f4e7"
+  surface-2: "#ebe1c8"
+  field: "#fffcf4"
+  ink: "#1c1a15"
+  muted: "#655c4a"
+  rule-mid: "rgba(52, 42, 18, 0.24)"
+  rule: "rgba(52, 42, 18, 0.09)"
+  accent: "#8a5500"
+  accent-bright: "#d68f0d"
+  accent-wash: "rgba(226, 158, 26, 0.22)"
+  accent-tint: "rgba(226, 158, 26, 0.12)"
+  red: "#b0261c"
+  red-tint: "rgba(176, 38, 28, 0.08)"
+  paper-night: "#191611"
+  surface-night: "#231f19"
+  surface-2-night: "#2e2920"
+  field-night: "#1d1a14"
+  ink-night: "#efe6d2"
+  muted-night: "#a99f8a"
+  rule-mid-night: "rgba(239, 230, 210, 0.22)"
+  rule-night: "rgba(239, 230, 210, 0.08)"
+  accent-night: "#e9b24f"
+  accent-wash-night: "rgba(233, 178, 79, 0.22)"
   red-night: "#f2836f"
-  red-tint-night: "rgba(242, 131, 111, 0.1)"
   subject-matematica: "#2a78d6"
   subject-ux: "#eb6834"
   subject-programacao: "#1baf7a"
@@ -36,127 +34,126 @@ colors:
   subject-lideranca: "#e87ba4"
   subject-orientacao: "#008300"
 typography:
-  story-title:
-    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
-    fontSize: "3.5rem"
-    fontWeight: 400
-    lineHeight: 1
-    letterSpacing: "-0.03em"
-  headline:
-    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
-    fontSize: "2.875rem"
-    fontWeight: 400
-    lineHeight: 1.04
-    letterSpacing: "-0.025em"
   figure:
-    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
-    fontSize: "2.5rem"
-    fontWeight: 400
-    lineHeight: 1
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "3.5rem"
+    fontWeight: 700
+    lineHeight: 1.02
+    letterSpacing: "-0.035em"
+    fontFeature: "'tnum', 'lnum'"
+  metric:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 650
+    lineHeight: 1.05
     letterSpacing: "-0.03em"
   title:
-    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
-    fontSize: "1.625rem"
-    fontWeight: 400
-    lineHeight: 1.12
-    letterSpacing: "-0.02em"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 650
+    lineHeight: 1.18
+    letterSpacing: "-0.022em"
+  card-title:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "1.1875rem"
+    fontWeight: 650
+    lineHeight: 1.25
+    letterSpacing: "-0.018em"
   section:
-    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
-    fontSize: "1.25rem"
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: "-0.012em"
-  dek:
-    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "1.0625rem"
-    fontWeight: 400
-    lineHeight: 1.45
+    fontWeight: 650
+    lineHeight: 1.25
+    letterSpacing: "-0.016em"
   body:
-    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.5
-  meta:
-    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-    fontSize: "0.8125rem"
-    fontWeight: 400
-    lineHeight: 1.5
+    letterSpacing: "-0.006em"
   label:
-    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 600
-    lineHeight: 1.4
+    lineHeight: 1.35
   tag:
-    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "0.75rem"
-    fontWeight: 700
+    fontWeight: 650
     lineHeight: 1.2
-    letterSpacing: "0.03em"
+    letterSpacing: "0.01em"
   data:
-    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.5
     fontFeature: "'tnum', 'lnum'"
 rounded:
-  swatch: "1px"
-  sm: "2px"
+  swatch: "2px"
+  sm: "6px"
+  control: "8px"
+  nav: "10px"
+  card: "18px"
+  pill: "999px"
 spacing:
   xs: "0.25rem"
   sm: "0.5rem"
-  md: "0.85rem"
-  lg: "1rem"
-  xl: "1.75rem"
-  2xl: "2.25rem"
-  3xl: "3.5rem"
+  md: "0.75rem"
+  lg: "1.25rem"
+  xl: "2rem"
 components:
+  card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.card}"
+    padding: "1.15rem 1.35rem 1.25rem"
   tab:
     textColor: "{colors.muted}"
     typography: "{typography.body}"
     padding: "0 0.65rem"
-    height: "60px"
+    height: "56px"
   tab-active:
     textColor: "{colors.ink}"
   tab-indicator:
-    backgroundColor: "{colors.accent-bright}"
-    height: "3px"
-  choice:
-    textColor: "{colors.muted}"
-    padding: "0.35rem 0 0.5rem"
-  choice-active:
+    backgroundColor: "{colors.ink}"
+    height: "2px"
+  segmented:
+    backgroundColor: "{colors.surface-2}"
+    rounded: "{rounded.control}"
+    padding: "2px"
+  segmented-active:
+    backgroundColor: "{colors.field}"
     textColor: "{colors.ink}"
   button-secondary:
+    backgroundColor: "{colors.surface-2}"
     textColor: "{colors.ink}"
-    typography: "{typography.meta}"
-    rounded: "{rounded.sm}"
-    padding: "0.22rem 0.65rem"
-  button-secondary-hover:
-    backgroundColor: "{colors.paper-2}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0.28rem 0.8rem"
+  select:
+    backgroundColor: "{colors.surface-2}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    padding: "0.32rem 1.85rem 0.32rem 0.7rem"
   input:
     backgroundColor: "{colors.field}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.sm}"
-    padding: "0.38rem 0.6rem"
+    rounded: "{rounded.control}"
+    padding: "0.4rem 0.65rem"
     width: "5.5rem"
-  input-invalid:
-    backgroundColor: "{colors.red-tint}"
-    textColor: "{colors.red}"
   input-edited:
     backgroundColor: "{colors.accent-wash}"
     textColor: "{colors.ink}"
-  select:
-    backgroundColor: "{colors.field}"
-    textColor: "{colors.ink}"
-    typography: "{typography.meta}"
-    rounded: "{rounded.sm}"
-    padding: "0.3rem 0.55rem"
+  input-invalid:
+    backgroundColor: "{colors.red-tint}"
+    textColor: "{colors.red}"
   nav-item:
     textColor: "{colors.muted}"
-    rounded: "{rounded.sm}"
-    padding: "0.42rem 0.55rem"
+    rounded: "{rounded.nav}"
+    padding: "0.45rem 0.65rem"
   nav-item-active:
-    backgroundColor: "{colors.accent-wash}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
   tag:
     textColor: "{colors.ink}"
@@ -167,198 +164,143 @@ components:
   today-mark:
     backgroundColor: "{colors.accent-wash}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.nav}"
 ---
 
 # Design System: Adalove
 
 ## Overview
 
-**Creative North Star: "O Boletim do Módulo"**
+**Creative North Star: "Pólen"**
 
-O dashboard é uma edição de jornal acadêmico impressa para uma única leitora. Cada aba abre como uma matéria, com um título grande em Bodoni Moda, uma linha fina e um fio de tinta fechando a abertura. Os números da estudante (quanto precisa na prova, quantos check-ins ainda pode faltar, a % de faltas) são as manchetes. Não é um painel de cards: as matérias são compostas direto sobre o papel, em colunas separadas por fios.
+Uma app da Apple impressa em papel pólen. O fundo é o creme-amarelado quente do papel de livro, com um grão que se sente mais do que se vê; sobre ele, cartões num tom mais claro do mesmo papel, de cantos contínuos e uma sombra mínima. A letra é a do sistema (SF no Mac e no iPhone). A hierarquia vem de peso, tamanho e espaço, não de linhas nem de títulos de abertura: cada aba começa direto no conteúdo.
 
-A superfície é Operate, usada todo dia. O acabamento vem da direção tipográfica e de poucas assinaturas bem feitas, não de enfeite. A cor tem quatro papéis e só quatro: tinta (texto, dado, fios), âmbar de marca-texto (agora, seleção, foco, o que a estudante editou), vermelho (falta, risco, erro) e as cores fixas das disciplinas, que só aparecem num quadradinho ao lado da sigla e nas barras de composição do Resumo do módulo.
+A superfície é Operate, usada todo dia. O dashboard não conclui pela estudante: mostra os números com rótulos curtos e deixa a leitura com ela. Os números que decidem algo (nota necessária na prova, check-ins que ainda pode faltar, % de faltas) aparecem grandes, como widgets.
 
-No escuro, a edição noturna: papel quase preto, tinta creme, o âmbar de uma lâmpada de sódio e um vermelho mais claro. O movimento tem três momentos, todos abaixo de 300ms, só com transform e opacity, e nenhum depois de uma ação de teclado.
+A cor tem quatro papéis: tinta (texto, dados, barras), âmbar (agora, seleção, foco, o que a estudante editou), vermelho (falta, risco, erro) e as cores fixas das disciplinas (quadradinho da sigla e barras do Resumo do módulo). No escuro, o mesmo papel sob uma luz quente.
 
 **Key Characteristics:**
-- Papel creme de jornal, tinta quase preta e um único acento quente (âmbar).
-- Bodoni Moda, uma Didone de contraste alto com eixo óptico, nos títulos e nos números grandes; Schibsted Grotesk no texto e nos dados.
-- Fios de tinta abrem matérias e dividem colunas; fio duplo sob o cabeçalho e no topo das duas tabelas densas. Sem card, sem sombra.
-- Cada aba é uma matéria: título grande, linha fina, fio.
-- Vermelho raro, sempre com letra ou texto ao lado.
-- Claro e escuro pelo `prefers-color-scheme`, com os mesmos papéis.
+- Papel pólen com grão em SVG (`feTurbulence`), sem imagem externa.
+- Cartões claros com raio de 18px e sombra mínima; cartões nunca se aninham.
+- Fonte do sistema, sem fontes embutidas; tracking negativo nos tamanhos grandes, perto de zero no texto.
+- Sem títulos grandes por aba e sem frases-conclusão; número grande com rótulo curto.
+- Linhas só nas duas tabelas (atividades e folha de chamada), finas.
+- Assinaturas mantidas a pedido da usuária: a régua de semanas do cabeçalho e o Resumo do módulo com barras retangulares.
 
 ## Colors
 
-Papel e tinta fazem quase tudo; o âmbar marca o que é da estudante agora.
-
 ### Primary
-- **Âmbar de Marca-Texto** (accent, accent-bright, accent-wash; à noite accent-night): o único acento. `accent-wash` é a faixa de marca-texto sobre o "Hoje", o dia de hoje na folha de chamada, a semana atual no Resumo, o encontro de hoje, o item escolhido na navegação lateral, a nota editada e a seleção de texto. `accent-bright` é o traço: o fio que desliza sob a aba ativa, o sublinhado da escolha ativa, o tique da semana atual. `accent` é a versão legível (5,2:1 sobre o papel): anel de foco, o selo "Simulada", o indicador de ordenação.
+- **Âmbar** (accent, accent-bright, accent-wash): `accent-wash` tinge o dia de hoje na folha de chamada, a semana atual no Resumo, o encontro de hoje e a nota editada; `accent-bright` é o tique da semana atual na régua; `accent` é a versão legível (5,1:1 sobre o papel): o rótulo "Hoje", links, anel de foco, selo "Com edições", indicador de ordenação.
 
 ### Secondary
-- **Vermelho de Revisão** (red; à noite red-night): só falta, risco e erro. O F da folha de chamada, o limite de 20% na régua de faltas, a % e a barra perto ou acima do limite, o número da manchete quando a meta é inalcançável ou não sobra check-in, e o campo inválido com a sua mensagem.
-- **Lavado Vermelho** (red-tint): fundo do campo inválido. Nada mais.
+- **Vermelho** (red): o F da chamada, o limite de 20%, a % e a barra perto ou acima do limite, a nota necessária quando passa de 10, os check-ins quando não sobra nenhum, o campo inválido.
 
 ### Tertiary
-- **Cores das Disciplinas** (subject-*): matizes categóricos fixos de `adalove/config/subjects.py`, nunca reatribuídos. Só no quadradinho da tag, no ponto da navegação da Prova e nas barras de composição do Resumo do módulo.
+- **Disciplinas** (subject-*): matizes fixos de `adalove/config/subjects.py`, só no quadradinho da sigla, no ponto da navegação da Prova e nas barras do Resumo.
 
 ### Neutral
-- **Papel Jornal** (paper): o fundo de tudo, inclusive o cabeçalho fixo e o cabeçalho das tabelas.
-- **Papel Prensado** (paper-2): hover de linha e de item.
-- **Papel de Escrever** (field): o fundo dos campos e seletores, um tom mais claro que o papel.
-- **Tinta** (ink): todo o texto principal, os números, o P da chamada, as barras de progresso e a régua de faltas.
-- **Tinta Esmaecida** (muted): linhas finas, rótulos, metadados, passado e futuro. Pelo menos 5,3:1 sobre paper e paper-2.
-- **Fio** (fio): o fio de tinta que fecha a abertura da matéria, abre blocos e sprints, faz o fio duplo do cabeçalho e das tabelas e fecha o rodapé.
-- **Fio Médio** (rule-mid): bordas de campo e botão, linha de base das barras, marcas da régua, marcadores de lista.
-- **Fio Fino** (rule): divisões entre linhas, itens e colunas.
+- **Papel pólen** (paper): o fundo, com o grão.
+- **Cartão** (surface): o tom mais claro onde o conteúdo se agrupa; também o item ativo da navegação lateral e o cabeçalho fixo das tabelas.
+- **Papel pressionado** (surface-2): trilhos (barras, segmentado), botões, seletores, hover.
+- **Campo** (field): onde a estudante escreve e o segmento escolhido.
+- **Tinta** (ink) e **tinta esmaecida** (muted, ≥ 5:1 em todos os papéis).
+- **Linhas** (rule, rule-mid): tinta translúcida; só nas tabelas e nas bordas de campo.
 
 ### Named Rules
-**A Regra do Marca-Texto.** O âmbar só marca o que é agora ou o que é da estudante: hoje, a semana atual, a escolha ativa, o foco, a nota editada. Nunca título, nunca categoria, nunca decoração.
+**A Regra do Âmbar.** O âmbar só marca o que é agora ou da estudante. Nunca título, nunca decoração.
 
-**A Regra do Vermelho Raro.** O vermelho só aparece quando há uma falta, um risco real ou um erro de entrada, e sempre com letra ou texto (F, "20%", a mensagem). Na folha de chamada só o F é vermelho; o P fica em tinta.
-
-**A Regra do Quadradinho.** Disciplina ganha cor só num quadrado de 0,55rem com canto de 1px ao lado da sigla. Nunca faixa lateral, nunca pílula, nunca texto colorido.
+**A Regra do Vermelho Raro.** Vermelho só com falta, risco ou erro, e sempre com letra ou texto ao lado.
 
 ## Typography
 
-**Display Font:** Bodoni Moda (com Iowan Old Style, Georgia, Times New Roman)
-**Body Font:** Schibsted Grotesk (com -apple-system, Segoe UI, Roboto, Helvetica, Arial)
-
-**Character:** Bodoni Moda é uma Didone de contraste alto com eixo óptico (6 a 96), desenhada para o tamanho de título: os traços finos quase somem e o título ganha a tensão de uma cabeça de jornal. O eixo óptico segue o tamanho do texto (`font-optical-sizing: auto`), então os títulos pequenos ganham traço mais firme. Schibsted Grotesk foi desenhada para uma casa de jornais: firme, compacta e com algarismos tabulares, carrega o texto, os rótulos e as tabelas. As duas são fontes variáveis embutidas em base64, com subconjuntos latin e latin-ext (SIL OFL 1.1, ver `fonts/OFL.txt`). Não há mono: a sans com `tnum` alinha as colunas de dados.
+**Fonte:** a do sistema, em dois cortes: Display (`'SF Pro Display'`) para números e títulos, Text (`'SF Pro Text'`) para o resto, com `-apple-system, BlinkMacSystemFont, system-ui` e Segoe/Roboto de reserva. Nada é embutido: a página continua offline e única.
 
 ### Hierarchy
-- **Story-title** (Bodoni Moda 400, 3.5rem; 2.5rem até 760px; entrelinha 1; -0.03em; até 22ch): o título da matéria. Em Projeto e Ponderadas é a contagem ("21 artefatos em 5 sprints", "12 ponderadas em 8 semanas"); em Prova, "Prova"; em Turma, o código da turma. No Calendário é o encontro de hoje ou o próximo (3rem; 2rem até 760px; até 28ch).
-- **Headline** (Bodoni Moda 400): a frase-manchete de Notas (2.875rem; 2.125rem até 760px) e de Faltas (3.125rem; 2.25rem até 760px; com pesos mistos, 2.375rem e 1.75rem). Os números da frase vão em 650; em Notas, só a nota necessária, e a data da prova fica no peso da frase.
-- **Figure** (Bodoni Moda 400, 2.5rem a 3.25rem): os valores de Total acumulado e Média até o momento, e a % de faltas.
-- **Title** (Bodoni Moda 400, 1.625rem): nome de sprint, título de artefato e de ponderada, os pontos da ponderada (500, 1.75rem), a média projetada no simulador (500).
-- **Section** (Bodoni Moda 500, 1.25rem): título de bloco (Resumo do módulo, Progresso por categoria, Simulação da nota final, Atividades avaliativas, Presença por dia, Disciplinas e professores) e a marca "Adalove" no cabeçalho (600, 1.625rem).
-- **Dek** (Schibsted 400, 1.0625rem, muted): a linha fina sob o título e a linha que acompanha a manchete ("em 2 dias").
-- **Body** (Schibsted 400, 0.9375rem, 1.5): texto corrente, abas, itens de navegação, encontros. Texto rico da Adalove com medida de 70ch.
-- **Meta / Label** (Schibsted 400–600, 0.8125rem): metadados, rótulos de campo, cabeçalhos de coluna (0.75rem), rodapé.
-- **Tag** (Schibsted 700, 0.75rem, 0.03em): siglas de disciplina.
-- **Data** (Schibsted com `tnum` e `lnum`): datas, pesos, contagens, semanas e o código da turma em colunas. Valores únicos com vírgula decimal (campos de nota, o "/ 5,80 avaliados") ficam com algarismos proporcionais, porque o `tnum` dá à vírgula a largura de um algarismo.
-- **Letras da chamada** (Bodoni Moda 400–800, 0.9375rem): P em tinta 400, F em vermelho 800, traço em muted.
+- **Figure** (Display 700, 3.5rem; 3rem até 760px; -0.035em; tabular): o número em destaque de Notas e de Faltas.
+- **Metric** (Display 650, 2rem): Total acumulado e Média até o momento; a % de faltas em 2.5rem/700.
+- **Title** (Display 650, 1.375rem): o encontro do cartão Hoje.
+- **Card-title** (Display 650, 1.1875rem a 1.25rem): sprint, artefato, ponderada.
+- **Section** (Display 650, 1.0625rem): título de cartão (Resumo do módulo, Progresso por categoria, Simulação da nota final, Atividades avaliativas, Presença por dia, Disciplinas e professores).
+- **Body** (Text 400, 0.9375rem, -0.006em).
+- **Label** (Text 600, 0.8125rem, muted): rótulos de número e de campo.
+- **Tag** (Text 650, 0.75rem): siglas de disciplina.
+- **Data**: algarismos tabulares nas colunas e nos números.
 
 ### Named Rules
-**A Regra da Manchete Numérica.** Toda matéria de decisão abre com uma frase em Bodoni Moda em que o número é o protagonista: mais pesado que as palavras em volta, em tinta, vermelho só quando é risco.
+**A Regra do Peso.** Hierarquia por peso e tamanho, com tracking ajustado ao tamanho; nada de caixa alta espaçada nem de sobretítulo.
 
-**A Regra das Duas Vozes.** Bodoni Moda fala (títulos, manchetes, números grandes, nomes); Schibsted informa (texto, rótulos, tabelas, controles). Controles e rótulos nunca vão em Bodoni Moda.
-
-**A Regra da Caixa de Frase.** Títulos e rótulos em caixa de frase. Nada de rótulo em caixa alta espaçada nem de sobretítulo (kicker) acima do título; siglas de disciplina são abreviações, não rótulos.
+**A Regra do Rótulo Curto.** Um número leva um rótulo curto e factual ("Nota necessária na Prova do Módulo · sex 11 dez", "Ainda dá para faltar"). Nada de frase que conclui ("em 2 dias", "acima de 7 na prova", "já está garantida").
 
 ## Layout
 
-Largura máxima de 1280px, respiro lateral de 1.5rem (1rem no celular), cabeçalho fixo de 60px fechado por um fio duplo de 4px.
+Largura máxima de 1280px, respiro de 1.5rem (1rem no celular), cabeçalho fixo e translúcido de 56px sem linha embaixo. O conteúdo começa 2rem abaixo do cabeçalho, sem título de aba.
 
-Toda aba começa com a abertura da matéria: 2.25rem acima, título, linha fina e um fio de tinta, com 1.75rem até o corpo. Em Notas e Faltas a manchete faz esse papel no topo da coluna principal.
+- **Índice + cartões** (Projeto, Prova, Ponderadas): navegação lateral de 200px, fixa ao rolar, e os cartões ao lado, separados por 2rem de espaço. No Calendário a coluna tem 340px e leva o cartão Hoje e o Resumo do módulo.
+- **Cartões + tabela** (Notas): o número em destaque, os dois números, o progresso e o simulador em cartões à esquerda; a tabela de atividades num cartão de 400–500px, fixo ao rolar.
+- **Cartões + folha** (Faltas): os dois cartões numa coluna de 300–380px e a folha de chamada num cartão largo que rola por dentro.
+- **Turma**: a ficha (com o código da turma como título) e as disciplinas, dois cartões.
 
-Esqueletos:
-- **Índice + fio + matéria** (Projeto, Prova, Ponderadas): coluna de 200px fixa ao rolar, um fio vertical de 1px e a matéria, com 2.25rem de cada lado do fio. No Calendário a coluna é de 340px e leva o "Hoje" e o Resumo do módulo.
-- **Matéria + box lateral** (Notas): manchete, os dois números, o progresso e o simulador à esquerda; um fio vertical; a tabela de atividades num box de 400–500px, fixo ao rolar, com 2.25rem de cada lado do fio.
-- **Coluna de manchete + folha** (Faltas): uma coluna de 340–460px com a altura da folha de chamada: a frase no topo, na altura do fio duplo da folha, e a % com a régua e a nota do dia completo embaixo, na altura do fio de fechamento. Um fio vertical separa a coluna da folha. A folha rola por dentro quando passa de uma tela.
-- **Expediente** (Turma): o código da turma como título e a descrição do módulo como linha fina; a ficha da turma numa coluna, um fio vertical e as disciplinas em grade de colunas de no mínimo 230px.
-
-Ritmo: 0.85rem dentro do bloco, 1.75rem entre blocos, 2.25rem entre sprints e matérias.
-
-Responsivo: até 1100px as duas colunas viram uma e os boxes deixam de ser fixos; até 900px o índice vira uma fileira e o fio vertical some; até 760px o cabeçalho quebra em duas linhas (marca, régua compacta "9/10" e seletor; depois as seções rolando na horizontal com esmaecimento na borda) e os títulos encolhem; até 600px a coluna Tipo da tabela de atividades vira uma segunda linha do título.
-
-### Named Rules
-**A Regra da Matéria.** Toda aba abre como uma matéria: título grande, linha fina factual e curta (ou nenhuma), fio. A linha fina só usa dados que a aba já tem (sprint atual e datas, contagens, a descrição do módulo, o escopo da prova).
-
-**A Regra do Fio, Não da Sombra.** Separação por fio de tinta e espaço. Nenhuma sombra de elevação, nenhum card com borda em volta.
+Ritmo: 1.25rem entre cartões (1rem no celular). Até 1100px tudo vira uma coluna; até 900px o índice vira uma fileira; até 760px o cabeçalho quebra em duas linhas.
 
 ## Elevation & Depth
 
-O sistema é plano, como papel impresso. A profundidade vem dos fios (simples, duplo), do papel prensado no hover e do marca-texto. Não há `box-shadow` no código.
+Dois níveis: o papel e o cartão. O cartão é mais claro e leva `0 1px 1px` + `0 8px 24px -12px` em tinta quente translúcida. O cabeçalho é uma camada translúcida (`backdrop-filter: blur(20px) saturate(160%)`) que fica sólida com `prefers-reduced-transparency`. O segmento escolhido e o item ativo do índice são folhas levantadas pelo mesmo princípio.
 
 ## Shapes
 
-Formas de impressão: retas. Canto de 2px em campos, botões, itens de navegação, o dia de hoje e o anel de foco; 1px no quadradinho da disciplina. As barras são retângulos sem raio.
+Cantos contínuos: 18px nos cartões (16px no celular), 10px em itens de navegação e no dia de hoje, 8px em campos e seletores, pílula em botões. Barras são cápsulas; o quadradinho da disciplina tem 2px.
 
 ## Components
 
-### Cabeçalho (cabeça do jornal)
-- **Marca:** "Adalove" em Bodoni Moda 600.
-- **Seções (abas):** palavras em muted, 0.9375rem/500; a ativa em tinta, sem mudar de peso (nada pula de largura). Sob a ativa, o fio âmbar de 3px que desliza entre as seções.
-- **Régua de semanas:** "Semana N de 10" ao lado de dez traços de 7×2px: passados em tinta, futuros em rule-mid, a semana atual em âmbar e mais alta (6px).
-- **Seletor de turma:** campo em `field` com borda rule-mid e chevron em tinta, tão largo quanto o código escolhido (o código aparece inteiro, também no celular).
-- **Fio duplo** de 4px sob tudo.
+### Cabeçalho
+Nome em Display 700; abas em muted 500, a ativa em tinta com um traço de tinta de 2px que desliza; régua de semanas (tiques de 7×3px arredondados, a atual em âmbar e mais alta); seletor de turma em pílula `surface-2` com chevron, do tamanho do código.
 
-### Abertura da matéria
-Título em story-title, linha fina em dek (escondida quando não há dado), fio de 1px em tinta.
+### Cartão
+`surface`, raio 18px, padding 1.15rem 1.35rem, sombra mínima, título em Section.
 
-### Escolhas
-Palavras sobre um fio fino; a ativa em tinta com um sublinhado âmbar de 2px que cobre o fio (filtro da Prova, opções do simulador). As letras de participação (A–E) em 600.
+### Número em destaque
+Rótulo em Label em cima, número em Figure embaixo, detalhe em muted 500 (ex.: "ou 4 dias completos"). Em tinta; vermelho só para risco.
 
-### Botões
-- **Secundário** (copiar, restaurar, descartar; em Projeto e Ponderadas o Copiar segue o título, dentro da coluna de texto): palavra numa caixa de 1px rule-mid, sem fundo, canto de 2px. Hover: borda em tinta e papel prensado. Copiado: texto e borda em âmbar.
-- **Link de ação** (exportar, ver tudo): texto sublinhado. Exportar: sublinhado rule-mid que vira âmbar no hover, com ícone SVG de 14px. Ver tudo: sublinhado âmbar de 2px.
-- **Desfazer nota:** quadrado de 1.5rem com borda e ícone; hover em âmbar.
-- **Pressão:** todo elemento pressionável encolhe para `scale(0.97)` em 140ms.
+### Segmentado
+Trilho `surface-2` com raio 9px; o segmento escolhido em `field` com sombra leve e peso 600 (filtro da Prova, participação A–E, nota para itens sem nota).
 
-### Campos e seletores
-- **Seletores:** sem o widget do sistema (`appearance: none`), com um chevron SVG em tinta (`--chevron`, um por edição).
-- **Estilo:** fundo `field`, borda de 1px rule-mid, canto de 2px. Hover (só com ponteiro fino): borda em tinta.
-- **Foco:** borda âmbar e anel de 2px âmbar, só no foco por teclado.
-- **Editado:** a nota que a estudante mudou ganha borda âmbar e fundo de marca-texto, e o selo "Simulada · original: …" em âmbar.
-- **Erro:** borda, lavado e texto vermelhos, com a mensagem de 0.75rem/600 abaixo.
+### Botões e links
+Botão secundário em pílula `surface-2`; "Copiado" em âmbar. Links em âmbar sem sublinhado até o hover; exportar com ícone SVG de 14px. Tudo que é pressionável encolhe para `scale(0.97)`.
 
-### Tag de disciplina
-Sigla em tinta 700, 0.75rem, com o quadradinho na cor da disciplina; o nome completo no `title` do `<abbr>`.
+### Campos
+`field`, borda rule-mid de 1px, raio 8px; foco em âmbar; nota editada com borda âmbar e `accent-wash`; erro em vermelho com mensagem.
 
-### Índice lateral
-Rótulo em muted 600 sobre fio de tinta; itens em muted 0.9375rem com o ponto da disciplina quando houver. Hover: papel prensado. Ativo: tinta sob o marca-texto. No celular vira uma fileira.
+### Tabelas
+Cabeçalho fixo em `surface` com uma linha inferior rule-mid; linhas horizontais em `rule`; sem linhas verticais. Hoje na folha sob `accent-wash` com raio 10px.
 
-### Hoje
-A manchete do Calendário é o próprio encontro (de hoje ou o próximo), com a linha de meta embaixo: sigla com quadradinho, sprint e data ("NEG Sprint 5 · qua · 09 dez"). Sem o encontro, o título volta a "Calendário". Nenhum sobretítulo acima do título.
+### Barras
+Cápsula de 8px em `surface-2`, preenchida em tinta. A régua de faltas é a mesma cápsula com marcas discretas por ponto percentual, o limite de 20% como traço vermelho e a escala 0–25% embaixo.
 
-Na coluna lateral, o cartão "Hoje" (o rótulo sob o marca-texto; "Próximo encontro" fica sem), a data à direita e um fio de tinta; embaixo, os autoestudos do encontro como links e os livros num detalhe com "+"/"−".
-
-### Os números de Notas
-Total acumulado e Média até o momento lado a lado, cada um com o rótulo em cima e o número em figure, separados por um fio vertical fino; no celular sempre lado a lado, com o sufixo quebrando sob o número.
-
-### Barras de progresso
-Uma barra de tinta de 9px sobre uma linha de base de 1px em rule-mid. Rótulo à esquerda, valor tabular em muted à direita.
-
-### Folha de chamada (assinatura)
-Box com fio duplo em cima e fio simples embaixo. Semanas × dias úteis em células regradas; cada dia mostra a data e uma letra em Bodoni Moda por check-in. Hoje sob o marca-texto. Dias futuros em muted.
-
-### Régua de faltas
-Abaixo da régua, em muted 0.8125rem, o que é um dia completo ("Dia completo = faltar todas as chamadas de um encontro (6h)."), quando a manchete conta dias. A parte dos dias na manchete não tem sublinhado nem tooltip.
-
-A % em Bodoni Moda 3.25rem com "de faltas, com limite de 20%" ao lado; abaixo, uma escala de 0 a 25% com uma marca por ponto (maiores a cada 5%), a barra de valor em tinta e o limite de 20% como traço vermelho de 2px com o rótulo em vermelho. Perto ou acima do limite, a barra e a % ficam vermelhas.
-
-### Estado vazio
-Texto em muted centralizado com ícone SVG em rule-mid; a versão compacta é uma linha à esquerda; o erro de renderização em vermelho.
+### Resumo do módulo (assinatura)
+Uma linha por semana: número, a barra de composição feita de retângulos nas cores das disciplinas (8px, 2px de vão), as siglas das ponderadas; a semana atual sob `accent-wash`.
 
 ### Movimento
-- **Fio da aba ativa:** um só elemento, movido por `translateX` + `scaleX`, 240ms, `cubic-bezier(0.77, 0, 0.175, 1)`. Posicionado sem movimento na carga, no resize e depois de uma ação de teclado.
-- **Entrada da matéria:** ao trocar de aba com o ponteiro, a matéria entra com opacidade e 6–8px de `translateY`, 200ms, `cubic-bezier(0.23, 1, 0.32, 1)`. Na primeira exibição, em dois tempos: a abertura lidera e o corpo vem 50ms depois, andando menos. Nas seguintes, a vista inteira entra de uma vez. A primeira aba, na carga, não anima.
-- **Barras:** na primeira exibição de Notas e Faltas, as barras de progresso e a barra da régua crescem por `scaleX` a partir da esquerda, 220ms, com atrasos de 30, 55, 75 e 90ms (o grupo termina perto de 300ms).
-- **Estados:** cor, borda e fundo em 180ms `ease`; pressão em 140ms.
-- **Teclado:** depois de qualquer tecla, nada anima (a raiz ganha `.is-keyboard` e as transições vão a 0s) até o próximo clique ou toque.
-- **Movimento reduzido:** sem deslocamento e sem barras crescendo; a matéria só aparece por opacidade (160ms).
+- Traço da aba: `translateX` + `scaleX`, 260ms, `cubic-bezier(0.65, 0, 0.35, 1)`.
+- Entrada do conteúdo ao trocar de aba com o ponteiro: opacidade + 6–8px, 200ms, `cubic-bezier(0.32, 0.72, 0, 1)` (assenta sem bounce).
+- Barras: `scaleX` na primeira exibição de Notas e Faltas, 220ms, atrasos de 30 a 90ms.
+- Estados em 180ms; pressão em 120ms. Hover só com `(hover: hover) and (pointer: fine)`.
+- Depois de qualquer tecla nada anima; com movimento reduzido, só opacidade.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** abrir toda aba como uma matéria: título em Bodoni Moda que dá a notícia (o encontro, a contagem), linha fina curta e factual, fio de tinta.
-- **Do** fazer do número a manchete: Bodoni Moda, mais pesado que a frase, em tinta.
-- **Do** separar matérias, blocos e colunas com fios de tinta e espaço.
-- **Do** reservar o âmbar para agora, seleção, foco e o que a estudante editou.
-- **Do** reservar o vermelho para falta, risco e erro, sempre com letra ou texto ao lado.
-- **Do** usar Schibsted Grotesk com `tnum` nas colunas de dados, e algarismos proporcionais em valores únicos com vírgula.
-- **Do** manter o movimento em transform e opacity, abaixo de 300ms, com hover só em `(hover: hover) and (pointer: fine)` e nada depois de uma ação de teclado.
-- **Do** manter cada papel de cor nos dois temas, trocando só os valores para os `-night`.
+- **Do** começar cada aba direto no conteúdo.
+- **Do** agrupar em cartões claros de cantos contínuos e separar por espaço.
+- **Do** mostrar números decisivos grandes, com rótulo curto e factual.
+- **Do** usar a fonte do sistema com tracking por tamanho e algarismos tabulares.
+- **Do** guardar linhas para as tabelas, finas e só horizontais.
+- **Do** reservar o âmbar para agora, seleção, foco e edição, e o vermelho para falta, risco e erro.
 
 ### Don't:
-- **Don't** usar card com fundo, borda em volta ou sombra para separar conteúdo.
-- **Don't** pôr sobretítulo (kicker) acima de um título, nem a sigla de disciplina; nem rótulo em caixa alta espaçada.
-- **Don't** colorir títulos, categorias de nota ou texto corrido com o âmbar ou com cor de disciplina.
-- **Don't** usar faixa lateral colorida, pílula preenchida ou texto colorido para marcar disciplina.
-- **Don't** voltar com fonte mono para dar "cara de dado"; a sans tabular já alinha.
-- **Don't** animar largura, altura ou posição de layout, nem animar a digitação de notas.
-- **Don't** usar gradiente como enfeite; `linear-gradient` só desenha a linha de base das barras e as máscaras de esmaecimento (abas no celular, texto recolhido).
-- **Don't** pintar o P da chamada; só o F tem cor.
+- **Don't** pôr título grande de abertura em cada aba nem linha fina embaixo dele.
+- **Don't** escrever frases que concluem pela estudante.
+- **Don't** usar fio duplo, fio de abertura de bloco ou fio vertical entre colunas.
+- **Don't** aninhar cartões nem usar sombra pesada.
+- **Don't** embutir fontes nem usar serifada display.
+- **Don't** usar sobretítulo, faixa lateral colorida ou texto colorido por disciplina.
+- **Don't** animar layout nem a digitação de notas.
