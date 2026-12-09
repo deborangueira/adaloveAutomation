@@ -37,40 +37,35 @@ colors:
   subject-orientacao: "#008300"
 typography:
   story-title:
-    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
     fontSize: "3.5rem"
     fontWeight: 400
     lineHeight: 1
     letterSpacing: "-0.03em"
-    fontVariation: "'opsz' 144"
   headline:
-    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
     fontSize: "2.875rem"
     fontWeight: 400
     lineHeight: 1.04
     letterSpacing: "-0.025em"
-    fontVariation: "'opsz' 144"
   figure:
-    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
     fontSize: "2.5rem"
     fontWeight: 400
     lineHeight: 1
     letterSpacing: "-0.03em"
-    fontVariation: "'opsz' 144"
   title:
-    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
     fontSize: "1.625rem"
     fontWeight: 400
     lineHeight: 1.12
     letterSpacing: "-0.02em"
-    fontVariation: "'opsz' 72"
   section:
-    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontFamily: "Bodoni Moda, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
     fontSize: "1.25rem"
     fontWeight: 500
     lineHeight: 1.2
     letterSpacing: "-0.012em"
-    fontVariation: "'opsz' 36"
   dek:
     fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "1.0625rem"
@@ -181,7 +176,7 @@ components:
 
 **Creative North Star: "O Boletim do Módulo"**
 
-O dashboard é uma edição de jornal acadêmico impressa para uma única leitora. Cada aba abre como uma matéria, com um título grande em Fraunces, uma linha fina e um fio de tinta fechando a abertura. Os números da estudante (quanto precisa na prova, quantos check-ins ainda pode faltar, a % de faltas) são as manchetes. Não é um painel de cards: as matérias são compostas direto sobre o papel, em colunas separadas por fios.
+O dashboard é uma edição de jornal acadêmico impressa para uma única leitora. Cada aba abre como uma matéria, com um título grande em Bodoni Moda, uma linha fina e um fio de tinta fechando a abertura. Os números da estudante (quanto precisa na prova, quantos check-ins ainda pode faltar, a % de faltas) são as manchetes. Não é um painel de cards: as matérias são compostas direto sobre o papel, em colunas separadas por fios.
 
 A superfície é Operate, usada todo dia. O acabamento vem da direção tipográfica e de poucas assinaturas bem feitas, não de enfeite. A cor tem quatro papéis e só quatro: tinta (texto, dado, fios), âmbar de marca-texto (agora, seleção, foco, o que a estudante editou), vermelho (falta, risco, erro) e as cores fixas das disciplinas, que só aparecem num quadradinho ao lado da sigla e nas barras de composição do Resumo do módulo.
 
@@ -189,7 +184,7 @@ No escuro, a edição noturna: papel quase preto, tinta creme, o âmbar de uma l
 
 **Key Characteristics:**
 - Papel creme de jornal, tinta quase preta e um único acento quente (âmbar).
-- Fraunces de contraste alto (eixo óptico em 144) nos títulos e nos números grandes; Schibsted Grotesk no texto e nos dados.
+- Bodoni Moda, uma Didone de contraste alto com eixo óptico, nos títulos e nos números grandes; Schibsted Grotesk no texto e nos dados.
 - Fios de tinta abrem matérias e dividem colunas; fio duplo sob o cabeçalho e no topo das duas tabelas densas. Sem card, sem sombra.
 - Cada aba é uma matéria: título grande, linha fina, fio.
 - Vermelho raro, sempre com letra ou texto ao lado.
@@ -228,28 +223,28 @@ Papel e tinta fazem quase tudo; o âmbar marca o que é da estudante agora.
 
 ## Typography
 
-**Display Font:** Fraunces (com Iowan Old Style, Georgia, Times New Roman)
+**Display Font:** Bodoni Moda (com Iowan Old Style, Georgia, Times New Roman)
 **Body Font:** Schibsted Grotesk (com -apple-system, Segoe UI, Roboto, Helvetica, Arial)
 
-**Character:** Fraunces é uma serifada de contraste alto com eixo óptico; em `opsz` 144 os traços finos quase desaparecem e o título ganha a tensão de uma primeira página. Schibsted Grotesk foi desenhada para uma casa de jornais: firme, compacta e com algarismos tabulares, carrega o texto, os rótulos e as tabelas. As duas são fontes variáveis (Fraunces com `opsz` e `wght`, Schibsted com `wght`) embutidas em base64, com subconjuntos latin e latin-ext (SIL OFL 1.1, ver `fonts/OFL.txt`). Não há mono: a sans com `tnum` alinha as colunas de dados.
+**Character:** Bodoni Moda é uma Didone de contraste alto com eixo óptico (6 a 96), desenhada para o tamanho de título: os traços finos quase somem e o título ganha a tensão de uma cabeça de jornal. O eixo óptico segue o tamanho do texto (`font-optical-sizing: auto`), então os títulos pequenos ganham traço mais firme. Schibsted Grotesk foi desenhada para uma casa de jornais: firme, compacta e com algarismos tabulares, carrega o texto, os rótulos e as tabelas. As duas são fontes variáveis embutidas em base64, com subconjuntos latin e latin-ext (SIL OFL 1.1, ver `fonts/OFL.txt`). Não há mono: a sans com `tnum` alinha as colunas de dados.
 
 ### Hierarchy
-- **Story-title** (Fraunces 400, 3.5rem; 2.5rem até 760px; entrelinha 1; -0.03em; `opsz` 144; até 22ch): o título da matéria em Calendário, Projeto, Prova, Ponderadas e Turma (o código da turma).
-- **Headline** (Fraunces 400, `opsz` 144): a frase-manchete de Notas (2.875rem; 2.125rem até 760px) e de Faltas (3.125rem; 2.25rem até 760px; com pesos mistos, 2.375rem e 1.75rem). Os números da frase vão em 650; em Notas, só a nota necessária, e a data da prova fica no peso da frase.
-- **Figure** (Fraunces 400, 2.5rem a 3.25rem, `opsz` 144): os valores de Total acumulado e Média até o momento, e a % de faltas.
-- **Title** (Fraunces 400, 1.625rem, `opsz` 72): nome de sprint, título de artefato e de ponderada, o encontro do "Hoje" (1.75rem), os pontos da ponderada (500, 1.75rem), a média projetada no simulador (500).
-- **Section** (Fraunces 500, 1.25rem, `opsz` 36): título de bloco (Resumo do módulo, Progresso por categoria, Simulação da nota final, Atividades avaliativas, Presença por dia, Disciplinas e professores) e a marca "Adalove" no cabeçalho (600, 1.625rem, `opsz` 144).
+- **Story-title** (Bodoni Moda 400, 3.5rem; 2.5rem até 760px; entrelinha 1; -0.03em; até 22ch): o título da matéria. Em Projeto e Ponderadas é a contagem ("21 artefatos em 5 sprints", "12 ponderadas em 8 semanas"); em Prova, "Prova"; em Turma, o código da turma. No Calendário é o encontro de hoje ou o próximo (3rem; 2rem até 760px; até 28ch).
+- **Headline** (Bodoni Moda 400): a frase-manchete de Notas (2.875rem; 2.125rem até 760px) e de Faltas (3.125rem; 2.25rem até 760px; com pesos mistos, 2.375rem e 1.75rem). Os números da frase vão em 650; em Notas, só a nota necessária, e a data da prova fica no peso da frase.
+- **Figure** (Bodoni Moda 400, 2.5rem a 3.25rem): os valores de Total acumulado e Média até o momento, e a % de faltas.
+- **Title** (Bodoni Moda 400, 1.625rem): nome de sprint, título de artefato e de ponderada, os pontos da ponderada (500, 1.75rem), a média projetada no simulador (500).
+- **Section** (Bodoni Moda 500, 1.25rem): título de bloco (Resumo do módulo, Progresso por categoria, Simulação da nota final, Atividades avaliativas, Presença por dia, Disciplinas e professores) e a marca "Adalove" no cabeçalho (600, 1.625rem).
 - **Dek** (Schibsted 400, 1.0625rem, muted): a linha fina sob o título e a linha que acompanha a manchete ("em 2 dias").
 - **Body** (Schibsted 400, 0.9375rem, 1.5): texto corrente, abas, itens de navegação, encontros. Texto rico da Adalove com medida de 70ch.
 - **Meta / Label** (Schibsted 400–600, 0.8125rem): metadados, rótulos de campo, cabeçalhos de coluna (0.75rem), rodapé.
 - **Tag** (Schibsted 700, 0.75rem, 0.03em): siglas de disciplina.
 - **Data** (Schibsted com `tnum` e `lnum`): datas, pesos, contagens, semanas e o código da turma em colunas. Valores únicos com vírgula decimal (campos de nota, o "/ 5,80 avaliados") ficam com algarismos proporcionais, porque o `tnum` dá à vírgula a largura de um algarismo.
-- **Letras da chamada** (Fraunces 400–800, 0.9375rem, `opsz` 18): P em tinta 400, F em vermelho 800, traço em muted.
+- **Letras da chamada** (Bodoni Moda 400–800, 0.9375rem): P em tinta 400, F em vermelho 800, traço em muted.
 
 ### Named Rules
-**A Regra da Manchete Numérica.** Toda matéria de decisão abre com uma frase em Fraunces em que o número é o protagonista: mais pesado que as palavras em volta, em tinta, vermelho só quando é risco.
+**A Regra da Manchete Numérica.** Toda matéria de decisão abre com uma frase em Bodoni Moda em que o número é o protagonista: mais pesado que as palavras em volta, em tinta, vermelho só quando é risco.
 
-**A Regra das Duas Vozes.** Fraunces fala (títulos, manchetes, números grandes, nomes); Schibsted informa (texto, rótulos, tabelas, controles). Controles e rótulos nunca vão em Fraunces.
+**A Regra das Duas Vozes.** Bodoni Moda fala (títulos, manchetes, números grandes, nomes); Schibsted informa (texto, rótulos, tabelas, controles). Controles e rótulos nunca vão em Bodoni Moda.
 
 **A Regra da Caixa de Frase.** Títulos e rótulos em caixa de frase. Nada de rótulo em caixa alta espaçada nem de sobretítulo (kicker) acima do título; siglas de disciplina são abreviações, não rótulos.
 
@@ -261,8 +256,8 @@ Toda aba começa com a abertura da matéria: 2.25rem acima, título, linha fina 
 
 Esqueletos:
 - **Índice + fio + matéria** (Projeto, Prova, Ponderadas): coluna de 200px fixa ao rolar, um fio vertical de 1px e a matéria, com 2.25rem de cada lado do fio. No Calendário a coluna é de 340px e leva o "Hoje" e o Resumo do módulo.
-- **Matéria + box lateral** (Notas): manchete, os dois números, o progresso e o simulador à esquerda; a tabela de atividades num box de 400–500px, fixo ao rolar, com 2.5rem de vão.
-- **Coluna de manchete + folha** (Faltas): a frase e a % numa coluna de 340–460px, fixa ao rolar, e a folha de chamada ocupando o resto, com 3.5rem de vão.
+- **Matéria + box lateral** (Notas): manchete, os dois números, o progresso e o simulador à esquerda; um fio vertical; a tabela de atividades num box de 400–500px, fixo ao rolar, com 2.25rem de cada lado do fio.
+- **Coluna de manchete + folha** (Faltas): uma coluna de 340–460px com a altura da folha de chamada: a frase no topo, na altura do fio duplo da folha, e a % com a régua e a nota do dia completo embaixo, na altura do fio de fechamento. Um fio vertical separa a coluna da folha. A folha rola por dentro quando passa de uma tela.
 - **Expediente** (Turma): o código da turma como título e a descrição do módulo como linha fina; a ficha da turma numa coluna, um fio vertical e as disciplinas em grade de colunas de no mínimo 230px.
 
 Ritmo: 0.85rem dentro do bloco, 1.75rem entre blocos, 2.25rem entre sprints e matérias.
@@ -285,10 +280,10 @@ Formas de impressão: retas. Canto de 2px em campos, botões, itens de navegaç�
 ## Components
 
 ### Cabeçalho (cabeça do jornal)
-- **Marca:** "Adalove" em Fraunces 600, `opsz` 144.
+- **Marca:** "Adalove" em Bodoni Moda 600.
 - **Seções (abas):** palavras em muted, 0.9375rem/500; a ativa em tinta, sem mudar de peso (nada pula de largura). Sob a ativa, o fio âmbar de 3px que desliza entre as seções.
 - **Régua de semanas:** "Semana N de 10" ao lado de dez traços de 7×2px: passados em tinta, futuros em rule-mid, a semana atual em âmbar e mais alta (6px).
-- **Seletor de turma:** campo em `field` com borda rule-mid.
+- **Seletor de turma:** campo em `field` com borda rule-mid e chevron em tinta, tão largo quanto o código escolhido (o código aparece inteiro, também no celular).
 - **Fio duplo** de 4px sob tudo.
 
 ### Abertura da matéria
@@ -298,12 +293,13 @@ Título em story-title, linha fina em dek (escondida quando não há dado), fio 
 Palavras sobre um fio fino; a ativa em tinta com um sublinhado âmbar de 2px que cobre o fio (filtro da Prova, opções do simulador). As letras de participação (A–E) em 600.
 
 ### Botões
-- **Secundário** (copiar, restaurar, descartar): palavra numa caixa de 1px rule-mid, sem fundo, canto de 2px. Hover: borda em tinta e papel prensado. Copiado: texto e borda em âmbar.
+- **Secundário** (copiar, restaurar, descartar; em Projeto e Ponderadas o Copiar segue o título, dentro da coluna de texto): palavra numa caixa de 1px rule-mid, sem fundo, canto de 2px. Hover: borda em tinta e papel prensado. Copiado: texto e borda em âmbar.
 - **Link de ação** (exportar, ver tudo): texto sublinhado. Exportar: sublinhado rule-mid que vira âmbar no hover, com ícone SVG de 14px. Ver tudo: sublinhado âmbar de 2px.
 - **Desfazer nota:** quadrado de 1.5rem com borda e ícone; hover em âmbar.
 - **Pressão:** todo elemento pressionável encolhe para `scale(0.97)` em 140ms.
 
 ### Campos e seletores
+- **Seletores:** sem o widget do sistema (`appearance: none`), com um chevron SVG em tinta (`--chevron`, um por edição).
 - **Estilo:** fundo `field`, borda de 1px rule-mid, canto de 2px. Hover (só com ponteiro fino): borda em tinta.
 - **Foco:** borda âmbar e anel de 2px âmbar, só no foco por teclado.
 - **Editado:** a nota que a estudante mudou ganha borda âmbar e fundo de marca-texto, e o selo "Simulada · original: …" em âmbar.
@@ -316,7 +312,9 @@ Sigla em tinta 700, 0.75rem, com o quadradinho na cor da disciplina; o nome comp
 Rótulo em muted 600 sobre fio de tinta; itens em muted 0.9375rem com o ponto da disciplina quando houver. Hover: papel prensado. Ativo: tinta sob o marca-texto. No celular vira uma fileira.
 
 ### Hoje
-O título "Hoje" sob o marca-texto ("Próximo encontro" fica sem), a data à direita, um fio de tinta; a tag e o título do encontro em Fraunces 1.75rem; os autoestudos como links; os livros num detalhe com "+"/"−".
+A manchete do Calendário é o próprio encontro (de hoje ou o próximo), com a linha de meta embaixo: sigla com quadradinho, sprint e data ("NEG Sprint 5 · qua · 09 dez"). Sem o encontro, o título volta a "Calendário". Nenhum sobretítulo acima do título.
+
+Na coluna lateral, o cartão "Hoje" (o rótulo sob o marca-texto; "Próximo encontro" fica sem), a data à direita e um fio de tinta; embaixo, os autoestudos do encontro como links e os livros num detalhe com "+"/"−".
 
 ### Os números de Notas
 Total acumulado e Média até o momento lado a lado, cada um com o rótulo em cima e o número em figure, separados por um fio vertical fino; no celular sempre lado a lado, com o sufixo quebrando sob o número.
@@ -325,10 +323,12 @@ Total acumulado e Média até o momento lado a lado, cada um com o rótulo em ci
 Uma barra de tinta de 9px sobre uma linha de base de 1px em rule-mid. Rótulo à esquerda, valor tabular em muted à direita.
 
 ### Folha de chamada (assinatura)
-Box com fio duplo em cima e fio simples embaixo. Semanas × dias úteis em células regradas; cada dia mostra a data e uma letra em Fraunces por check-in. Hoje sob o marca-texto. Dias futuros em muted.
+Box com fio duplo em cima e fio simples embaixo. Semanas × dias úteis em células regradas; cada dia mostra a data e uma letra em Bodoni Moda por check-in. Hoje sob o marca-texto. Dias futuros em muted.
 
 ### Régua de faltas
-A % em Fraunces 3.25rem com "de faltas, com limite de 20%" ao lado; abaixo, uma escala de 0 a 25% com uma marca por ponto (maiores a cada 5%), a barra de valor em tinta e o limite de 20% como traço vermelho de 2px com o rótulo em vermelho. Perto ou acima do limite, a barra e a % ficam vermelhas.
+Abaixo da régua, em muted 0.8125rem, o que é um dia completo ("Dia completo = faltar todas as chamadas de um encontro (6h)."), quando a manchete conta dias. A parte dos dias na manchete não tem sublinhado nem tooltip.
+
+A % em Bodoni Moda 3.25rem com "de faltas, com limite de 20%" ao lado; abaixo, uma escala de 0 a 25% com uma marca por ponto (maiores a cada 5%), a barra de valor em tinta e o limite de 20% como traço vermelho de 2px com o rótulo em vermelho. Perto ou acima do limite, a barra e a % ficam vermelhas.
 
 ### Estado vazio
 Texto em muted centralizado com ícone SVG em rule-mid; a versão compacta é uma linha à esquerda; o erro de renderização em vermelho.
@@ -344,8 +344,8 @@ Texto em muted centralizado com ícone SVG em rule-mid; a versão compacta é um
 ## Do's and Don'ts
 
 ### Do:
-- **Do** abrir toda aba como uma matéria: título em Fraunces `opsz` 144, linha fina curta e factual, fio de tinta.
-- **Do** fazer do número a manchete: Fraunces, mais pesado que a frase, em tinta.
+- **Do** abrir toda aba como uma matéria: título em Bodoni Moda que dá a notícia (o encontro, a contagem), linha fina curta e factual, fio de tinta.
+- **Do** fazer do número a manchete: Bodoni Moda, mais pesado que a frase, em tinta.
 - **Do** separar matérias, blocos e colunas com fios de tinta e espaço.
 - **Do** reservar o âmbar para agora, seleção, foco e o que a estudante editou.
 - **Do** reservar o vermelho para falta, risco e erro, sempre com letra ou texto ao lado.
@@ -355,7 +355,7 @@ Texto em muted centralizado com ícone SVG em rule-mid; a versão compacta é um
 
 ### Don't:
 - **Don't** usar card com fundo, borda em volta ou sombra para separar conteúdo.
-- **Don't** pôr sobretítulo (kicker) acima de um título nem rótulo em caixa alta espaçada.
+- **Don't** pôr sobretítulo (kicker) acima de um título, nem a sigla de disciplina; nem rótulo em caixa alta espaçada.
 - **Don't** colorir títulos, categorias de nota ou texto corrido com o âmbar ou com cor de disciplina.
 - **Don't** usar faixa lateral colorida, pílula preenchida ou texto colorido para marcar disciplina.
 - **Don't** voltar com fonte mono para dar "cara de dado"; a sans tabular já alinha.

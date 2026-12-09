@@ -21,7 +21,7 @@ O Adalove CLI busca os dados da plataforma acadêmica Adalove pela API (com a se
 ## Operating Context
 
 - **Geração:** roda localmente (`adalove` → Abrir Dashboard).
-- **Arquivo:** um único HTML autocontido, com CSS e JS embutidos e as fontes (Fraunces e Schibsted Grotesk) em base64.
+- **Arquivo:** um único HTML autocontido, com CSS e JS embutidos e as fontes (Bodoni Moda e Schibsted Grotesk) em base64.
 - **Leitura:** no navegador, no notebook e no celular, nos temas claro e escuro (segue `prefers-color-scheme`).
 - **Exportação:** cada aba exporta Markdown para levar ao Notion, Obsidian etc.
 

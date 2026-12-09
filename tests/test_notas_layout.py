@@ -348,7 +348,7 @@ def test_headline_says_the_needed_grade_with_the_exam_date(tmp_path, browser):
     assert first.get_attribute("id") == "notas-headline"
     nums = headline.locator(".num")
     assert nums.all_inner_texts() == ["5,75", "sex 11 dez"]
-    assert all("Fraunces" in nums.nth(i).evaluate("e => getComputedStyle(e).fontFamily") for i in range(nums.count()))
+    assert all("Bodoni Moda" in nums.nth(i).evaluate("e => getComputedStyle(e).fontFamily") for i in range(nums.count()))
     assert all("lining-nums" in nums.nth(i).evaluate("e => getComputedStyle(e).fontVariantNumeric")
                for i in range(nums.count()))
     weight = lambda loc: int(loc.evaluate("e => getComputedStyle(e).fontWeight"))

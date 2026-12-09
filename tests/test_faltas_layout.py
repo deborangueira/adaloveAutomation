@@ -90,14 +90,17 @@ def test_uniform_weights_headline_and_ruler(tmp_path, browser):
     # The number is the news: set in the display serif, heavier than the sentence, in ink (not the
     # amber accent, not red while there are check-ins left).
     number = budget.locator(".budget-number")
-    assert "Fraunces" in number.evaluate("e => getComputedStyle(e).fontFamily")
+    assert "Bodoni Moda" in number.evaluate("e => getComputedStyle(e).fontFamily")
     assert int(number.evaluate("e => getComputedStyle(e).fontWeight")) > int(
         _headline(page).evaluate("e => getComputedStyle(e).fontWeight"))
     assert number.evaluate("e => getComputedStyle(e).color") == _headline(page).evaluate("e => getComputedStyle(e).color")
     assert "is-risk" not in budget.get_attribute("class")
     days = budget.locator(".budget-days")
     assert days.inner_text() == "ou 1 dia completo"
-    assert "(6h)" in days.get_attribute("title")
+    # What a dia completo is: visible text by the ruler, not a hover-only tooltip.
+    note = _metric(page, "percentual").locator(".faltas-day-note")
+    assert note.is_visible() and "(6h)" in note.inner_text()
+    assert days.get_attribute("title") is None
     assert page.locator(".day-block, .day-blocks, svg.gauge").count() == 0  # no decoration left
 
     ruler = _metric(page, "percentual").locator(".ruler")
@@ -169,7 +172,10 @@ def test_mixed_weights_options_and_days_read_without_double_ou(tmp_path, browser
     assert budget.locator(".budget-or").count() == 1
     days = budget.locator(".budget-days")
     assert days.inner_text() == "o equivalente a 1 dia completo"
-    assert "(4h)" in days.get_attribute("title")
+    # What a dia completo is: visible text by the ruler, not a hover-only tooltip.
+    note = _metric(page, "percentual").locator(".faltas-day-note")
+    assert note.is_visible() and "(4h)" in note.inner_text()
+    assert days.get_attribute("title") is None
     assert errors == []
 
 

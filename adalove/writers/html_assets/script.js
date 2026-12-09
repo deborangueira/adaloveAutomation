@@ -148,6 +148,13 @@ const numEl = (cls, text) => numText(el('span', cls), text);
 const countText = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // The linha fina under a story's title: one short factual line, or nothing.
+// A story whose news is a count: the count becomes the title (the tab
+// already names the section).
+function setStoryTitle(id, text) {
+  const node = document.getElementById(id);
+  if (node && text) node.textContent = text;
+}
+
 function setDek(id, text) {
   const dek = document.getElementById(id);
   if (!dek || !text) return;
@@ -420,6 +427,25 @@ safeRender(null, function renderTurmaSwitcher() {
   });
 
   container.appendChild(select);
+
+  // The select is as wide as its chosen code, not its longest option, so
+  // the code always shows in full (the header has room for one code).
+  function fitToChoice() {
+    const opt = select.selectedOptions[0];
+    if (!opt) return;
+    const cs = getComputedStyle(select);
+    const probe = el('span', null, opt.textContent);
+    probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    document.body.appendChild(probe);
+    const text = probe.getBoundingClientRect().width;
+    probe.remove();
+    const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
+      + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    // + a few px: the select keeps a small inner inset of its own.
+    select.style.width = `${Math.ceil(text + pad + 10)}px`;
+  }
+  fitToChoice();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitToChoice);
 });
 
 
@@ -557,17 +583,31 @@ safeRender('calendario', function renderResumo() {
   }
 });
 
-// The Calendário's linha fina: the sprint running now (or, between sprints,
-// the next one) with its first and last encontro.
-safeRender('calendario', function renderCalendarioDek() {
-  const dated = DATA.sprints
-    .map(s => ({ s, dates: s.encontros.map(e => e.date).filter(d => parseBrDate(d)).sort((a, b) => dateKey(a).localeCompare(dateKey(b))) }))
-    .filter(x => x.dates.length);
-  const current = dated.find(x => dateKey(x.dates[0]) <= TODAY_KEY && TODAY_KEY <= dateKey(x.dates[x.dates.length - 1]))
-    || dated.find(x => dateKey(x.dates[0]) > TODAY_KEY);
-  if (!current) return;
-  const first = current.dates[0], last = current.dates[current.dates.length - 1];
-  setDek('calendario-dek', `Sprint ${current.s.number} · ${first === last ? shortDate(first) : `${shortDate(first)} – ${shortDate(last)}`}`);
+// The Calendário's headline is the news, not the section's name: today's
+// encontro (or the next one) set as the story title, and under it a meta
+// line with its sigla, its sprint and its date. With no encontro left the
+// title stays "Calendário" and the line names the last sprint's dates.
+safeRender('calendario', function renderCalendarioHead() {
+  const title = document.getElementById('calendario-title');
+  const today = ALL_ENCONTROS.find(e => e.date === TODAY_STR);
+  const encontro = today || MODULE.next;
+  const sprintOf = date => DATA.sprints.find(s => s.encontros.some(e => e.date === date));
+  if (encontro && encontro.title) {
+    title.textContent = encontro.title;
+    title.classList.add('is-news');
+    const dek = document.getElementById('calendario-dek');
+    if (encontro.label) dek.appendChild(tag(encontro.label, encontro.subject));
+    const sprint = sprintOf(encontro.date);
+    const parts = [sprint ? `Sprint ${sprint.number}` : null, friendlyDate(encontro.date)].filter(Boolean);
+    dek.appendChild(el('span', null, parts.join(' · ')));
+    dek.hidden = false;
+    return;
+  }
+  const dated = DATA.sprints.filter(s => s.encontros.length);
+  const last = dated[dated.length - 1];
+  if (!last) return;
+  const a = last.encontros[0].date, b = last.encontros[last.encontros.length - 1].date;
+  setDek('calendario-dek', `Sprint ${last.number} · ${a === b ? shortDate(a) : `${shortDate(a)} – ${shortDate(b)}`}`);
 });
 
 // ── Card de Hoje (Calendário) ──────────────────────────────────────────
@@ -602,14 +642,11 @@ safeRender('calendario', function renderHojeCard() {
   head.appendChild(el('span', 'hoje-date-muted', friendlyDate(encontro.date)));
   card.appendChild(head);
 
-  if (encontro.label || encontro.title) {
+  // The encontro itself is the Calendário's headline; the card keeps what
+  // to study for it. An encontro with no title still names itself here.
+  if (!encontro.title && encontro.label) {
     const row = el('div', 'hoje-encontro-row');
-    if (encontro.label) row.appendChild(tag(encontro.label, encontro.subject));
-    if (encontro.title) {
-      const subtitle = el('span', 'hoje-encontro-title', encontro.title);
-      subtitle.title = encontro.title;
-      row.appendChild(subtitle);
-    }
+    row.appendChild(tag(encontro.label, encontro.subject));
     card.appendChild(row);
   }
 
@@ -675,9 +712,7 @@ safeRender('calendario', function renderSprints() {
       dateSpan.title = item.date;
       li.appendChild(dateSpan);
       if (item.label) li.appendChild(tag(item.label, item.subject));
-      const titleSpan = el('span', 'title', item.title);
-      titleSpan.title = item.title;
-      li.appendChild(titleSpan);
+      li.appendChild(el('span', 'title', item.title));
       list.appendChild(li);
     });
     section.appendChild(list);
@@ -701,7 +736,7 @@ safeRender('projeto', function renderProjeto() {
   }
 
   const artifacts = DATA.projeto.reduce((n, s) => n + s.artifacts.length, 0);
-  setDek('projeto-dek', `${countText(DATA.projeto.length, 'sprint', 'sprints')} · ${countText(artifacts, 'artefato', 'artefatos')}`);
+  setStoryTitle('projeto-title', `${countText(artifacts, 'artefato', 'artefatos')} em ${countText(DATA.projeto.length, 'sprint', 'sprints')}`);
 
   navList(navRoot, DATA.projeto, {
     label: 'Sprints do projeto',
@@ -816,7 +851,7 @@ safeRender('ponderadas', function renderPonderadas() {
   }
 
   const count = DATA.ponderadas.reduce((n, w) => n + w.items.length, 0);
-  setDek('ponderadas-dek', `${countText(count, 'ponderada', 'ponderadas')} em ${countText(DATA.ponderadas.length, 'semana', 'semanas')}`);
+  setStoryTitle('ponderadas-title', `${countText(count, 'ponderada', 'ponderadas')} em ${countText(DATA.ponderadas.length, 'semana', 'semanas')}`);
 
   navList(navRoot, DATA.ponderadas, {
     label: 'Semanas',
@@ -1735,8 +1770,6 @@ function budgetBlock(b, s) {
     } else {
       daysEl.appendChild(document.createTextNode(words));
     }
-    const size = s.hasHours ? fmtHours(b.fullDayHours) : plural(b.fullDayHours, 'chamada', 'chamadas');
-    daysEl.title = `Dia completo = faltar todas as chamadas de um encontro (${size})`;
     add(daysEl);
   }
   add('.');
@@ -1806,6 +1839,11 @@ function rulerBlock(s, b) {
     : over ? 'Limite de faltas atingido'
     : fromApi ? null : 'Calculado pelas chamadas';
   if (detail) block.appendChild(el('p', `ruler-detail${over ? ' is-over' : ''}`, detail));
+  // The headline counts dias completos; what one is goes here, in words.
+  if (b && b.remainingHours > 0 && b.remainingFullDays !== null && b.remainingFullDays !== undefined) {
+    const size = s.hasHours ? fmtHours(b.fullDayHours) : plural(b.fullDayHours, 'chamada', 'chamadas');
+    block.appendChild(el('p', 'faltas-day-note', `Dia completo = faltar todas as chamadas de um encontro (${size}).`));
+  }
   if (b && b.divergent) {
     const text = `Pelas chamadas: ${fmtPercent(b.localPercentage)}; a Adalove informa ${fmtPercent(b.apiPercentage)}. Confira na Adalove.`;
     block.appendChild(el('p', 'faltas-warning', text));
