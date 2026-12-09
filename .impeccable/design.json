@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T13:36:29+00:00",
+  "title": "Design System: Adalove",
+  "extensions": {
+    "colorMeta": {
+      "page": {
+        "role": "neutral",
+        "displayName": "Folha Fria",
+        "canonical": "oklch(97.8% 0.005 258)",
+        "tonalRamp": [
+          "oklch(15% 0.000 258)",
+          "oklch(26% 0.001 258)",
+          "oklch(38% 0.002 258)",
+          "oklch(49% 0.002 258)",
+          "oklch(61% 0.003 258)",
+          "oklch(72% 0.003 258)",
+          "oklch(84% 0.004 258)",
+          "oklch(95% 0.002 258)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Papel Sombreado",
+        "canonical": "oklch(96.6% 0.006 255)",
+        "tonalRamp": [
+          "oklch(15% 0.000 255)",
+          "oklch(26% 0.001 255)",
+          "oklch(38% 0.002 255)",
+          "oklch(49% 0.003 255)",
+          "oklch(61% 0.004 255)",
+          "oklch(72% 0.005 255)",
+          "oklch(84% 0.005 255)",
+          "oklch(95% 0.002 255)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta Azul-Preta",
+        "canonical": "oklch(25.0% 0.051 262)",
+        "tonalRamp": [
+          "oklch(15% 0.018 262)",
+          "oklch(26% 0.050 262)",
+          "oklch(38% 0.044 262)",
+          "oklch(49% 0.037 262)",
+          "oklch(61% 0.031 262)",
+          "oklch(72% 0.024 262)",
+          "oklch(84% 0.018 262)",
+          "oklch(95% 0.005 262)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Tinta Esmaecida",
+        "canonical": "oklch(48.0% 0.035 262)",
+        "tonalRamp": [
+          "oklch(15% 0.009 262)",
+          "oklch(26% 0.027 262)",
+          "oklch(38% 0.031 262)",
+          "oklch(49% 0.035 262)",
+          "oklch(61% 0.030 262)",
+          "oklch(72% 0.026 262)",
+          "oklch(84% 0.021 262)",
+          "oklch(95% 0.007 262)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Régua Fina",
+        "canonical": "oklch(89.3% 0.015 261)",
+        "tonalRamp": [
+          "oklch(15% 0.001 261)",
+          "oklch(26% 0.005 261)",
+          "oklch(38% 0.006 261)",
+          "oklch(49% 0.008 261)",
+          "oklch(61% 0.010 261)",
+          "oklch(72% 0.012 261)",
+          "oklch(84% 0.014 261)",
+          "oklch(95% 0.006 261)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Régua Forte",
+        "canonical": "oklch(78.0% 0.025 260)",
+        "tonalRamp": [
+          "oklch(15% 0.003 260)",
+          "oklch(26% 0.011 260)",
+          "oklch(38% 0.014 260)",
+          "oklch(49% 0.017 260)",
+          "oklch(61% 0.020 260)",
+          "oklch(72% 0.024 260)",
+          "oklch(84% 0.024 260)",
+          "oklch(95% 0.008 260)"
+        ]
+      },
+      "pen": {
+        "role": "primary",
+        "displayName": "Caneta Azul Esferográfica",
+        "canonical": "oklch(45.4% 0.198 264)",
+        "tonalRamp": [
+          "oklch(15% 0.052 264)",
+          "oklch(26% 0.156 264)",
+          "oklch(38% 0.181 264)",
+          "oklch(49% 0.189 264)",
+          "oklch(61% 0.164 264)",
+          "oklch(72% 0.139 264)",
+          "oklch(84% 0.114 264)",
+          "oklch(95% 0.036 264)"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Caneta Vermelha",
+        "canonical": "oklch(53.6% 0.192 29)",
+        "tonalRamp": [
+          "oklch(15% 0.044 29)",
+          "oklch(26% 0.134 29)",
+          "oklch(38% 0.158 29)",
+          "oklch(49% 0.182 29)",
+          "oklch(61% 0.176 29)",
+          "oklch(72% 0.152 29)",
+          "oklch(84% 0.128 29)",
+          "oklch(95% 0.041 29)"
+        ]
+      },
+      "subject-matematica": {
+        "role": "tertiary",
+        "displayName": "Matemática (MAT)",
+        "canonical": "oklch(57.5% 0.163 256)",
+        "tonalRamp": [
+          "oklch(15% 0.034 256)",
+          "oklch(26% 0.106 256)",
+          "oklch(38% 0.127 256)",
+          "oklch(49% 0.148 256)",
+          "oklch(61% 0.157 256)",
+          "oklch(72% 0.136 256)",
+          "oklch(84% 0.116 256)",
+          "oklch(95% 0.038 256)"
+        ]
+      },
+      "subject-ux": {
+        "role": "tertiary",
+        "displayName": "UX",
+        "canonical": "oklch(67.1% 0.175 41)",
+        "tonalRamp": [
+          "oklch(15% 0.029 41)",
+          "oklch(26% 0.096 41)",
+          "oklch(38% 0.118 41)",
+          "oklch(49% 0.140 41)",
+          "oklch(61% 0.163 41)",
+          "oklch(72% 0.165 41)",
+          "oklch(84% 0.143 41)",
+          "oklch(95% 0.048 41)"
+        ]
+      },
+      "subject-programacao": {
+        "role": "tertiary",
+        "displayName": "Programação (PROG)",
+        "canonical": "oklch(66.9% 0.141 162)",
+        "tonalRamp": [
+          "oklch(15% 0.024 162)",
+          "oklch(26% 0.077 162)",
+          "oklch(38% 0.095 162)",
+          "oklch(49% 0.113 162)",
+          "oklch(61% 0.131 162)",
+          "oklch(72% 0.133 162)",
+          "oklch(84% 0.115 162)",
+          "oklch(95% 0.039 162)"
+        ]
+      },
+      "subject-negocios": {
+        "role": "tertiary",
+        "displayName": "Negócios (NEG)",
+        "canonical": "oklch(76.4% 0.161 75)",
+        "tonalRamp": [
+          "oklch(15% 0.020 75)",
+          "oklch(26% 0.072 75)",
+          "oklch(38% 0.092 75)",
+          "oklch(49% 0.113 75)",
+          "oklch(61% 0.133 75)",
+          "oklch(72% 0.153 75)",
+          "oklch(84% 0.148 75)",
+          "oklch(95% 0.051 75)"
+        ]
+      },
+      "subject-lideranca": {
+        "role": "tertiary",
+        "displayName": "Liderança (LID)",
+        "canonical": "oklch(71.6% 0.141 357)",
+        "tonalRamp": [
+          "oklch(15% 0.021 357)",
+          "oklch(26% 0.070 357)",
+          "oklch(38% 0.088 357)",
+          "oklch(49% 0.106 357)",
+          "oklch(61% 0.124 357)",
+          "oklch(72% 0.140 357)",
+          "oklch(84% 0.122 357)",
+          "oklch(95% 0.042 357)"
+        ]
+      },
+      "subject-orientacao": {
+        "role": "tertiary",
+        "displayName": "Orientação (ORI)",
+        "canonical": "oklch(52.9% 0.180 142)",
+        "tonalRamp": [
+          "oklch(15% 0.042 142)",
+          "oklch(26% 0.127 142)",
+          "oklch(38% 0.150 142)",
+          "oklch(49% 0.173 142)",
+          "oklch(61% 0.164 142)",
+          "oklch(72% 0.141 142)",
+          "oklch(84% 0.118 142)",
+          "oklch(95% 0.038 142)"
+        ]
+      },
+      "grid": {
+        "role": "neutral",
+        "displayName": "Quadriculado"
+      },
+      "pen-tint": {
+        "role": "primary",
+        "displayName": "Lavado de Caneta"
+      },
+      "pen-wash": {
+        "role": "primary",
+        "displayName": "Lavado de Seleção"
+      },
+      "red-tint": {
+        "role": "secondary",
+        "displayName": "Lavado Vermelho"
+      },
+      "page-night": {
+        "role": "neutral",
+        "displayName": "Folha Fria (noite)",
+        "darkOf": "page"
+      },
+      "paper-night": {
+        "role": "neutral",
+        "displayName": "Papel (noite)",
+        "darkOf": "paper"
+      },
+      "paper-2-night": {
+        "role": "neutral",
+        "displayName": "Papel Sombreado (noite)",
+        "darkOf": "paper-2"
+      },
+      "grid-night": {
+        "role": "neutral",
+        "displayName": "Quadriculado (noite)",
+        "darkOf": "grid"
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Tinta Azul-Preta (noite)",
+        "darkOf": "ink"
+      },
+      "muted-night": {
+        "role": "neutral",
+        "displayName": "Tinta Esmaecida (noite)",
+        "darkOf": "muted"
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "Régua Fina (noite)",
+        "darkOf": "rule"
+      },
+      "rule-strong-night": {
+        "role": "neutral",
+        "displayName": "Régua Forte (noite)",
+        "darkOf": "rule-strong"
+      },
+      "pen-night": {
+        "role": "primary",
+        "displayName": "Caneta Azul Esferográfica (noite)",
+        "darkOf": "pen"
+      },
+      "pen-tint-night": {
+        "role": "primary",
+        "displayName": "Lavado de Caneta (noite)",
+        "darkOf": "pen-tint"
+      },
+      "pen-wash-night": {
+        "role": "primary",
+        "displayName": "Lavado de Seleção (noite)",
+        "darkOf": "pen-wash"
+      },
+      "red-night": {
+        "role": "secondary",
+        "displayName": "Caneta Vermelha (noite)",
+        "darkOf": "red"
+      },
+      "red-tint-night": {
+        "role": "secondary",
+        "displayName": "Lavado Vermelho (noite)",
+        "darkOf": "red-tint"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Manchete",
+        "purpose": "A frase única de Notas e Faltas; 1.5rem até 760px."
+      },
+      "title-lg": {
+        "displayName": "Título grande",
+        "purpose": "Sprint, Hoje, marca."
+      },
+      "title": {
+        "displayName": "Título",
+        "purpose": "Título de bloco e de item."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Texto corrente e abas."
+      },
+      "body-sm": {
+        "displayName": "Corpo pequeno",
+        "purpose": "Listas de links, progresso, escolhas."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Metadados, rótulos de campo, cabeçalhos de coluna, rodapé."
+      },
+      "tag": {
+        "displayName": "Sigla",
+        "purpose": "Siglas de disciplina."
+      },
+      "data": {
+        "displayName": "Dado",
+        "purpose": "Datas, notas, pesos, horas, check-ins, contagens; herda o tamanho do contexto."
+      },
+      "data-lg": {
+        "displayName": "Dado grande",
+        "purpose": "Valores das métricas de Notas e leitura da régua de faltas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hairline-track",
+        "value": "inset 0 0 0 1px var(--rule)",
+        "purpose": "Contorno do trilho da barra de progresso; régua, não elevação. Não há sombras de elevação."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "160ms cubic-bezier(.2, .7, .3, 1)",
+        "purpose": "Única transição: cor, borda, fundo, largura de barra e o sublinhado das abas (scaleX). Vai a 0s em prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "1100px"
+      },
+      {
+        "name": "nav-row",
+        "value": "900px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "phone-table",
+        "value": "600px"
+      },
+      {
+        "name": "phone-sm",
+        "value": "480px"
+      }
+    ],
+    "layout": {
+      "maxWidth": "1280px",
+      "headerHeight": "56px",
+      "gridCell": "22px"
+    }
+  },
+  "components": [
+    {
+      "name": "Abas",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Abas do cabeçalho: palavras em muted; a ativa em ink 700 sublinhada à caneta azul.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\">Calendário</button><button class=\"ds-tab\">Projeto</button><button class=\"ds-tab is-active\">Notas</button><button class=\"ds-tab\">Faltas</button></div>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-tabs{display:flex;gap:.15rem;height:56px;background:var(--paper);border-bottom:1px solid var(--rule-strong);font-family:var(--font)} .ds-tab{position:relative;display:flex;align-items:center;border:none;background:transparent;color:var(--muted);padding:0 .7rem;font:500 .9375rem var(--font);cursor:pointer;transition:color var(--ease)} .ds-tab::after{content:'';position:absolute;left:.55rem;right:.55rem;bottom:9px;height:2px;border-radius:2px;background:var(--pen);transform:scaleX(0);transform-origin:left center;transition:transform var(--ease)} .ds-tab:hover{color:var(--ink)} .ds-tab.is-active{color:var(--ink);font-weight:700} .ds-tab.is-active::after{transform:scaleX(1)} .ds-tab:focus-visible{outline:2px solid var(--pen);outline-offset:-4px;border-radius:var(--radius)}"
+    },
+    {
+      "name": "Escolha",
+      "kind": "chip",
+      "refersTo": "choice",
+      "description": "Fileira de palavras sobre régua fina; a escolhida sublinhada à caneta (filtro da Prova, simulador).",
+      "html": "<div class=\"ds-choice\"><button class=\"is-active\">Instruções</button><button>Autoestudo</button><button>Links</button></div>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-choice{display:flex;gap:.2rem 1rem;border-bottom:1px solid var(--rule);font-family:var(--font)} .ds-choice button{position:relative;border:none;background:transparent;color:var(--muted);padding:.35rem 0 .5rem;font:500 .875rem var(--font);cursor:pointer;transition:color var(--ease)} .ds-choice button::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--pen);transform:scaleX(0);transform-origin:left center;transition:transform var(--ease)} .ds-choice button:hover{color:var(--ink)} .ds-choice button.is-active{color:var(--ink);font-weight:700} .ds-choice button.is-active::after{transform:scaleX(1)} .ds-choice button:focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:var(--radius)}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ação pequena: palavra numa caixa de régua forte.",
+      "html": "<button class=\"ds-btn\">Redefinir</button>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-btn{border:1px solid var(--rule-strong);background:var(--paper);color:var(--ink);border-radius:var(--radius);padding:.2rem .6rem;font:400 .8125rem/1.4 var(--font);cursor:pointer;transition:border-color var(--ease),background var(--ease)} .ds-btn:hover{border-color:var(--ink);background:var(--paper-2)} .ds-btn:focus-visible{outline:2px solid var(--pen);outline-offset:2px}"
+    },
+    {
+      "name": "Link de ação",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Exportar e ações de texto: sublinhado que vira caneta azul no hover.",
+      "html": "<button class=\"ds-link\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"M7 10l5 5 5-5\"/><path d=\"M5 21h14\"/></svg><span>Exportar dados desta aba (.md)</span></button>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-link{display:inline-flex;align-items:center;gap:.4rem;border:none;background:transparent;color:var(--muted);padding:.25rem 0;font:400 .8125rem var(--font);cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule-strong);text-decoration-thickness:1px;text-underline-offset:.25em;transition:color var(--ease),text-decoration-color var(--ease)} .ds-link:hover{color:var(--pen);text-decoration-color:currentColor} .ds-link:focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:var(--radius)}"
+    },
+    {
+      "name": "Campo numérico",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Papel, caixa de régua forte, valor em mono; azul quando editado, vermelho quando inválido.",
+      "html": "<div class=\"ds-fields\"><input class=\"ds-input\" value=\"7,50\"><input class=\"ds-input is-edited\" value=\"8,20\"><input class=\"ds-input is-invalid\" value=\"12\"></div>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-fields{display:flex;gap:.75rem} .ds-input{width:5.5rem;padding:.35rem .55rem;border-radius:var(--radius);border:1px solid var(--rule-strong);background:var(--paper);color:var(--ink);font:600 .9375rem var(--mono);font-variant-numeric:tabular-nums;transition:border-color var(--ease)} .ds-input:hover{border-color:var(--ink)} .ds-input:focus{border-color:var(--pen);outline:none} .ds-input:focus-visible{outline:2px solid var(--pen);outline-offset:1px} .ds-input.is-edited{border-color:var(--pen);background:var(--pen-tint);color:var(--pen)} .ds-input.is-invalid{border-color:var(--red);background:var(--red-tint);color:var(--red)}"
+    },
+    {
+      "name": "Tag de disciplina",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Sigla em ink com o quadradinho da cor da disciplina; nunca pílula.",
+      "html": "<span class=\"ds-tags\"><abbr class=\"ds-tag\" title=\"Programação\"><span class=\"ds-sw\" style=\"background:#1baf7a\"></span>PROG</abbr><abbr class=\"ds-tag\" title=\"UX\"><span class=\"ds-sw\" style=\"background:#eb6834\"></span>UX</abbr><abbr class=\"ds-tag\" title=\"Negócios\"><span class=\"ds-sw\" style=\"background:#eda100\"></span>NEG</abbr><abbr class=\"ds-tag\" title=\"Matemática\"><span class=\"ds-sw\" style=\"background:#2a78d6\"></span>MAT</abbr></span>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-tags{display:flex;gap:.9rem} .ds-tag{display:inline-flex;align-items:center;gap:.35rem;color:var(--ink);font:700 .75rem/1.2 var(--font);letter-spacing:.02em;text-decoration:none;white-space:nowrap} .ds-sw{width:.55rem;height:.55rem;border-radius:1px}"
+    },
+    {
+      "name": "Navegação lateral",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Lista de disciplinas/itens; o ativo em caneta azul sobre lavado azul.",
+      "html": "<nav class=\"ds-nav\"><p class=\"ds-nav-label\">Disciplinas</p><button class=\"ds-nav-item is-active\"><span class=\"ds-dot\" style=\"background:#1baf7a\"></span>Programação</button><button class=\"ds-nav-item\"><span class=\"ds-dot\" style=\"background:#eb6834\"></span>UX</button><button class=\"ds-nav-item\"><span class=\"ds-dot\" style=\"background:#2a78d6\"></span>Matemática</button></nav>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-nav{display:flex;flex-direction:column;width:200px;gap:1px;font-family:var(--font)} .ds-nav-label{margin:0 0 .5rem;padding-bottom:.45rem;border-bottom:1px solid var(--rule-strong);font:700 .9375rem var(--font);color:var(--ink)} .ds-nav-item{display:flex;align-items:center;gap:.5rem;text-align:left;border:none;background:transparent;color:var(--muted);padding:.45rem .55rem;font:400 .9rem var(--font);border-radius:var(--radius);cursor:pointer;transition:background var(--ease),color var(--ease)} .ds-nav-item:hover{background:var(--paper);color:var(--ink)} .ds-nav-item.is-active{background:var(--pen-tint);color:var(--pen);font-weight:700} .ds-nav-item:focus-visible{outline:2px solid var(--pen);outline-offset:2px} .ds-dot{width:.55rem;height:.55rem;border-radius:1px;flex:none}"
+    },
+    {
+      "name": "Régua de semanas",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Assinatura do cabeçalho: dez tiques, o de hoje em caneta azul.",
+      "html": "<span class=\"ds-wk\"><span class=\"ds-ruler\"><i class=\"p\"></i><i class=\"p\"></i><i class=\"p\"></i><i class=\"p\"></i><i class=\"p\"></i><i class=\"p\"></i><i class=\"p\"></i><i class=\"p\"></i><i class=\"n\"></i><i></i></span><b>Semana 9 de 10</b></span>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-wk{display:inline-flex;align-items:center;gap:.6rem;font:600 .8125rem var(--font);color:var(--ink)} .ds-ruler{display:inline-flex;align-items:flex-end;gap:4px;height:16px;padding-bottom:2px;border-bottom:1px solid var(--rule-strong)} .ds-ruler i{width:1.5px;height:7px;background:var(--rule-strong)} .ds-ruler i.p{background:var(--ink)} .ds-ruler i.n{width:3px;height:14px;border-radius:1px;background:var(--pen)}"
+    },
+    {
+      "name": "Folha de chamada",
+      "kind": "custom",
+      "refersTo": "today-mark",
+      "description": "Assinatura de Faltas: P em tinta, só o F em vermelho, hoje contornado à caneta.",
+      "html": "<div class=\"ds-cal\"><div class=\"ds-day\"><span class=\"d\">03 nov</span><span><b class=\"f\">F</b> <b class=\"f\">F</b> <b class=\"f\">F</b></span></div><div class=\"ds-day\"><span class=\"d\">04 nov</span><span><b>P</b> <b>P</b> <b>P</b></span></div><div class=\"ds-day is-today\"><span class=\"d\">09 dez</span><span><b class=\"x\">–</b> <b class=\"x\">–</b> <b class=\"x\">–</b></span></div></div>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-cal{display:grid;grid-template-columns:repeat(3,5.5rem);border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong);background:var(--paper);padding:.5rem} .ds-day{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.3rem .1rem;border:1.5px solid transparent;border-radius:var(--radius);font-family:var(--mono);font-variant-numeric:tabular-nums} .ds-day .d{font-size:.75rem;font-weight:600;color:var(--ink)} .ds-day b{font-size:.8125rem;font-weight:500;color:var(--ink)} .ds-day b.f{color:var(--red);font-weight:800} .ds-day b.x{color:var(--muted)} .ds-day.is-today{border-color:var(--pen);background:var(--pen-tint)} .ds-day.is-today .d{color:var(--pen);font-weight:700}"
+    },
+    {
+      "name": "Manchete da aba",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "A frase única de Notas/Faltas, com os números em mono.",
+      "html": "<h2 class=\"ds-head\">Você precisa de <span class=\"n\">4,90</span> na prova<span class=\"sub\">Prova do Módulo em 16 dez</span></h2>",
+      "css": ":host{--page:#f6f8fb;--paper:#fff;--paper-2:#f1f4f8;--ink:#14213a;--muted:#535e72;--rule:#d6dce6;--rule-strong:#aeb8c8;--pen:#1b47c2;--pen-tint:rgba(27,71,194,.08);--red:#c42a1f;--red-tint:rgba(196,42,31,.07);--font:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'Overpass Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:3px;--ease:160ms cubic-bezier(.2,.7,.3,1)} .ds-head{margin:0;max-width:34ch;font:700 1.875rem/1.22 var(--font);letter-spacing:-.018em;color:var(--ink);text-wrap:balance} .ds-head .n{font-family:var(--mono);font-weight:650;letter-spacing:-.04em} .ds-head .sub{display:block;margin-top:.45rem;font-size:.9375rem;font-weight:500;letter-spacing:0;color:var(--muted)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Caderno de Módulo",
+    "overview": "O dashboard é o caderno técnico da estudante: uma folha branca-fria com quadriculado finíssimo, escrita em tinta azul-preta, com a caneta azul esferográfica para marcar o agora e a caneta vermelha só para falta e risco. Não é um painel de cards: os blocos são escritos direto sobre a folha e separados por régua fina e espaço. A densidade é de caderno de engenharia, com muita informação por tela, alinhada em colunas, e números sempre em mono tabular.\n\nA hierarquia vem do peso e do tamanho, nunca da cor. A cor tem três papéis e só três: tinta (texto e dado), caneta azul (agora, seleção, foco, o que a estudante editou) e caneta vermelha (falta, risco, erro). As disciplinas entram como siglas escritas (PROG, UX, NEG, LID, MAT) com um quadradinho da sua cor ao lado; é o único lugar onde aparece cor categórica, além das barras de composição do Resumo do módulo.\n\nNo escuro é a mesma folha à noite: fundo grafite, tinta clara, azul e vermelho dessaturados, o quadriculado ainda mais tênue. O movimento se limita a transições de estado de 160ms; nada entra em cena coreografado.",
+    "keyCharacteristics": [
+      "Folha quadriculada (grade de 22px) só no fundo da página; os blocos não têm caixa.",
+      "Separação por régua fina (1px) e espaço, sem sombra e sem card.",
+      "Duas canetas: azul para o agora e a seleção, vermelha para falta e risco.",
+      "Overpass para tudo; Overpass Mono só para dado e medida.",
+      "Títulos em caixa normal com peso; siglas de disciplina com quadradinho de cor.",
+      "Claro e escuro pelo `prefers-color-scheme`, com os mesmos papéis."
+    ],
+    "rules": [
+      {
+        "name": "A Regra das Duas Canetas",
+        "body": "Só existem duas cores de sinal: azul para agora/seleção/foco e vermelho para falta/risco/erro. Categorias de nota (Ponderadas, Artefatos, Outras, Prova) são escritas em tinta, nunca coloridas.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Quadradinho",
+        "body": "Disciplina ganha cor só num quadrado de 0,55rem com canto de 1px ao lado da sigla. Nunca faixa lateral, nunca pílula, nunca texto colorido.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Vermelho Raro",
+        "body": "O vermelho só aparece quando há uma falta, um risco real ou um erro de entrada. Na folha de chamada, só o F é vermelho; o P fica em tinta.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Mono para Medida",
+        "body": "Overpass Mono só escreve dado e medida: datas, notas, pesos, horas, check-ins, contagens. Texto nunca vai em mono, e número nunca vai na sans.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra da Caixa Normal",
+        "body": "Títulos e rótulos em caixa de frase com peso. A hierarquia vem de peso (500 a 750) e tamanho, não de caixa alta espaçada. Siglas de disciplina são abreviações, não rótulos.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra da Vírgula Apertada",
+        "body": "A vírgula decimal dentro de um número mono é apertada (margem -0.2em) para que \"4,90\" leia como um número só.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra da Folha Única",
+        "body": "A grade só existe no fundo da página. Nenhum bloco desenha a própria grade nem a própria caixa; só as duas tabelas densas ganham uma faixa de papel.",
+        "section": "layout"
+      },
+      {
+        "name": "A Regra da Régua, Não da Sombra",
+        "body": "Um bloco começa com uma régua de 1px (rule-strong) e espaço. Se algo precisa se destacar, ele ganha peso, a caneta azul ou uma faixa de papel, nunca sombra.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** abrir cada bloco com uma régua de 1px rule-strong e 1rem de respiro, escrito direto sobre a folha.",
+      "**Do** reservar a caneta azul (pen) para agora, seleção, foco e o que a estudante editou.",
+      "**Do** reservar a caneta vermelha (red) para falta, risco e erro, e acompanhar a cor com letra ou texto (F, \"20%\", mensagem).",
+      "**Do** escrever todo dado e toda medida em Overpass Mono tabular, e todo texto em Overpass.",
+      "**Do** escrever disciplinas como sigla com o quadradinho de 0,55rem na cor fixa de `SUBJECT_COLORS`.",
+      "**Do** dar a cada aba de decisão uma frase-manchete de 1.875rem/700 com os números em mono.",
+      "**Do** limitar o movimento a transições de estado de 160ms com `cubic-bezier(.2, .7, .3, 1)`, zeradas em `prefers-reduced-motion`.",
+      "**Do** manter cada papel de cor nos dois temas, trocando só os valores para os `-night`."
+    ],
+    "donts": [
+      "**Don't** usar card com fundo, borda em volta e sombra para separar conteúdo; use régua e espaço.",
+      "**Don't** usar sombra de elevação em nenhum componente.",
+      "**Don't** colorir categorias de nota, títulos ou texto corrido com cor de disciplina ou com a caneta azul como decoração.",
+      "**Don't** usar faixa lateral colorida, pílula preenchida ou texto colorido para marcar disciplina.",
+      "**Don't** escrever títulos ou rótulos em caixa alta espaçada; a hierarquia vem do peso.",
+      "**Don't** usar gradiente como preenchimento ou decoração; `linear-gradient` só desenha as linhas da grade e as máscaras de esmaecimento de transbordo (abas no celular, texto recolhido).",
+      "**Don't** pôr a grade dentro de blocos nem usar fundo creme; a folha é branca-fria.",
+      "**Don't** pintar o P da chamada de verde nem de azul; só o F tem cor."
+    ]
+  }
+}
