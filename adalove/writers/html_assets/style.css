@@ -1073,15 +1073,14 @@ a.link-item:hover .link-item-title {
   display: none;
 }
 
-.hoje-books-summary::before {
-  content: '+';
-  margin-right: .35rem;
-  font-family: var(--mono);
-  text-decoration: none;
+.hoje-books-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
 }
 
-.hoje-books-details[open] .hoje-books-summary::before {
-  content: '−';
+.hoje-books-details[open] .disclosure-v {
+  display: none;
 }
 
 .hoje-books-summary:hover {
@@ -2069,6 +2068,8 @@ tr.is-edited .grade-input {
 }
 
 .budget-days {
+  /* "ou 4 dias completos" never splits across lines. */
+  white-space: nowrap;
   cursor: help;
   text-decoration: underline dotted var(--rule-strong);
   text-decoration-thickness: 1.5px;

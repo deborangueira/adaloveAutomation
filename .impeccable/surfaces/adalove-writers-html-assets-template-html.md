@@ -23,7 +23,7 @@ STORY: Ao abrir, a estudante lê o módulo como lê o próprio caderno: a semana
 
 FIRST VIEWPORT: O cabeçalho é uma linha de caderno: as abas como texto sublinhado à caneta azul na ativa, o "Semana 9 de 10" como régua de 10 tiques e o seletor de turma curto. Abaixo, o conteúdo da aba direto sobre a folha. Em Notas, a primeira linha é a frase "Você precisa de 4,90 na prova" em tamanho de manchete, com os números em mono. Em Faltas, a frase "Ainda dá para faltar 12 check-ins, ou 4 dias completos" e a folha de chamada P/F à direita, em tinta, com só o F em vermelho.
 
-FORM: Folha de caderno técnico (engineering pad), direção fixada pela usuária. seed: none (pinned): "Caderno de módulo", escolhido pela usuária em 2026-12-08 com a descrição "fundo de papel, texto quase preto, uma cor para o agora, vermelho só para falta/risco, disciplinas como siglas, tipografia de caderno técnico".
+FORM: Folha de caderno técnico (engineering pad), direção fixada pela usuária. seed: none (pinned): "Caderno de módulo", escolhido pela usuária em 2026-12-08 com a descrição "fundo de papel, texto quase preto, uma cor para o agora, vermelho só para falta/risco, disciplinas como siglas, tipografia de caderno técnico". Experiência da primeira superfície também fixada pela usuária: "Só o visual" para Calendário, Projeto, Prova, Ponderadas e Turma (sem mudar organização nem comportamento), e "Pode repensar também" para Notas e Faltas, onde ela encomendou as correções F4/F5 (manchete com a nota necessária e a data da prova) e F6/F14/F18 (frase de check-ins, régua 0–20%, folha de chamada só com F em vermelho) da crítica de 2026-12-08.
 
 Assinatura: o "F" de caneta vermelha na folha de chamada e a régua de semanas com o tique de hoje.
 

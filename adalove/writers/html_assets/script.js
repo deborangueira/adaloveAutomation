@@ -612,7 +612,8 @@ safeRender('calendario', function renderHojeCard() {
 
     const details = el("details", "hoje-books-details");
     const summary = el("summary", "hoje-books-summary");
-    summary.textContent = countLabel;
+    summary.appendChild(svgIcon(ICON_DISCLOSURE, 'disclosure-icon', 12));
+    summary.appendChild(document.createTextNode(countLabel));
     details.appendChild(summary);
     details.appendChild(linkList(books));
     card.appendChild(details);
