@@ -464,6 +464,10 @@
       "data": {
         "displayName": "Dado",
         "purpose": "Colunas com algarismos tabulares."
+      },
+      "faltas-headline": {
+        "displayName": "Manchete de Faltas",
+        "purpose": "\"Ainda dá para faltar 12 check-ins, ou 4 dias completos.\": Display 500, 1.75rem, números em 700."
       }
     },
     "shadows": [
@@ -540,6 +544,11 @@
         "name": "rules",
         "value": "transform, opacity, clip-path",
         "purpose": "Nada após tecla; reduced motion só opacidade; hover só com mouse."
+      },
+      {
+        "name": "simulation",
+        "value": "none",
+        "purpose": "Digitar no simulador de faltas não anima; o trecho simulado da régua muda direto."
       }
     ],
     "breakpoints": [
@@ -648,9 +657,17 @@
       "name": "Régua de faltas",
       "kind": "data",
       "refersTo": "absence-ruler",
-      "description": "A % grande e a cápsula 0–25% com o limite de 20% em vermelho.",
-      "html": "<div class=\"c\"><p><b>11%</b> de faltas, com limite de 20%</p><div class=\"t\"><span class=\"v\"></span><span class=\"lim\"></span></div></div>",
-      "css": ":host{--paper:#f2e9d3;--surface:#f9f4e7;--surface-2:#ebe1c8;--field:#fffcf4;--ink:#1c1a15;--muted:#655c4a;--rule:rgba(52,42,18,.09);--rule-mid:rgba(52,42,18,.24);--accent:#8a5500;--accent-bright:#d68f0d;--accent-wash:rgba(226,158,26,.22);--red:#b0261c;--red-tint:rgba(176,38,28,.08);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;--shadow:0 1px 1px rgba(80,60,20,.04),0 8px 24px -12px rgba(80,60,20,.14)} :host{display:block;background:var(--paper);padding:16px;font-family:var(--sans);color:var(--ink)} .c{padding:1.15rem 1.35rem;width:20rem;color:var(--muted)} p{margin:0 0 1rem;font-weight:500} b{font:700 2.5rem var(--display);letter-spacing:-.035em;color:var(--ink);margin-right:.35rem} .t{position:relative;height:8px;border-radius:4px;background:var(--surface-2)} .v{position:absolute;left:0;top:0;height:8px;width:44%;border-radius:4px;background:var(--ink)} .lim{position:absolute;left:80%;top:-5px;width:2px;height:18px;background:var(--red)}"
+      "description": "% de faltas e uma cápsula de 0 ao limite (20%) que termina no limite; trecho simulado hachurado depois da barra real.",
+      "html": "<div class=\"c\"><p><b>11%</b> de faltas</p><div class=\"t\"><span class=\"v\"></span><span class=\"s\"></span></div><div class=\"k\"><span>0%</span><span>5%</span><span>10%</span><span>15%</span><span class=\"l\">20%</span></div></div>",
+      "css": ":host{display:block;background:#f2e9d3;padding:16px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#1c1a15} .c{width:20rem;color:#655c4a} p{margin:0 0 1rem;font-weight:500} b{font:700 1.75rem -apple-system,system-ui,sans-serif;letter-spacing:-.035em;color:#1c1a15;margin-right:.3rem} .t{position:relative;height:8px;border-radius:4px;background:rgba(60,46,16,.08)} .v{position:absolute;left:0;top:0;height:8px;width:55%;border-radius:4px;background:#1c1a15} .s{position:absolute;left:55%;top:0;height:8px;width:11%;border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,rgba(28,26,21,.46) 0 2px,transparent 2px 5px)} .k{display:flex;justify-content:space-between;font-size:.75rem;margin-top:.3rem} .l{font-weight:700;color:#1c1a15}"
+    },
+    {
+      "name": "Simulação de faltas",
+      "kind": "container",
+      "refersTo": "grouped",
+      "description": "Superfície agrupada de Faltas: \"Check-ins que vou usar\" com stepper − / +, segmentado de peso quando os pesos são mistos, e as linhas Sobram, Dias completos que sobram e Faltas projetadas.",
+      "html": "<div class=\"g\"><b>Simulação de faltas</b><p>Check-ins que vou usar</p><div class=\"st\"><i>−</i><span>3</span><i>+</i></div><div class=\"r\"><span>Sobram</span><strong>9 check-ins</strong></div></div>",
+      "css": ":host{display:block;background:#f2e9d3;padding:16px;font-family:-apple-system,system-ui,sans-serif;color:#1c1a15} .g{background:#f8f2e4;border-radius:14px;padding:1.1rem 1.25rem;width:18rem} b{font-size:1.0625rem} p{margin:.8rem 0 .35rem;font-size:.8125rem;font-weight:600;color:#655c4a} .st{display:flex;gap:.4rem;align-items:center} i{font-style:normal;display:grid;place-items:center;width:2rem;height:2rem;border-radius:999px;background:rgba(60,46,16,.08);font-weight:600} .st span{width:4rem;text-align:center;background:#fffcf4;border-radius:8px;padding:.3rem 0} .r{display:flex;justify-content:space-between;margin-top:.9rem;font-size:.875rem;color:#655c4a} strong{color:#1c1a15;font-size:1.0625rem}"
     }
   ],
   "narrative": {
@@ -658,7 +675,7 @@
     "overview": "O dashboard como se a Apple o tivesse feito, num só plano de papel pólen com grão: conteúdo agrupado por espaço, alinhamento e recuo, cabeçalhos de seção pequenos, sem cartão por bloco. A navegação flutua como cápsula de vidro. Estilos de texto do sistema, três fundos, quatro labels, separadores translúcidos, um acento âmbar (também fundo da ação primária); vermelho só para falta e risco.",
     "keyCharacteristics": [
       "Um plano só: papel pólen com grão em SVG.",
-      "No máximo uma superfície agrupada por tela (o Simulador).",
+      "No máximo uma superfície agrupada por tela (os simuladores de Notas e de Faltas).",
       "Navegação em cápsula de vidro, sem fio, com scroll edge.",
       "Números no estilo Saúde e Fitness, sem moldura.",
       "Separadores recuados em listas; linhas alternadas em tabelas.",

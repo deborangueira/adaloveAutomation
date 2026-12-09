@@ -230,3 +230,44 @@ def absence_budget(
         "apiPercentage": api_percentage,
         "divergent": divergent,
     }
+
+
+def simulate_absences(
+    budget: dict,
+    used: int,
+    weight: float | None = None,
+    base_percentage: float | None = None,
+) -> dict:
+    """Faltas simulator: what is left after using `used` more check-ins.
+
+    Each check-in is one chamada. With uniform weights it weighs the
+    budget's `weight`; with mixed weights the student picks which weight the
+    check-ins have (`weight`, one of budget["weights"]; the lightest by
+    default). `used` is clamped to 0..the check-ins of that weight that
+    still fit. The projected % adds the simulated hours over the module's
+    total to `base_percentage` (the figure on the ruler: the API's when it
+    sent one), falling back to the budget's own percentage."""
+    weights = budget.get("weights") or []
+    w = budget.get("weight") or (weight if weight in weights else (min(weights) if weights else None))
+    remaining = budget.get("remainingHours") or 0.0
+    max_calls = math.floor(remaining / w + 1e-9) if w else 0
+    n = max(0, min(int(used), max_calls))
+    used_hours = n * w if w else 0.0
+    left = max(0.0, remaining - used_hours)
+    full_day = budget.get("fullDayHours")
+    base = base_percentage if base_percentage is not None else budget.get("localPercentage")
+    total = budget.get("totalHours") or 0.0
+    return {
+        "weight": w,
+        "used": n,
+        "maxCalls": max_calls,
+        "usedHours": used_hours,
+        "remainingHours": left,
+        "remainingCalls": math.floor(left / w + 1e-9) if w else 0,
+        "remainingByWeight": (
+            None if budget.get("weight")
+            else [{"weight": x, "calls": math.floor(left / x + 1e-9)} for x in sorted(weights)]
+        ),
+        "remainingFullDays": math.floor(left / full_day + 1e-9) if full_day else None,
+        "projectedPercentage": base + used_hours / total if base is not None and total else None,
+    }

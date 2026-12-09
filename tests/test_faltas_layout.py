@@ -1,5 +1,6 @@
 """Aba Faltas: a frase-manchete com os check-ins restantes (e quantos dias
-completos isso dá) e a régua de % de faltas de 0 a 25% com a marca de 20%;
+completos isso dá), a régua de % de faltas de 0 ao limite de 20% e o
+simulador de faltas;
 na lateral, a presença por dia num calendário semana × dia da semana, com
 uma letra por chamada (só o F em vermelho). Tudo vem do JSON do report
 (build_faltas / absence_budget)."""
@@ -63,20 +64,28 @@ def _marks_fit_their_cells(page):
     })""")
 
 
-# ── Número em destaque: check-ins restantes ──────────────────────────────
+# ── Manchete: check-ins restantes ────────────────────────────────────────
 
 def _headline(page):
-    """The lead figure's value line ("4 check-ins")."""
+    """The headline sentence ("Ainda dá para faltar 4 check-ins, ou …")."""
     return _metric(page, "restantes").locator(".faltas-headline")
 
 
 def _lead_text(page):
-    """Label, value and days line of the lead figure, one per line."""
-    m = _metric(page, "restantes")
-    parts = [m.locator(".lead-label").inner_text(), _headline(page).inner_text()]
-    if m.locator(".budget-days").count():
-        parts.append(m.locator(".budget-days").inner_text())
-    return " / ".join(parts)
+    """The headline as one line of text."""
+    return " ".join(_headline(page).inner_text().split())
+
+
+def _red(page):
+    """The palette's red (var(--red)) as a computed color."""
+    return page.evaluate("""() => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--red)';
+        document.body.appendChild(probe);
+        const c = getComputedStyle(probe).color;
+        probe.remove();
+        return c;
+    }""")
 
 
 def test_uniform_weights_headline_and_ruler(tmp_path, browser):
@@ -87,24 +96,25 @@ def test_uniform_weights_headline_and_ruler(tmp_path, browser):
     page, errors = _open(browser, path)
 
     sections = page.locator("#faltas-summary > section")
-    assert [sections.nth(i).get_attribute("data-metric") for i in range(sections.count())] == ["restantes", "percentual"]
-    a, b = sections.nth(0).bounding_box(), sections.nth(1).bounding_box()
-    assert b["y"] >= a["y"] + a["height"] - 1  # the figure first, the ruler below it
+    assert [sections.nth(i).get_attribute("data-metric") for i in range(sections.count())] == [
+        "restantes", "percentual", "simulacao"]
+    boxes = [sections.nth(i).bounding_box() for i in range(3)]
+    for a, b in zip(boxes, boxes[1:]):
+        assert b["y"] >= a["y"] + a["height"] - 1  # headline, then the ruler, then the simulator
     # Desktop: figure and ruler as a narrow column, the folha de chamada beside it taking the width.
     main, side = page.locator(".faltas-main").bounding_box(), page.locator(".faltas-sidebar").bounding_box()
     assert side["x"] >= main["x"] + main["width"] and side["width"] > main["width"]
 
     budget = _metric(page, "restantes")
-    assert _lead_text(page) == "Ainda dá para faltar / 4 check-ins / ou 1 dia completo"
+    assert _lead_text(page) == "Ainda dá para faltar 4 check-ins, ou 1 dia completo."
     assert budget.locator(".budget-number").inner_text() == "4"
-    # The number is the figure: the system display face, bold, larger and heavier than its label,
-    # in ink (not the amber accent, not red while there are check-ins left).
+    # One sentence in the system display face at a title size; the numbers heavier than the
+    # words, in ink (not the amber accent, not red while there are check-ins left).
     number = budget.locator(".budget-number")
-    label = budget.locator(".lead-label")
     assert "-apple-system" in number.evaluate("e => getComputedStyle(e).fontFamily")
     size = lambda loc: float(loc.evaluate("e => parseFloat(getComputedStyle(e).fontSize)"))
     weight = lambda loc: int(loc.evaluate("e => getComputedStyle(e).fontWeight"))
-    assert size(number) > 2 * size(label) and weight(number) > weight(label)
+    assert size(_headline(page)) >= 24 and weight(number) > weight(_headline(page))
     assert number.evaluate("e => getComputedStyle(e).color") == _headline(page).evaluate("e => getComputedStyle(e).color")
     assert "is-risk" not in budget.get_attribute("class")
     days = budget.locator(".budget-days")
@@ -116,15 +126,16 @@ def test_uniform_weights_headline_and_ruler(tmp_path, browser):
     assert ruler.get_attribute("role") == "img"
     assert ruler.get_attribute("aria-label") == "7% de faltas, limite de 20%"
     assert "ruler--ok" in ruler.get_attribute("class")
-    assert _metric(page, "percentual").locator(".ruler-reading").inner_text() == "7% de faltas, com limite de 20%"
+    assert _metric(page, "percentual").locator(".ruler-reading").inner_text() == "7% de faltas"
     assert _metric(page, "percentual").locator(".ruler-number").text_content() == "7%"
     assert ruler.locator(".ruler-limit-label").text_content() == "20%"
     assert ruler.locator(".ruler-value").count() == 1
-    # The value bar ends at 7/25 of the scale; the limit mark sits at 20/25.
+    # The scale ends at the limit: 0, 5, 10, 15, 20%; the value bar ends at 7/20 of it.
+    assert ruler.locator(".ruler-tick").all_text_contents() == ["0%", "5%", "10%", "15%", "20%"]
     track = ruler.locator(".ruler-track").bounding_box()
-    assert ruler.locator(".ruler-value").bounding_box()["width"] == pytest.approx(track["width"] * 0.28, abs=1.5)
-    limit = ruler.locator(".ruler-limit").bounding_box()
-    assert limit["x"] + limit["width"] / 2 == pytest.approx(track["x"] + track["width"] * 0.8, abs=1.5)
+    assert ruler.locator(".ruler-value").bounding_box()["width"] == pytest.approx(track["width"] * 0.35, abs=1.5)
+    # The limit label is red only near or past the limit.
+    assert ruler.locator(".ruler-limit-label").evaluate("e => getComputedStyle(e).color") != _red(page)
     assert _metric(page, "percentual").locator(".ruler-detail, .faltas-warning").count() == 0
 
     assert page.locator("#faltas-note").is_hidden()  # no abono
@@ -135,13 +146,13 @@ def test_full_days_plural_none_and_large_counts(tmp_path, browser):
     # 30 encontros × 6h = 180h → máx 36h → 18 check-ins = 6 dias completos.
     path = write_html_dashboard(encontros(30), section(), {}, tmp_path, student_status=STATUS)
     page, _ = _open(browser, path)
-    assert _lead_text(page) == "Ainda dá para faltar / 18 check-ins / ou 6 dias completos"
+    assert _lead_text(page) == "Ainda dá para faltar 18 check-ins, ou 6 dias completos."
     assert _metric(page, "restantes").locator(".budget-days").inner_text() == "ou 6 dias completos"
 
     # 2 encontros × 6h = 12h → máx 2h = 1 check-in: no full day.
     path = write_html_dashboard(encontros(2), section(), {}, tmp_path / "zero", student_status=STATUS)
     page, _ = _open(browser, path)
-    assert _lead_text(page) == "Ainda dá para faltar / 1 check-in / ou nenhum dia completo"
+    assert _lead_text(page) == "Ainda dá para faltar 1 check-in, ou nenhum dia completo."
     assert _metric(page, "restantes").locator(".budget-days").inner_text() == "ou nenhum dia completo"
 
     # Time left smaller than one chamada: no check-in left, written in red.
@@ -151,8 +162,7 @@ def test_full_days_plural_none_and_large_counts(tmp_path, browser):
     budget = _metric(page, "restantes")
     assert "is-risk" in budget.get_attribute("class")
     assert budget.locator(".budget-number").inner_text() == "0"
-    red = page.locator(".ruler-limit").evaluate("e => getComputedStyle(e).backgroundColor")
-    assert budget.locator(".budget-number").evaluate("e => getComputedStyle(e).color") == red
+    assert budget.locator(".budget-number").evaluate("e => getComputedStyle(e).color") == _red(page)
 
     # Many days: the figure just carries the numbers.
     data = _build_data(encontros(3), section(), {}, student_status=STATUS)
@@ -170,7 +180,7 @@ def test_mixed_weights_options_and_days_read_without_double_ou(tmp_path, browser
     page, errors = _open(browser, path)
     budget = _metric(page, "restantes")
     assert _lead_text(page) == (
-        "Ainda dá para faltar / 5 check-ins de 1h ou 2 de 2h / o equivalente a 1 dia completo"
+        "Ainda dá para faltar 5 check-ins de 1h ou 2 de 2h, o equivalente a 1 dia completo."
     )
     options = budget.locator(".budget-option")
     assert options.count() == 2
@@ -197,8 +207,11 @@ def test_ruler_tone_follows_the_limit(tmp_path, browser, pct, tone):
     assert ruler.locator(".ruler-value").count() == (0 if pct == 0 else 1)
     # Red pen only for risk: near or past the limit, never when it's fine.
     number = page.locator(".ruler-number").evaluate("e => getComputedStyle(e).color")
-    limit_red = page.locator(".ruler-limit").evaluate("e => getComputedStyle(e).backgroundColor")
-    assert (number == limit_red) == (tone != "ok")
+    assert (number == _red(page)) == (tone != "ok")
+    # Past the limit the bar is full (the scale ends at 20%).
+    if tone == "over":
+        track = ruler.locator(".ruler-track").bounding_box()
+        assert ruler.locator(".ruler-value").bounding_box()["width"] == pytest.approx(track["width"], abs=1)
     if tone == "over":
         assert "limite atingido" in ruler.get_attribute("aria-label")
         assert page.locator(".ruler-detail.is-over").inner_text() == "Limite de faltas atingido"
@@ -227,10 +240,11 @@ def test_over_the_limit_budget(tmp_path, browser):
     page, _ = _open(browser, path)
     budget = _metric(page, "restantes")
     assert "is-over" in budget.get_attribute("class")
-    assert _headline(page).inner_text() == "0 check-ins"
-    red = page.locator(".ruler-limit").evaluate("e => getComputedStyle(e).backgroundColor")
-    assert _headline(page).evaluate("e => getComputedStyle(e).color") == red
+    assert _lead_text(page) == "Você atingiu o limite de faltas."
+    assert _headline(page).evaluate("e => getComputedStyle(e).color") == _red(page)
     assert budget.locator(".budget-days").count() == 0
+    # Nothing left to simulate.
+    assert _metric(page, "simulacao").count() == 0
 
 
 def test_allowance_note_and_calendar_tag(tmp_path, browser):
@@ -279,7 +293,7 @@ def test_calendar_weeks_by_weekday_with_marks_per_chamada(tmp_path, browser):
     assert first.evaluate("e => e.style.getPropertyValue('--subject')") == ""
     falta, presente = (first.locator(".check-mark").nth(i).evaluate("e => getComputedStyle(e).color") for i in (0, 1))
     assert falta != presente
-    assert falta == page.locator(".ruler-limit").evaluate("e => getComputedStyle(e).backgroundColor")
+    assert falta == _red(page)
     assert first.locator(".check-mark").all_inner_texts() == ["F", "P", "P"]
     assert first.locator(".check-mark").nth(0).get_attribute("aria-label") == "Período 1 (2h): Falta"
     assert first.locator(".check-mark").nth(1).get_attribute("title") == "Período 2 (2h): Presente"
@@ -347,7 +361,7 @@ def test_no_encontros_still_shows_the_hero(tmp_path, browser):
     data = _build_data(encontros(2), section(), {}, student_status=STATUS)
     data["faltas"]["encontros"] = []
     page, errors = _open(browser, _write_data(tmp_path, data))
-    assert page.locator("#faltas-summary > section").count() == 2
+    assert page.locator("#faltas-summary > section").count() == 3  # headline, ruler, simulator
     assert "Nenhum encontro encontrado" in page.locator("#faltas-days").inner_text()
     assert errors == []
 
@@ -380,4 +394,67 @@ def test_narrow_screen_stacks_without_overflow(tmp_path, browser, hours):
     assert page.locator(".cal thead th[scope=col]").count() == 7
     assert _marks_fit_their_cells(page)
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
+    assert errors == []
+
+
+# ── Simulador de faltas ──────────────────────────────────────────────────
+
+def test_absence_simulator_recomputes_and_keeps_the_headline(tmp_path, browser):
+    # Real-data shape: 46 encontros × 3 × 2h = 276h → máx 55h; 15 faltas = 30h → 12 check-ins, 4 dias.
+    missed = [(k, 0) for k in range(15)]
+    acts = encontros(28, missed=missed) + encontros(18, start_day=1, week=2)
+    status = dataclasses.replace(STATUS, absences_percentage=0.11)
+    path = write_html_dashboard(acts, section(hours=(2, 2, 2)), {}, tmp_path, student_status=status)
+    page, errors = _open(browser, path)
+    sim = _metric(page, "simulacao")
+    assert "grouped" in sim.get_attribute("class")
+    assert sim.locator("h2").inner_text() == "Simulação de faltas"
+    field = page.get_by_label("Check-ins que vou usar")
+    assert field.input_value() == "0" and field.get_attribute("max") == "12"
+    assert page.locator(".ruler-sim").is_hidden()
+
+    field.fill("3")
+    outcome = sim.locator(".faltas-sim-outcome")
+    assert outcome.locator(".sim-left strong").inner_text() == "9 check-ins"
+    assert outcome.locator(".sim-days strong").inner_text() == "3"  # 25h − 6h = 19h → 3 dias de 6h
+    assert outcome.locator(".sim-percent strong").inner_text() == "13,2%"  # 11% + 6h/276h
+    # The real numbers stay; the simulated stretch shows on the ruler, after the real bar, at once.
+    assert _lead_text(page) == "Ainda dá para faltar 12 check-ins, ou 4 dias completos."
+    assert page.locator(".ruler-number").text_content() == "11%"
+    real, extra = page.locator(".ruler-value").bounding_box(), page.locator(".ruler-sim").bounding_box()
+    track = page.locator(".ruler-track").bounding_box()
+    assert extra["x"] == pytest.approx(real["x"] + real["width"], abs=1)
+    assert extra["width"] == pytest.approx(track["width"] * (6 / 276) / 0.2, abs=1.5)
+    assert page.evaluate("document.querySelector('.ruler-sim').getAnimations().length") == 0
+
+    # The stepper and the clamp to what still fits.
+    sim.get_by_role("button", name="Um check-in a mais").click()
+    assert outcome.locator(".sim-left strong").inner_text() == "8 check-ins"
+    field.fill("40")
+    field.dispatch_event("change")
+    assert field.input_value() == "12"
+    assert outcome.locator(".sim-left strong").inner_text() == "0 check-ins"
+
+    # Kept per turma, and back after a reload.
+    page.reload()
+    page.click('.tab[data-view="faltas"]')
+    assert page.get_by_label("Check-ins que vou usar").input_value() == "12"
+    assert errors == []
+
+
+def test_absence_simulator_with_mixed_weights_picks_the_weight(tmp_path, browser):
+    # 10 × (1+1+2) = 40h → máx 8h; faltas 3h → restam 5h.
+    path = write_html_dashboard(encontros(10, missed=[(0, 0), (1, 2)]), section(hours=(1, 1, 2)), {}, tmp_path,
+                                student_status=STATUS)
+    page, errors = _open(browser, path)
+    sim = _metric(page, "simulacao")
+    weights = sim.locator(".kind-filter [role=tab]")
+    assert weights.all_inner_texts() == ["1h", "2h"]
+    field = page.get_by_label("Check-ins que vou usar")
+    assert field.get_attribute("max") == "5"
+    field.fill("1")
+    assert sim.locator(".sim-left strong").inner_text() == "4 check-ins de 1h ou 2 de 2h"
+    weights.nth(1).click()
+    assert field.get_attribute("max") == "2"
+    assert sim.locator(".sim-left strong").inner_text() == "3 check-ins de 1h ou 1 de 2h"
     assert errors == []

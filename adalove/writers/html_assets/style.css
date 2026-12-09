@@ -1781,9 +1781,6 @@ ul.encontros li.today .title {
   display: inline;
 }
 
-.faltas-budget.is-mixed .lead-value {
-  font-size: 2rem;
-}
 
 .nowrap {
   white-space: nowrap;
@@ -1793,8 +1790,7 @@ ul.encontros li.today .title {
    exam reaches the target, no check-in left, the limit reached). */
 .notas-headline.is-risk .lead-value,
 .faltas-budget.is-risk .budget-number,
-.faltas-budget.is-over .lead-value,
-.faltas-budget.is-over .lead-unit {
+.faltas-budget.is-over .faltas-headline {
   color: var(--red);
 }
 
@@ -2342,7 +2338,116 @@ tr.is-edited .grade-input {
 .faltas-summary {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2.5rem;
+}
+
+/* The headline: one sentence in a real title size (Title 1), sober weight;
+   the numbers heavier. The days part never splits. */
+.faltas-headline {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.faltas-headline .num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.faltas-budget.is-mixed .faltas-headline {
+  font-size: 1.5rem;
+}
+
+/* Simulação de faltas: the tab's one grouped surface. */
+.faltas-sim {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.faltas-sim .panel-title {
+  margin: 0;
+}
+
+.faltas-sim-controls {
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+
+.faltas-sim .kind-filter {
+  align-self: flex-start;
+}
+
+/* Stepper: − and + around the field, like the system's. */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  align-self: flex-start;
+}
+
+.stepper-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-state) ease;
+}
+
+.stepper-btn:active:not(:disabled) {
+  transform: scale(.97);
+}
+
+.stepper-btn:disabled {
+  color: var(--label-4);
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stepper-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--fill) 100%, var(--ink) 6%);
+  }
+}
+
+.faltas-sim-input {
+  width: 4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+
+.faltas-sim-input::-webkit-outer-spin-button,
+.faltas-sim-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.faltas-sim-outcome .outcome-row + .outcome-row {
+  border-top: 1px solid var(--rule);
+}
+
+.faltas-sim-outcome .outcome-row strong {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+.faltas-sim-outcome .outcome-row.is-risk strong {
+  color: var(--red);
 }
 
 .faltas-summary:empty {
@@ -2367,8 +2472,7 @@ tr.is-edited .grade-input {
   font-weight: 600;
 }
 
-/* % de faltas: a card — the figure, then a capsule scale 0–25% with the
-   20% limit in red. */
+/* % de faltas: the figure, then a capsule that ends at the limit (0–20%). */
 .faltas-percent {
   padding: 0;
 }
@@ -2381,9 +2485,9 @@ tr.is-edited .grade-input {
 }
 
 .ruler-number {
-  margin-right: .35rem;
+  margin-right: .3rem;
   font-family: var(--display);
-  font-size: 2.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -.035em;
@@ -2435,14 +2539,23 @@ tr.is-edited .grade-input {
   background: var(--red);
 }
 
-.ruler-limit {
+/* The simulated stretch: after the real bar, hatched in a lighter ink,
+   changing at once (no transition). */
+.ruler-sim {
   position: absolute;
-  top: -5px;
-  width: 2px;
-  height: 18px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: var(--red);
+  top: 0;
+  height: 8px;
+  border-radius: 0 4px 4px 0;
+  background: repeating-linear-gradient(135deg, var(--label-3) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 0 1px var(--label-4);
+}
+
+.ruler-sim[hidden] {
+  display: none;
+}
+
+.ruler--over .ruler-value {
+  border-radius: 4px;
 }
 
 .ruler-scale {
@@ -2470,8 +2583,13 @@ tr.is-edited .grade-input {
 }
 
 .ruler-limit-label {
-  color: var(--red);
+  color: var(--ink);
   font-weight: 700;
+}
+
+.ruler--near .ruler-limit-label,
+.ruler--over .ruler-limit-label {
+  color: var(--red);
 }
 
 .ruler-detail {
@@ -2720,8 +2838,8 @@ tr.is-edited .grade-input {
     font-size: 3rem;
   }
 
-  .faltas-budget.is-mixed .lead-value {
-    font-size: 2.125rem;
+  .faltas-headline {
+    font-size: 1.5rem;
   }
 
   .simulator-body {

@@ -970,6 +970,34 @@ function applyEdits(items, edits) {
     return { ...i, originalGrade: i.grade, grade: has ? edits[i.id] : i.grade, edited: has };
   });
 }
+// Mirror of projection.simulate_absences: the Faltas simulator. Each
+// check-in is one chamada; with mixed weights the student picks the weight
+// (the lightest by default). `used` is clamped to what still fits; the
+// projected % adds the simulated hours over the total to the ruler's figure.
+function simulateAbsences(budget, used, weight, basePercentage) {
+  const weights = budget.weights || [];
+  const w = budget.weight || (weights.includes(weight) ? weight : (weights.length ? Math.min(...weights) : null));
+  const remaining = budget.remainingHours || 0;
+  const maxCalls = w ? Math.floor(remaining / w + 1e-9) : 0;
+  const n = Math.max(0, Math.min(Math.trunc(Number(used) || 0), maxCalls));
+  const usedHours = w ? n * w : 0;
+  const left = Math.max(0, remaining - usedHours);
+  const fullDay = budget.fullDayHours;
+  const base = basePercentage !== null && basePercentage !== undefined ? basePercentage : budget.localPercentage;
+  const total = budget.totalHours || 0;
+  return {
+    weight: w,
+    used: n,
+    maxCalls,
+    usedHours,
+    remainingHours: left,
+    remainingCalls: w ? Math.floor(left / w + 1e-9) : 0,
+    remainingByWeight: budget.weight ? null
+      : [...weights].sort((a, b) => a - b).map(x => ({ weight: x, calls: Math.floor(left / x + 1e-9) })),
+    remainingFullDays: fullDay ? Math.floor(left / fullDay + 1e-9) : null,
+    projectedPercentage: base !== null && base !== undefined && total ? base + usedHours / total : null,
+  };
+}
 // </projection>
 
 // ── Notas ────────────────────────────────────────────────────────────────
@@ -1650,75 +1678,95 @@ function fullDaysText(n) {
   return n === 1 ? '1 dia completo' : `${n} dias completos`;
 }
 
-// Faltas lead figure: what can still be missed, as a number with a short
-// label. "Ainda dá para faltar" / "12 check-ins" / "ou 4 dias completos".
-// With periods of different weights, one option per weight ("5 de 1h ou
-// 2 de 2h") and the days line reads "o equivalente a". At the limit, 0 in red.
+// Faltas headline: one sentence with the numbers heavier.
+// "Ainda dá para faltar 12 check-ins, ou 4 dias completos." With periods of
+// different weights, one option per weight ("5 check-ins de 1h ou 2 de 2h")
+// and the days part reads "o equivalente a", so two "ou" never chain. Past
+// the limit, the sentence says so, in red.
 function budgetBlock(b, s) {
-  const block = el('section', 'lead-figure faltas-budget');
+  const block = el('section', 'faltas-budget');
   block.dataset.metric = 'restantes';
-  block.appendChild(el('h2', 'lead-label', 'Ainda dá para faltar'));
-  const h = el('p', 'lead-value faltas-headline');
+  const h = el('h2', 'faltas-headline');
   block.appendChild(h);
+  const add = (...parts) => parts.forEach(p => h.appendChild(typeof p === 'string' ? document.createTextNode(p) : p));
 
   if (b.remainingHours <= 0) {
     block.classList.add('is-over');
-    h.appendChild(el('span', 'num budget-number', '0'));
-    h.appendChild(el('span', 'lead-unit', ' check-ins'));
+    add('Você atingiu o limite de faltas.');
     return block;
   }
 
   const mixed = b.unit !== 'chamadas';
   // No check-in left (time left is smaller than one chamada): a risk.
   if (!mixed && b.remainingCalls === 0) block.classList.add('is-risk');
+  add('Ainda dá para faltar ');
   if (!mixed) {
-    h.appendChild(el('span', 'num budget-number', String(b.remainingCalls)));
-    h.appendChild(el('span', 'lead-unit', b.remainingCalls === 1 ? ' check-in' : ' check-ins'));
+    // The number and its unit never part.
+    const amount = el('span', 'nowrap');
+    amount.append(el('span', 'num budget-number', String(b.remainingCalls)), ' ',
+      b.remainingCalls === 1 ? 'check-in' : 'check-ins');
+    add(amount);
   } else {
-    // Pesos diferentes: no single number — each weight is its own option.
     block.classList.add('is-mixed');
     const options = el('span', 'budget-options');
     [...b.remainingByWeight].sort((x, y) => x.weight - y.weight).forEach((x, i) => {
       const opt = el('span', 'budget-option');
-      if (i) options.appendChild(el('span', 'budget-or lead-unit', ' ou '));
+      if (i) options.appendChild(el('span', 'budget-or', ' ou '));
       opt.appendChild(el('span', 'num budget-number', String(x.calls)));
-      if (!i) opt.appendChild(el('span', 'lead-unit', x.calls === 1 ? ' check-in' : ' check-ins'));
       opt.appendChild(document.createTextNode(' '));
-      opt.appendChild(numEl('lead-unit budget-unit', `de ${fmtHours(x.weight)}`));
+      if (!i) {
+        opt.appendChild(el('span', 'nowrap', x.calls === 1 ? 'check-in' : 'check-ins'));
+        opt.appendChild(document.createTextNode(' '));
+      }
+      opt.appendChild(numEl('budget-unit', `de ${fmtHours(x.weight)}`));
       options.appendChild(opt);
     });
-    h.appendChild(options);
+    add(options);
   }
 
   const days = b.remainingFullDays;
   if (days !== null && days !== undefined) {
-    const daysEl = el('p', 'lead-detail budget-days');
-    daysEl.textContent = `${mixed ? 'o equivalente a' : 'ou'} ${fullDaysText(days)}`;
-    block.appendChild(daysEl);
+    add(', ');
+    const daysEl = el('span', 'budget-days');
+    const words = fullDaysText(days);
+    daysEl.appendChild(document.createTextNode(mixed ? 'o equivalente a ' : 'ou '));
+    if (days > 0) {
+      daysEl.appendChild(el('span', 'num', String(days)));
+      daysEl.appendChild(document.createTextNode(words.slice(String(days).length)));
+    } else {
+      daysEl.appendChild(document.createTextNode(words));
+    }
+    add(daysEl);
   }
+  add('.');
   return block;
 }
 
-// % de faltas on a ruler: 0 to 25%, a tick every 5%, the 20% limit drawn in
-// red, and the current figure as an ink bar up to its place. Close to
-// the limit (or past it) the bar and the number turn red.
+// The ruler's figure: the API's absencesPercentage is the official one; the
+// local one only stands in when the API didn't send it.
+function faltasPercentage(s, b) {
+  const fromApi = s.absencesPercentage !== null && s.absencesPercentage !== undefined;
+  return { fromApi, pct: fromApi ? s.absencesPercentage : (b ? b.localPercentage : null) };
+}
+
+// % de faltas on a ruler that ends at the limit: 0 to 20%, a notch every
+// point, labels every 5%, the last one being the limit. The current figure
+// is an ink bar up to its place; close to the limit (or past it, when the
+// bar is full) the bar, the number and the limit label turn red.
 function rulerBlock(s, b) {
   const block = el('section', 'faltas-percent');
   block.dataset.metric = 'percentual';
 
-  // The API's absencesPercentage is the official figure; the local one only
-  // stands in when the API didn't send it.
-  const fromApi = s.absencesPercentage !== null && s.absencesPercentage !== undefined;
-  const pct = fromApi ? s.absencesPercentage : (b ? b.localPercentage : null);
+  const { fromApi, pct } = faltasPercentage(s, b);
   const has = pct !== null && pct !== undefined;
   const over = has && pct >= s.limit;
-  const scaleMax = s.limit * 1.25;
+  const scaleMax = s.limit;
   const tone = !has ? 'none' : over ? 'over' : pct >= s.limit * 0.75 ? 'near' : 'ok';
   const at = f => `${Math.max(0, Math.min(1, f)) * 100}%`;
 
   const reading = el('p', 'ruler-reading');
   reading.appendChild(numEl('num ruler-number', fmtPercent(pct)));
-  reading.appendChild(document.createTextNode(` de faltas, com limite de ${fmtPercent(s.limit)}`));
+  reading.appendChild(document.createTextNode(' de faltas'));
   block.appendChild(reading);
 
   const ruler = el('div', `ruler ruler--${tone}`);
@@ -1740,18 +1788,13 @@ function rulerBlock(s, b) {
     fill.style.width = at(pct / scaleMax);
     track.appendChild(fill);
   }
-  const limit = el('span', 'ruler-limit');
-  limit.style.left = at(s.limit / scaleMax);
-  track.appendChild(limit);
   ruler.appendChild(track);
 
   const scale = el('div', 'ruler-scale');
-  const steps = 5;
+  const steps = 4;
   for (let i = 0; i <= steps; i++) {
     const f = i / steps;
-    const value = scaleMax * f;
-    const isLimit = Math.abs(value - s.limit) < 1e-9;
-    const t = el('span', `ruler-tick${isLimit ? ' ruler-limit-label' : ''}`, fmtPercent(value));
+    const t = el('span', `ruler-tick${i === steps ? ' ruler-limit-label' : ''}`, fmtPercent(scaleMax * f));
     t.style.left = at(f);
     scale.appendChild(t);
   }
@@ -1766,6 +1809,147 @@ function rulerBlock(s, b) {
     const text = `Pelas chamadas: ${fmtPercent(b.localPercentage)}; a Adalove informa ${fmtPercent(b.apiPercentage)}. Confira na Adalove.`;
     block.appendChild(el('p', 'faltas-warning', text));
   }
+  return block;
+}
+
+// Simulação de faltas: "Check-ins que vou usar" and what that leaves. The
+// headline keeps the real numbers; the simulated part shows on the ruler as
+// a hatched segment after the real bar. With mixed weights the student picks
+// the weight of the check-ins. Kept per turma in localStorage; nothing is
+// sent anywhere and the export keeps the real data. No motion while typing.
+function absenceSimulator(b, s, ruler) {
+  const block = el('section', 'grouped faltas-sim');
+  block.dataset.metric = 'simulacao';
+  block.appendChild(el('h2', 'panel-title', 'Simulação de faltas'));
+
+  const storageKey = `adalove:simulador-faltas:${DATA.turma}`;
+  let state = { used: 0, weight: null };
+  try {
+    const raw = JSON.parse(localStorage.getItem(storageKey));
+    if (raw && typeof raw === 'object') {
+      state.used = Number.isFinite(raw.used) ? raw.used : 0;
+      state.weight = typeof raw.weight === 'number' ? raw.weight : null;
+    }
+  } catch (e) { /* storage blocked / bad JSON */ }
+  const save = () => {
+    try {
+      if (state.used) localStorage.setItem(storageKey, JSON.stringify(state));
+      else localStorage.removeItem(storageKey);
+    } catch (e) { /* storage blocked */ }
+  };
+
+  const { pct } = faltasPercentage(s, b);
+  const mixed = b.unit !== 'chamadas';
+  const controls = el('div', 'faltas-sim-controls');
+  block.appendChild(controls);
+
+  if (mixed) {
+    const weights = [...b.weights].sort((x, y) => x - y);
+    if (!weights.includes(state.weight)) state.weight = weights[0];
+    const group = el('div', 'simulator-field');
+    group.appendChild(el('span', 'field-label', 'Peso de cada check-in'));
+    const bar = el('div', 'kind-filter');
+    const buttons = weights.map(w => {
+      const btn = el('button', null, fmtHours(w));
+      btn.type = 'button';
+      bar.appendChild(btn);
+      return btn;
+    });
+    group.appendChild(bar);
+    controls.appendChild(group);
+    setupTablist(bar, buttons, {
+      label: 'Peso de cada check-in',
+      initial: weights.indexOf(state.weight),
+      onSelect: i => { state.weight = weights[i]; update(); },
+    });
+  }
+
+  const field = el('div', 'simulator-field');
+  const inputId = 'faltas-sim-input';
+  const lbl = el('label', 'field-label', 'Check-ins que vou usar');
+  lbl.htmlFor = inputId;
+  field.appendChild(lbl);
+  const stepper = el('div', 'stepper');
+  const minus = el('button', 'stepper-btn', '−');
+  minus.type = 'button';
+  minus.setAttribute('aria-label', 'Um check-in a menos');
+  const input = el('input', 'simulator-input faltas-sim-input');
+  input.id = inputId;
+  input.type = 'number';
+  input.inputMode = 'numeric';
+  input.min = '0';
+  input.step = '1';
+  const plus = el('button', 'stepper-btn', '+');
+  plus.type = 'button';
+  plus.setAttribute('aria-label', 'Um check-in a mais');
+  stepper.append(minus, input, plus);
+  field.appendChild(stepper);
+  controls.appendChild(field);
+
+  const outcome = el('div', 'faltas-sim-outcome');
+  outcome.setAttribute('aria-live', 'polite');
+  block.appendChild(outcome);
+
+  // The simulated stretch on the ruler: after the real bar, hatched.
+  const track = ruler.querySelector('.ruler-track');
+  const sim = el('span', 'ruler-sim');
+  sim.setAttribute('aria-hidden', 'true');
+  track.appendChild(sim);
+
+  const row = (label, value, cls) => {
+    const line = el('div', `outcome-row${cls ? ` ${cls}` : ''}`);
+    line.appendChild(el('span', null, label));
+    line.appendChild(el('strong', null, value));
+    return line;
+  };
+
+  function render(typing) {
+    const r = simulateAbsences(b, state.used, state.weight, pct);
+    input.max = String(r.maxCalls);
+    if (!typing) input.value = String(r.used);
+    minus.disabled = r.used <= 0;
+    plus.disabled = r.used >= r.maxCalls;
+
+    outcome.innerHTML = '';
+    const left = mixed
+      ? r.remainingByWeight.map((x, i) => `${x.calls}${i ? '' : x.calls === 1 ? ' check-in' : ' check-ins'} de ${fmtHours(x.weight)}`).join(' ou ')
+      : plural(r.remainingCalls, 'check-in', 'check-ins');
+    outcome.appendChild(row('Sobram', left, 'sim-left'));
+    if (r.remainingFullDays !== null) outcome.appendChild(row('Dias completos que sobram', String(r.remainingFullDays), 'sim-days'));
+    if (r.projectedPercentage !== null) {
+      const near = r.projectedPercentage >= s.limit * 0.75;
+      outcome.appendChild(row('Faltas projetadas', fmtPercent(r.projectedPercentage), `sim-percent${near ? ' is-risk' : ''}`));
+    }
+
+    const base = pct || 0;
+    if (r.usedHours > 0 && r.projectedPercentage !== null) {
+      const from = Math.min(1, base / s.limit);
+      const to = Math.min(1, r.projectedPercentage / s.limit);
+      sim.style.left = `${from * 100}%`;
+      sim.style.width = `${Math.max(0, to - from) * 100}%`;
+      sim.hidden = false;
+    } else {
+      sim.hidden = true;
+    }
+    return r;
+  }
+
+  function update(typing) {
+    const r = render(typing);
+    state.used = r.used;
+    save();
+  }
+
+  input.addEventListener('input', () => {
+    const n = input.value.trim() === '' ? 0 : Math.trunc(Number(input.value));
+    state.used = Number.isFinite(n) ? n : 0;
+    update(true);
+  });
+  input.addEventListener('change', () => render(false));
+  minus.addEventListener('click', () => { state.used = Math.max(0, state.used - 1); update(); });
+  plus.addEventListener('click', () => { state.used += 1; update(); });
+
+  update();
   return block;
 }
 
@@ -1892,7 +2076,9 @@ safeRender('faltas', function renderFaltas() {
 
   const summary = document.getElementById('faltas-summary');
   if (b) safeRender('faltas', () => summary.appendChild(budgetBlock(b, s)));
-  safeRender('faltas', () => summary.appendChild(rulerBlock(s, b)));
+  let ruler = null;
+  safeRender('faltas', () => { ruler = summary.appendChild(rulerBlock(s, b)); });
+  if (b && b.remainingHours > 0 && ruler) safeRender('faltas', () => summary.appendChild(absenceSimulator(b, s, ruler)));
 
   safeRender('faltas', function renderAbonoNote() {
     if (!s.encontrosComAbono) return;

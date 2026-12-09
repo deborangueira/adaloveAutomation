@@ -198,7 +198,7 @@ A superfície é Operate, usada todo dia. O dashboard não conclui pela estudant
 
 **Key Characteristics:**
 - Um plano só: papel pólen com grão em SVG (`feTurbulence`), sem imagem externa.
-- No máximo uma superfície agrupada por tela (estilo *inset grouped*): hoje só o Simulador, em Notas.
+- No máximo uma superfície agrupada por tela (estilo *inset grouped*): o Simulador da nota final, em Notas, e a Simulação de faltas, em Faltas.
 - Navegação em cápsula de vidro (`backdrop-filter: blur(16px) saturate(180%)`), fixa no topo, sem fio; o papel se dissolve sob ela (scroll edge effect).
 - Listas com separadores recuados; tabelas grandes com fundos alternados, sem grade.
 - Navegação lateral (Projeto, Prova, Ponderadas) como source list do macOS, com seleção em pílula.
@@ -209,7 +209,7 @@ A superfície é Operate, usada todo dia. O dashboard não conclui pela estudant
 
 ### Fundos (três níveis)
 - **Primário** (paper): o papel pólen com grão. Todo o conteúdo fica nele.
-- **Secundário** (bg-2): a única superfície agrupada (Simulador).
+- **Secundário** (bg-2): a superfície agrupada de cada tela (os simuladores).
 - **Terciário** (bg-3): campos, o segmento escolhido e a pílula da aba ativa.
 - **Fills** (fill, fill-2): tinta translúcida para trilhos, controles, seleção da source list e linhas alternadas.
 
@@ -236,7 +236,9 @@ A superfície é Operate, usada todo dia. O dashboard não conclui pela estudant
 **Fonte:** a do sistema, em dois cortes: Display (`'SF Pro Display'`) para números e títulos e Text (`'SF Pro Text'`) para o resto. A pilha é `-apple-system, BlinkMacSystemFont, system-ui`, com Segoe e Roboto de reserva. Nada é embutido. A escala segue os estilos de texto da HIG, um degrau abaixo para a web no desktop, e não usa pesos leves.
 
 ### Hierarchy
-- **Figure** (Display 700, 2.75rem; tracking -0.03em; algarismos tabulares): a nota necessária, Total acumulado, Média até o momento, os check-ins e a % de faltas. No celular, 3rem para o número principal e 1.75rem para os secundários.
+- **Figure** (Display 700, 2.75rem; tracking -0.03em; algarismos tabulares): a nota necessária, Total acumulado e Média até o momento. No celular, 3rem para o número principal e 1.75rem para os secundários.
+- **Manchete de Faltas** (Display 500, 1.75rem, Title 1; 1.5rem no celular e com pesos mistos; números em 700): "Ainda dá para faltar **12** check-ins, ou **4** dias completos." O número fica junto da unidade e a parte dos dias não quebra.
+- **% de faltas** (Display 700, 1.75rem) com "de faltas" em label secundário.
 - **Unidade** (600, 1.25rem, label secundário): "check-ins", "/ 5,80 avaliados".
 - **Title** (Display 650, 1.25rem): o encontro de hoje, os sprints, os artefatos e as ponderadas.
 - **Section/Headline** (Display 650, 1.0625rem): cabeçalhos de seção pequenos, como Resumo do módulo, Progresso por categoria, Simulação da nota final, Atividades avaliativas, Presença por dia e Disciplinas e professores.
@@ -251,7 +253,7 @@ Largura máxima de 1280px, respiro de 1.5rem (1rem no celular). O cabeçalho tem
 - **Source list + conteúdo** (Projeto, Prova, Ponderadas): lista lateral de 200px, sem caixa; o conteúdo ao lado, cada item separado por 3rem de espaço.
 - **Calendário**: Hoje e o Resumo do módulo numa coluna de 340px; os sprints ao lado, como grupos com cabeçalho pequeno e encontros em lista com separadores recuados.
 - **Notas**: uma fileira com três números (nota necessária, Total acumulado e Média até o momento); embaixo o Progresso por categoria e o Simulador, a única superfície. A tabela de atividades fica à direita, fixa ao rolar.
-- **Faltas**: os check-ins e a % com a régua numa coluna; a folha de chamada ao lado, com linhas alternadas.
+- **Faltas**: numa coluna, a manchete, a % com a régua e a Simulação de faltas (a superfície da aba), separadas por 2.5rem; a folha de chamada ao lado, com linhas alternadas.
 - **Turma**: a ficha e as disciplinas, direto no papel.
 
 Ritmo: 3rem entre seções (2rem no celular) e 2.5rem entre sprints e colunas.
@@ -281,7 +283,13 @@ Encontros com separadores recuados que começam no texto, sem separador junto do
 ### Tabelas
 Cabeçalho fixo no papel com separador fino; linhas alternadas em `fill-2` com pontas arredondadas, sem grade. Hover em `fill`.
 
-### Simulador (superfície agrupada)
+### Simulação de faltas (superfície agrupada)
+Fundo `bg-2`, raio 14px. Tem o campo "Check-ins que vou usar" com stepper − / + em pílulas `fill`, de 0 até os check-ins que ainda cabem; com pesos mistos, um segmentado "Peso de cada check-in" (1h / 2h). Embaixo vêm linhas com separadores: Sobram, Dias completos que sobram e Faltas projetadas (em vermelho só a partir de 75% do limite). A manchete mantém os números reais. A conta é `simulate_absences` em `adalove/report/projection.py`, espelhada no JS.
+
+### Régua de faltas
+Cápsula de 8px que termina no limite: 0, 5, 10, 15 e 20%, com um entalhe por ponto. A barra real vai em tinta (vermelha perto do limite ou acima dele, e cheia acima de 20%). O rótulo 20% fica em tinta 700 e vira vermelho perto do limite. O trecho simulado vem depois da barra real, hachurado em label terciário, e muda sem transição.
+
+### Simulador da nota final (superfície agrupada)
 Fundo `bg-2`, raio 14px, sem sombra; campos em `bg-3`; segmentados A–E e "Até o momento / Por categoria".
 
 ### Botões
@@ -297,6 +305,7 @@ Uma linha por semana: o número, a barra de composição em retângulos com 2px 
 - Barras: revelação por `clip-path: inset(0 100% 0 0 round 4px)` → `inset(0 round 4px)` na primeira exibição, 220ms, atrasos 30/55/75/90ms.
 - Vidro da cápsula: `blur(16px) saturate(180%)`.
 - Só transform, opacity e clip-path. Estados em 180ms; pressão `scale(0.97)` em 120ms. Hover só com `(hover: hover) and (pointer: fine)`.
+- Digitar no simulador de faltas não anima nada: o trecho simulado da régua muda direto.
 - Depois de qualquer tecla nada anima; com movimento reduzido, só opacidade (a pílula salta, as barras não crescem).
 
 ## Do's and Don'ts

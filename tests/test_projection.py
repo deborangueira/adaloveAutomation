@@ -14,7 +14,7 @@ import pytest
 from adalove.models.student_status import StudentStatus
 from adalove.report.markdown import render_faltas, render_notas
 from adalove.report.model import build_faltas, build_notas, build_report
-from adalove.report.projection import DEFAULT_SETTINGS, absence_budget, project_grades
+from adalove.report.projection import DEFAULT_SETTINGS, absence_budget, project_grades, simulate_absences
 from adalove.writers.html import write_html_dashboard
 from tests.test_notas_faltas import STATUS, encontro, graded, section
 
@@ -254,6 +254,75 @@ def test_divergence_with_api_is_flagged():
     assert b["apiPercentage"] == 0.0
 
 
+def _real_shape_budget():
+    # 2026-2B-T17: 46 encontros × 3 × 2h = 276h → máx 55h; 30h de faltas → restam 25h = 12 check-ins.
+    missed = [(k, 0) for k in range(15)]
+    acts = encontros(28, missed=missed) + encontros(18, start_day=1, week=2)
+    return build_faltas(acts, section(hours=(2, 2, 2)), {}, None)["budget"]
+
+
+def test_simulate_absences_uniform_weights():
+    b = _real_shape_budget()
+    r = simulate_absences(b, 3, base_percentage=0.11)
+    assert (r["weight"], r["used"], r["maxCalls"], r["usedHours"]) == (2, 3, 12, 6)
+    assert (r["remainingHours"], r["remainingCalls"], r["remainingFullDays"]) == (19, 9, 3)
+    assert r["projectedPercentage"] == pytest.approx(0.11 + 6 / 276)
+    assert r["remainingByWeight"] is None
+    # Zero changes nothing; without the API figure the local one is the base.
+    r0 = simulate_absences(b, 0)
+    assert (r0["remainingCalls"], r0["remainingFullDays"]) == (12, 4)
+    assert r0["projectedPercentage"] == pytest.approx(30 / 276)
+
+
+def test_simulate_absences_clamps_to_what_fits():
+    b = _real_shape_budget()
+    assert simulate_absences(b, 40)["used"] == 12
+    assert simulate_absences(b, 40)["remainingCalls"] == 0
+    assert simulate_absences(b, -2)["used"] == 0
+
+
+def test_simulate_absences_mixed_weights_by_chosen_weight():
+    # 10 × (1+1+2) = 40h → máx 8h; faltas 3h → restam 5h.
+    b = build_faltas(encontros(10, missed=[(0, 0), (1, 2)]), section(hours=(1, 1, 2)), {}, None)["budget"]
+    light = simulate_absences(b, 1)  # the lightest weight by default
+    assert (light["weight"], light["maxCalls"], light["remainingHours"]) == (1, 5, 4)
+    assert light["remainingByWeight"] == [{"weight": 1, "calls": 4}, {"weight": 2, "calls": 2}]
+    heavy = simulate_absences(b, 1, weight=2)
+    assert (heavy["weight"], heavy["maxCalls"], heavy["remainingHours"]) == (2, 2, 3)
+    assert heavy["remainingByWeight"] == [{"weight": 1, "calls": 3}, {"weight": 2, "calls": 1}]
+    assert simulate_absences(b, 1, weight=7)["weight"] == 1  # unknown weight → the lightest
+
+
+def test_simulate_absences_with_nothing_left():
+    b = build_faltas(encontros(2, missed=[(0, 0), (0, 1), (0, 2)]), section(), {}, None)["budget"]
+    r = simulate_absences(b, 3)
+    assert (r["used"], r["maxCalls"], r["remainingCalls"]) == (0, 0, 0)
+
+
+def test_js_simulate_absences_matches_python():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node indisponível")
+    uniform = _real_shape_budget()
+    mixed = build_faltas(encontros(10, missed=[(0, 0), (1, 2)]), section(hours=(1, 1, 2)), {}, None)["budget"]
+    cases = [(uniform, 3, None, 0.11), (uniform, 40, None, None), (uniform, 0, None, None),
+             (mixed, 1, None, None), (mixed, 2, 2, 0.05), (mixed, 9, 7, None)]
+    program = (
+        _js_projection_source()
+        + "\nconst cases = JSON.parse(process.argv[1]);"
+        + "\nconsole.log(JSON.stringify(cases.map(([b, u, w, p]) => simulateAbsences(b, u, w, p))));"
+    )
+    out = subprocess.run([node, "-e", program, json.dumps(cases)], capture_output=True, text=True, check=True).stdout
+    for (b, u, w, p), js in zip(cases, json.loads(out)):
+        py = simulate_absences(b, u, w, p)
+        assert js.keys() == py.keys()
+        for key, value in py.items():
+            if isinstance(value, float):
+                assert js[key] == pytest.approx(value), key
+            else:
+                assert js[key] == value, key
+
+
 def test_absence_budget_with_no_chamadas():
     b = absence_budget([], True, 0.2)
     assert b["totalHours"] == 0 and b["remainingHours"] == 0 and b["localPercentage"] is None
@@ -459,7 +528,7 @@ def test_old_data_without_projection_or_budget_still_renders(tmp_path):
         page.click('.tab[data-view="faltas"]')
         summary = page.locator("#faltas-summary").text_content()
         assert "Ainda dá para faltar" not in summary
-        assert "de faltas, com limite de 20%" in summary
+        assert "de faltas" in summary and "20%" in summary  # the ruler ends at the limit
         assert page.locator("#notas-headline").is_hidden()  # no projection, no headline
         assert page.locator("#faltas-days .cal-day").count() == len(data["faltas"]["encontros"])
         assert page.locator(".render-error").count() == 0
