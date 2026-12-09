@@ -29,6 +29,6 @@ FORM: "Pólen, à la Apple", direção fixada pela usuária. seed: none (pinned)
 
 Assinatura: a régua de semanas no cabeçalho e o Resumo do módulo com barras de composição retangulares e geométricas, as duas formas que a usuária pediu para manter. As barras agora têm separadores de papel entre as cores, como nos gráficos da Apple.
 
-Movimento: só transform e opacity, abaixo de 300ms, desligados depois de qualquer tecla e reduzidos a opacidade com prefers-reduced-motion. A pílula da aba ativa desliza por FLIP (260ms, curva de assentamento sem bounce, interrompível); o conteúdo entra ao trocar de aba (6–8px, 200ms); as barras crescem por scaleX na primeira exibição de Notas e Faltas. A pressão é scale(0.97) a 120ms, no pointer-down.
+Movimento: só transform e opacity, abaixo de 300ms, desligados depois de qualquer tecla e reduzidos a opacidade com prefers-reduced-motion. A pílula da aba ativa desliza por recorte clip-path (260ms, ease-in-out, interrompível a partir do valor na tela); o conteúdo entra só na primeira abertura de cada aba (6–8px, 200ms); as barras se revelam por clip-path na primeira exibição de Notas e Faltas. A pressão é scale(0.97) a 120ms, no pointer-down.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

@@ -2012,17 +2012,17 @@ document.addEventListener('keydown', () => {
 }, true);
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canAnimate = () => lastInput === 'pointer' && typeof Element.prototype.animate === 'function';
-const EASE_OUT = 'cubic-bezier(0.32, 0.72, 0, 1)';
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
 
-// The content enters: on its first showing the first block
-// leads and the body follows 50ms behind and travels less; afterwards the
-// whole view arrives as one.
-function enterView(view, first) {
+// The content enters once, the first time a tab opens: the first block
+// leads and the body follows 50ms behind and travels less. Later switches
+// (dozens a day) show the tab at once.
+function enterView(view) {
   if (!canAnimate()) return;
   view.getAnimations({ subtree: true }).forEach(a => a.cancel());
   const reduce = reducedMotion();
-  const parts = first ? [...view.children] : [view];
-  parts.forEach((part, i) => {
+  [...view.children].forEach((part, i) => {
     const lead = i === 0;
     const from = reduce ? { opacity: 0 } : { opacity: 0, transform: `translateY(${lead ? 8 : 6}px)` };
     const to = reduce ? { opacity: 1 } : { opacity: 1, transform: 'none' };
@@ -2041,7 +2041,9 @@ function growBars(view) {
   // Short, shrinking gaps so the group reads as one wave and lands near 300ms.
   const delays = [30, 55, 75, 90];
   view.querySelectorAll('.progress-bar > span, .ruler-value').forEach((bar, i) => {
-    bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+    // Revealed by a clip with round corners, so the capsule's ends never
+    // squash the way a scaleX would.
+    bar.animate([{ clipPath: 'inset(0 100% 0 0 round 4px)' }, { clipPath: 'inset(0 0 0 0 round 4px)' }], {
       duration: 220,
       delay: delays[Math.min(i, delays.length - 1)],
       easing: EASE_OUT,
@@ -2058,35 +2060,55 @@ function showView(name) {
   const view = document.getElementById(`view-${name}`);
   const first = !shownViews.has(name);
   // The first tab is on screen at load: no entrance for the page itself.
-  if (shownViews.size) {
-    enterView(view, first);
-    if (first) growBars(view);
+  if (shownViews.size && first) {
+    enterView(view);
+    growBars(view);
   }
   shownViews.add(name);
 }
 const tabStrip = document.querySelector('.tabs');
 const tabIndicator = tabStrip.querySelector('.tab-indicator');
 
-// The selection pill behind the active section: one element that rests at
-// the tab's own width (so its round ends stay round) and slides between
-// sections with a FLIP: it takes the new width at once, then a transform
-// carries it from the old place and size to the new. Placed without motion
-// at load, on resize and after a keyboard move.
-let indicatorBox = null;
+// The selection pill: a copy of the tab row in the active style, clipped to
+// the chosen tab with clip-path: inset(… round 999px) (see .tab-indicator).
+// The clip slides between tabs and its round ends stay round all the way. A
+// new click starts from the clip on screen, read before the running
+// animation is cancelled. Placed without motion at load, on resize, after a
+// keyboard move and with reduced motion.
+const tabHighlight = tabIndicator && tabIndicator.querySelector('.tab-highlight');
+const highlightItems = tabHighlight ? tabs.map(t => tabHighlight.appendChild(el('span', 'tab-highlight-item', t.textContent))) : [];
+
+function syncHighlight() {
+  tabIndicator.style.width = tabStrip.scrollWidth + 'px';
+  highlightItems.forEach((item, i) => {
+    const t = tabs[i];
+    item.style.left = t.offsetLeft + 'px';
+    item.style.top = t.offsetTop + 'px';
+    item.style.width = t.offsetWidth + 'px';
+    item.style.height = t.offsetHeight + 'px';
+  });
+}
+
+function clipFor(tab) {
+  const w = tabIndicator.offsetWidth;
+  const h = tabIndicator.offsetHeight;
+  const right = w - tab.offsetLeft - tab.offsetWidth;
+  const bottom = h - tab.offsetTop - tab.offsetHeight;
+  return `inset(${tab.offsetTop}px ${right}px ${bottom}px ${tab.offsetLeft}px round 999px)`;
+}
+
 function placeIndicator(tab, animate) {
-  if (!tabIndicator || !tab) return;
-  const box = { left: tab.offsetLeft, width: tab.offsetWidth };
-  const from = indicatorBox;
-  indicatorBox = box;
-  tabIndicator.style.width = box.width + 'px';
-  tabIndicator.style.transform = `translateX(${box.left}px)`;
+  if (!tabHighlight || !tab) return;
+  const placed = tabIndicator.classList.contains('is-placed');
+  // The value on screen right now, mid-flight included.
+  const current = placed ? getComputedStyle(tabHighlight).clipPath : null;
+  tabHighlight.getAnimations().forEach(a => a.cancel());
+  syncHighlight();
+  const to = clipFor(tab);
+  tabHighlight.style.clipPath = to;
   tabIndicator.classList.add('is-placed');
-  if (!animate || !from || reducedMotion()) return;
-  tabIndicator.getAnimations().forEach(a => a.cancel());
-  tabIndicator.animate([
-    { transform: `translateX(${from.left}px) scaleX(${from.width / box.width})` },
-    { transform: `translateX(${box.left}px) scaleX(1)` },
-  ], { duration: 260, easing: EASE_OUT });
+  if (!animate || !current || current === 'none' || reducedMotion()) return;
+  tabHighlight.animate([{ clipPath: current }, { clipPath: to }], { duration: 260, easing: EASE_IN_OUT });
 }
 
 setupTablist(tabStrip, tabs, {

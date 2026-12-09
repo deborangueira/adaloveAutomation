@@ -199,7 +199,7 @@ A superfície é Operate, usada todo dia. O dashboard não conclui pela estudant
 **Key Characteristics:**
 - Um plano só: papel pólen com grão em SVG (`feTurbulence`), sem imagem externa.
 - No máximo uma superfície agrupada por tela (estilo *inset grouped*): hoje só o Simulador, em Notas.
-- Navegação em cápsula de vidro (`backdrop-filter: blur(24px) saturate(180%)`), fixa no topo, sem fio; o papel se dissolve sob ela (scroll edge effect).
+- Navegação em cápsula de vidro (`backdrop-filter: blur(16px) saturate(180%)`), fixa no topo, sem fio; o papel se dissolve sob ela (scroll edge effect).
 - Listas com separadores recuados; tabelas grandes com fundos alternados, sem grade.
 - Navegação lateral (Projeto, Prova, Ponderadas) como source list do macOS, com seleção em pílula.
 - Sem títulos grandes por aba e sem frases-conclusão.
@@ -267,7 +267,7 @@ Cantos contínuos: 14px na superfície agrupada, 8–10px em itens de lista, lin
 ## Components
 
 ### Navegação
-Cápsula de vidro com as sete abas como segmentos. A ativa fica numa pílula de fundo terciário que desliza; ela repousa na largura exata da aba e se move por FLIP. Régua de semanas e seletor de turma à direita.
+Cápsula de vidro com as sete abas como segmentos. A ativa fica numa pílula de fundo terciário que desliza por recorte (`clip-path`), sem distorcer as pontas. Régua de semanas e seletor de turma à direita.
 
 ### Source list
 Rótulo de seção pequeno e secundário; itens em label secundário; o escolhido em tinta 600 sobre uma pílula `fill`.
@@ -291,11 +291,13 @@ Primário (Exportar) com fundo âmbar e texto `on-accent`; secundários (Copiar,
 Uma linha por semana: o número, a barra de composição em retângulos com 2px de papel entre as cores (separadores à moda dos gráficos da Apple) e as siglas das ponderadas; a semana atual sob `accent-wash`.
 
 ### Movimento
-- Pílula da aba: FLIP (`translateX` + `scaleX` até 1), 260ms, `cubic-bezier(0.32, 0.72, 0, 1)`, uma curva que assenta sem bounce e é interrompível.
-- Entrada do conteúdo ao trocar de aba com o ponteiro: opacidade e 6–8px, em 200ms.
-- Barras: `scaleX` na primeira exibição, 220ms.
-- Estados em 180ms e pressão em 120ms. Hover só com `(hover: hover) and (pointer: fine)`.
-- Depois de qualquer tecla nada anima; com movimento reduzido, só opacidade (a pílula salta).
+- Curvas: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` (curva forte de UI: entradas, pressão); `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` (movimento na tela: a pílula); `--ease-drawer` `cubic-bezier(0.32, 0.72, 0, 1)`, reservada para gavetas e painéis (hoje nenhum).
+- Pílula da aba: uma cópia da fileira de abas no estilo ativo (`aria-hidden`, `inert`) sobreposta às abas e recortada com `clip-path: inset(… round 999px)`; o recorte desliza em 260ms com `--ease-in-out` e as pontas ficam redondas o tempo todo. Um novo clique parte do recorte que está na tela (valor computado lido antes de cancelar a animação).
+- Entrada do conteúdo só na primeira vez que a aba abre com o ponteiro: opacidade e 6–8px, 200ms; nas trocas seguintes a aba aparece direto.
+- Barras: revelação por `clip-path: inset(0 100% 0 0 round 4px)` → `inset(0 round 4px)` na primeira exibição, 220ms, atrasos 30/55/75/90ms.
+- Vidro da cápsula: `blur(16px) saturate(180%)`.
+- Só transform, opacity e clip-path. Estados em 180ms; pressão `scale(0.97)` em 120ms. Hover só com `(hover: hover) and (pointer: fine)`.
+- Depois de qualquer tecla nada anima; com movimento reduzido, só opacidade (a pílula salta, as barras não crescem).
 
 ## Do's and Don'ts
 

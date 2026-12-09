@@ -22,7 +22,7 @@ __STYLE__
       <button class="tab" data-view="notas">Notas</button>
       <button class="tab" data-view="faltas">Faltas</button>
       <button class="tab" data-view="turma">Turma</button>
-      <span class="tab-indicator" aria-hidden="true"></span>
+      <span class="tab-indicator" aria-hidden="true" inert><span class="tab-highlight"></span></span>
     </div>
     <div class="header-end">
       <div class="module-progress" id="module-progress"></div>
@@ -41,7 +41,7 @@ __STYLE__
         </div>
       </div>
       <div class="split-divider"></div>
-      <div class="split-content" id="sprints"></div>
+      <div class="split-content sprints-scroll" id="sprints" tabindex="0" aria-label="Encontros por sprint"></div>
     </div>
   </section>
   <section class="view" id="view-projeto">

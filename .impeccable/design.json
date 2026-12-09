@@ -481,7 +481,7 @@
     "materials": [
       {
         "name": "nav-glass",
-        "value": "glass + backdrop-filter: blur(24px) saturate(180%)",
+        "value": "glass + backdrop-filter: blur(16px) saturate(180%)",
         "purpose": "Só a cápsula de navegação; sólida com prefers-reduced-transparency. Nunca na camada de conteúdo."
       },
       {
@@ -498,18 +498,23 @@
     "motion": [
       {
         "name": "ease-out",
-        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
-        "purpose": "Entradas, pressão e o FLIP da pílula da aba; assenta sem bounce."
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Curva forte de UI: entradas e pressão."
       },
       {
         "name": "ease-in-out",
-        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
-        "purpose": "Reserva para transições de estado simétricas."
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Movimento na tela: o recorte da pílula da aba."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Reservada para gavetas e painéis (nenhum hoje)."
       },
       {
         "name": "t-press",
         "value": "120ms",
-        "purpose": "scale(0.97)."
+        "purpose": "scale(0.97) no pointer-down."
       },
       {
         "name": "t-state",
@@ -517,19 +522,24 @@
         "purpose": "Cor e fundo."
       },
       {
-        "name": "t-move",
-        "value": "260ms",
-        "purpose": "Traço da aba."
+        "name": "tab-pill",
+        "value": "clip-path inset(… round 999px), 260ms, ease-in-out",
+        "purpose": "Cópia da fileira no estilo ativo, recortada na aba escolhida; parte do valor na tela ao ser interrompida."
       },
       {
-        "name": "view-enter",
-        "value": "200ms, 6–8px",
-        "purpose": "Conteúdo ao trocar de aba com o ponteiro; só opacidade com movimento reduzido."
+        "name": "enter",
+        "value": "opacity + translateY 6–8px, 200ms, ease-out",
+        "purpose": "Só na primeira abertura de cada aba com o ponteiro."
       },
       {
-        "name": "bars-grow",
-        "value": "220ms scaleX, atrasos 30/55/75/90ms",
-        "purpose": "Barras na primeira exibição."
+        "name": "bars",
+        "value": "clip-path inset(0 100% 0 0 round 4px) → inset(0 round 4px), 220ms, atrasos 30/55/75/90ms",
+        "purpose": "Primeira exibição de Notas e Faltas."
+      },
+      {
+        "name": "rules",
+        "value": "transform, opacity, clip-path",
+        "purpose": "Nada após tecla; reduced motion só opacidade; hover só com mouse."
       }
     ],
     "breakpoints": [

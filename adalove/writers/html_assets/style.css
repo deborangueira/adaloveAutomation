@@ -65,8 +65,12 @@
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231c1a15' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* Motion: strong, settle-without-bounce curves, all under 300ms. */
-  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* --ease-out: the strong UI curve (entrances, press). --ease-in-out:
+     movement across the screen (the tab pill). --ease-drawer: reserved for
+     drawers and sheets (none today). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --t-press: 120ms;
   --t-state: 180ms;
   --t-move: 260ms;
@@ -316,8 +320,8 @@ abbr[title] {
   padding: 4px;
   border-radius: 999px;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
   box-shadow: inset 0 0 0 .5px var(--glass-edge), var(--glass-shadow);
 }
 
@@ -368,20 +372,43 @@ abbr[title] {
 }
 
 .tab:focus-visible {
+  z-index: 3;
   outline-offset: -2px;
 }
 
+/* The selection: a copy of the tab row in the active style (light pill,
+   ink 600 labels) laid over the real tabs and clipped to the chosen one with
+   clip-path: inset(… round 999px). Moving the clip never distorts the round
+   ends. The wrapper casts the pill's shadow (drop-shadow follows the clip).
+   script.js builds the labels and places the clip. */
 .tab-indicator {
   position: absolute;
   left: 0;
-  top: 4px;
-  bottom: 4px;
-  width: 100px;
-  border-radius: 999px;
-  background: var(--bg-3);
-  box-shadow: 0 1px 3px rgba(60, 46, 16, 0.14), 0 0 0 .5px rgba(60, 46, 16, 0.06);
-  transform-origin: 0 50%;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 2;
   pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(60, 46, 16, 0.14)) drop-shadow(0 0 .5px rgba(60, 46, 16, 0.1));
+}
+
+.tab-highlight {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-3);
+  clip-path: inset(50% 50% 50% 50% round 999px);
+}
+
+.tab-highlight-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 600;
+  letter-spacing: -.006em;
+  white-space: nowrap;
 }
 
 /* Without script there is no pill to place; the active tab keeps its
@@ -1091,6 +1118,27 @@ a.link-item .link-item-title {
 }
 
 /* ── Calendário ──────────────────────────────────────────────────────────── */
+/* Sprints stay in the viewport and scroll inside the column, the same way
+   the Notas activities panel scrolls beside the figures. */
+.sprints-scroll {
+  position: sticky;
+  top: calc(var(--header-h) + 1rem);
+  align-self: start;
+  max-height: calc(100vh - var(--header-h) - 2.5rem);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 900px) {
+  /* Stacked, the sprint list still scrolls inside itself, like the Notas
+     table on a narrow screen. */
+  .sprints-scroll {
+    position: static;
+    max-height: 70vh;
+  }
+}
+
 .calendar-sidebar {
   display: flex;
   flex-direction: column;
@@ -1861,7 +1909,6 @@ ul.encontros li.today .title {
   height: 100%;
   border-radius: 4px;
   background: var(--ink);
-  transform-origin: 0 50%;
 }
 
 .progress-value {
