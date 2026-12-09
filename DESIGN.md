@@ -1,41 +1,40 @@
 ---
 name: Adalove
-description: O dashboard do módulo como se fosse uma interface da Apple, num só plano de papel pólen.
+description: O dashboard do módulo como se fosse uma página da Apple, em branco (preto à noite), com os neutros e o azul do sistema.
 colors:
-  paper: "#f2e9d3"
-  bg-2: "#f8f2e4"
-  bg-3: "#fffcf4"
-  fill: "rgba(60, 46, 16, 0.08)"
-  fill-2: "rgba(60, 46, 16, 0.045)"
-  ink: "#1c1a15"
-  muted: "#655c4a"
-  label-3: "rgba(28, 26, 21, 0.46)"
-  label-4: "rgba(28, 26, 21, 0.22)"
-  rule-mid: "rgba(60, 46, 16, 0.22)"
-  rule: "rgba(60, 46, 16, 0.12)"
-  glass: "rgba(250, 245, 232, 0.62)"
-  on-accent: "#fffaf0"
-  accent: "#8a5500"
-  accent-bright: "#d68f0d"
-  accent-wash: "rgba(226, 158, 26, 0.22)"
-  accent-tint: "rgba(226, 158, 26, 0.12)"
-  red: "#b0261c"
-  red-tint: "rgba(176, 38, 28, 0.08)"
-  paper-night: "#191611"
-  bg-2-night: "#221e18"
-  bg-3-night: "#2b261f"
-  fill-night: "rgba(239, 230, 210, 0.1)"
-  fill-2-night: "rgba(239, 230, 210, 0.04)"
-  ink-night: "#efe6d2"
-  muted-night: "#a99f8a"
-  label-3-night: "rgba(239, 230, 210, 0.44)"
-  label-4-night: "rgba(239, 230, 210, 0.2)"
-  rule-mid-night: "rgba(239, 230, 210, 0.2)"
-  rule-night: "rgba(239, 230, 210, 0.1)"
-  glass-night: "rgba(40, 35, 28, 0.6)"
-  accent-night: "#e9b24f"
-  accent-wash-night: "rgba(233, 178, 79, 0.22)"
-  red-night: "#f2836f"
+  paper: "#ffffff"
+  bg-2: "#f5f5f7"
+  bg-3: "#ffffff"
+  fill: "rgba(118, 118, 128, 0.12)"
+  fill-2: "#f5f5f7"
+  pill: "#ffffff"
+  ink: "#1d1d1f"
+  muted: "#6e6e73"
+  label-3: "#86868b"
+  label-4: "rgba(0, 0, 0, 0.18)"
+  rule-mid: "rgba(0, 0, 0, 0.16)"
+  rule: "rgba(0, 0, 0, 0.1)"
+  glass: "rgba(242, 242, 247, 0.78)"
+  accent: "#0066cc"
+  accent-fill: "#0071e3"
+  accent-bright: "#0071e3"
+  accent-wash: "rgba(0, 113, 227, 0.12)"
+  accent-tint: "rgba(0, 113, 227, 0.07)"
+  on-accent: "#ffffff"
+  red: "#d70015"
+  red-tint: "rgba(255, 59, 48, 0.1)"
+  paper-night: "#000000"
+  bg-2-night: "#1c1c1e"
+  bg-3-night: "#2c2c2e"
+  fill-night: "rgba(118, 118, 128, 0.24)"
+  pill-night: "#636366"
+  ink-night: "#f5f5f7"
+  muted-night: "#a1a1a6"
+  rule-night: "rgba(255, 255, 255, 0.12)"
+  glass-night: "rgba(44, 44, 46, 0.72)"
+  accent-night: "#2997ff"
+  accent-wash-night: "rgba(41, 151, 255, 0.2)"
+  red-night: "#ff453a"
   subject-matematica: "#2a78d6"
   subject-ux: "#eb6834"
   subject-programacao: "#1baf7a"
@@ -127,14 +126,17 @@ components:
   tab-active:
     textColor: "{colors.ink}"
   tab-indicator:
-    backgroundColor: "{colors.bg-3}"
+    backgroundColor: "{colors.pill}"
     rounded: "{rounded.pill}"
-  button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
+  button-tinted:
+    backgroundColor: "{colors.accent-tint}"
+    textColor: "{colors.accent}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
-    padding: "0.45rem 0.95rem"
+    padding: "0.28rem 0.8rem"
+  export-link:
+    textColor: "{colors.accent}"
+    typography: "{typography.label}"
   segmented:
     backgroundColor: "{colors.fill}"
     rounded: "{rounded.control}"
@@ -190,44 +192,50 @@ components:
 
 ## Overview
 
-**Creative North Star: "Pólen, à la Apple"**
+**Creative North Star: "Adalove, à la apple.com"**
 
-O dashboard como se a própria Apple o tivesse feito, impresso em papel pólen. Há um único plano: o conteúdo fica direto sobre o papel creme-amarelado com grão, agrupado por espaço, alinhamento e recuo, com cabeçalhos de seção pequenos. Não existe cartão por bloco. A navegação flutua acima do conteúdo como uma cápsula de vidro, e é o único lugar com material translúcido. Tipografia e cor seguem a HIG: estilos de texto do sistema (SF), três níveis de fundo, quatro de label, separadores translúcidos e um único acento.
+O dashboard como se fosse uma página da Apple. O fundo é branco (preto à noite), com os neutros do sistema, a fonte SF com tracking negativo nos tamanhos grandes e muito espaço em branco. Não há textura nem cor de papel. O conteúdo fica num único plano, agrupado por espaço, alinhamento e recuo, com cabeçalhos de seção pequenos e sem cartão por bloco. A navegação flutua como uma cápsula de vidro neutra. O único acento é o azul do sistema, usado com moderação.
 
-A superfície é Operate, usada todo dia. O dashboard não conclui pela estudante: mostra os números com rótulos curtos e deixa a leitura com ela. Os números que decidem algo aparecem grandes, como em Saúde e Fitness: rótulo pequeno em cima, número grande e pesado, unidade menor em label secundário, sem moldura.
+A superfície é Operate, usada todo dia. O dashboard não conclui pela estudante: mostra os números com rótulos curtos. Cada aba tem um destaque, como a nota necessária na prova em Notas e a frase-título de Faltas; o resto é texto pequeno e calmo.
 
 **Key Characteristics:**
-- Um plano só: papel pólen com grão em SVG (`feTurbulence`), sem imagem externa.
-- No máximo uma superfície agrupada por tela (estilo *inset grouped*): o Simulador da nota final, em Notas, e a Simulação de faltas, em Faltas.
-- Navegação em cápsula de vidro (`backdrop-filter: blur(16px) saturate(180%)`), fixa no topo, sem fio; o papel se dissolve sob ela (scroll edge effect).
-- Listas com separadores recuados; tabelas grandes com fundos alternados, sem grade.
-- Navegação lateral (Projeto, Prova, Ponderadas) como source list do macOS, com seleção em pílula.
-- Sem títulos grandes por aba e sem frases-conclusão.
-- Assinaturas mantidas a pedido da usuária: a régua de semanas e o Resumo do módulo com barras retangulares, agora com separadores entre as cores.
+- Fundo branco/preto; o fundo secundário `#f5f5f7`/`#1c1c1e` só onde há agrupamento (os simuladores) e nas linhas alternadas.
+- No máximo uma superfície agrupada por tela: o Simulador da nota final, em Notas, e a Simulação de faltas, em Faltas.
+- Navegação em cápsula de vidro neutra (`backdrop-filter: blur(16px) saturate(180%)`), fixa no topo, sem fio; o fundo se dissolve sob ela.
+- Azul do sistema para seleção, foco, links, a semana atual e o hoje; vermelho do sistema só para falta e risco.
+- Listas com separadores recuados, tabelas com linhas alternadas e a navegação lateral como source list.
+- Assinaturas mantidas: a régua de semanas e o Resumo do módulo geométrico, agora em neutro e azul.
 
 ## Colors
 
 ### Fundos (três níveis)
-- **Primário** (paper): o papel pólen com grão. Todo o conteúdo fica nele.
-- **Secundário** (bg-2): a superfície agrupada de cada tela (os simuladores).
-- **Terciário** (bg-3): campos, o segmento escolhido e a pílula da aba ativa.
-- **Fills** (fill, fill-2): tinta translúcida para trilhos, controles, seleção da source list e linhas alternadas.
+- **Primário** (paper): `#ffffff`; `#000000` à noite.
+- **Secundário** (bg-2): `#f5f5f7` / `#1c1c1e`, usado na superfície agrupada e nas linhas alternadas (fill-2).
+- **Terciário** (bg-3): `#ffffff` / `#2c2c2e`, nos campos dentro do grupo.
+- **Fills** (fill): os cinzas translúcidos do sistema, em trilhos, controles, seleção da source list e botões − / +.
+- **Pílula** (pill): o segmento escolhido e a aba ativa; `#ffffff` sobre o cinza e `#636366` à noite.
 
 ### Labels (quatro níveis)
-- **Primário** (ink), **secundário** (muted, ≥ 5:1 em todos os fundos), **terciário** (label-3) e **quaternário** (label-4), como tinta com opacidade decrescente.
-- **Separadores** (rule, rule-mid): translúcidos e finos.
+- **Primário** (ink): `#1d1d1f` / `#f5f5f7`.
+- **Secundário** (muted): `#6e6e73` / `#a1a1a6`, com contraste de 5,1:1 no branco e 4,7:1 no `#f5f5f7`.
+- **Terciário** (label-3): `#86868b`, só para marcas não essenciais (a hachura da simulação).
+- **Quaternário** (label-4), para desabilitados e o separador "|".
+- **Separadores** (rule, rule-mid): `rgba(0,0,0,.1)` / `rgba(255,255,255,.12)`.
 
-### Acento
-- **Âmbar**, o único acento. `accent` é o texto legível (links, "Hoje", foco, ordenação) e o **fundo da ação primária** (Exportar), com o texto em `on-accent`. `accent-bright` é o tique da semana atual; `accent-wash` tinge hoje, a semana atual e as notas editadas.
+### Acento: o azul do sistema
+- `accent` `#0066cc` (5,6:1 no branco) / `#2997ff` à noite: links, anel de foco, ordenação, "Hoje", o selo "Com edições", a exportação (link discreto) e o texto dos botões tingidos.
+- `accent-fill` `#0071e3` é o fundo de um botão primário com texto branco (4,7:1).
+- `accent-bright` é o tique da semana atual.
+- `accent-wash` / `accent-tint` são os fundos azuis suaves do hoje na folha, da semana atual no Resumo, das notas editadas e dos botões tingidos.
 
 ### Vermelho
-- Só falta e risco: o F da chamada, o limite de 20%, a nota necessária acima de 10, os check-ins esgotados e o campo inválido. Sempre com letra ou texto ao lado.
+- O vermelho do sistema na forma legível: `#d70015` no claro (5,4:1; o `#ff3b30` não passa como texto) e `#ff453a` no escuro. Só para falta e risco, sempre com letra ou texto ao lado.
 
 ### Disciplinas
 - Matizes fixos de `adalove/config/subjects.py`, só no quadradinho da sigla, no ponto da source list da Prova e nas barras do Resumo.
 
 ### Named Rules
-**A Regra do Âmbar.** O âmbar marca o que é agora, o que é da estudante ou a ação primária. Nunca é título nem decoração.
+**A Regra do Azul.** O azul marca seleção, foco, link e o que é agora. Nunca é título nem decoração.
 
 **A Regra do Vermelho Raro.** Vermelho só com falta, risco ou erro.
 
@@ -236,7 +244,8 @@ A superfície é Operate, usada todo dia. O dashboard não conclui pela estudant
 **Fonte:** a do sistema, em dois cortes: Display (`'SF Pro Display'`) para números e títulos e Text (`'SF Pro Text'`) para o resto. A pilha é `-apple-system, BlinkMacSystemFont, system-ui`, com Segoe e Roboto de reserva. Nada é embutido. A escala segue os estilos de texto da HIG, um degrau abaixo para a web no desktop, e não usa pesos leves.
 
 ### Hierarchy
-- **Figure** (Display 700, 2.75rem; tracking -0.03em; algarismos tabulares): a nota necessária, Total acumulado e Média até o momento. No celular, 3rem para o número principal e 1.75rem para os secundários.
+- **Figure** (Display 700, 3.5rem; tracking -0.03em; algarismos tabulares): a nota necessária na prova, o destaque de Notas. 3rem no celular.
+- **Linha de Notas** (Text 0.9375rem): "Total acumulado **4,37 / 5,80** | Até o momento **7,53**", com o rótulo em secundário, o valor em primário 600 e o separador "|" em quaternário. Com notas editadas, os valores reais aparecem ao lado entre parênteses e com o selo "Com edições".
 - **Manchete de Faltas** (Display 500, 1.75rem, Title 1; 1.5rem no celular e com pesos mistos; números em 700): "Ainda dá para faltar **12** check-ins, ou **4** dias completos." O número fica junto da unidade e a parte dos dias não quebra.
 - **% de faltas** (Display 700, 1.75rem) com "de faltas" em label secundário.
 - **Unidade** (600, 1.25rem, label secundário): "check-ins", "/ 5,80 avaliados".
@@ -252,7 +261,7 @@ Largura máxima de 1280px, respiro de 1.5rem (1rem no celular). O cabeçalho tem
 
 - **Source list + conteúdo** (Projeto, Prova, Ponderadas): lista lateral de 200px, sem caixa; o conteúdo ao lado, cada item separado por 3rem de espaço.
 - **Calendário**: Hoje e o Resumo do módulo numa coluna de 340px; os sprints ao lado, como grupos com cabeçalho pequeno e encontros em lista com separadores recuados.
-- **Notas**: uma fileira com três números (nota necessária, Total acumulado e Média até o momento); embaixo o Progresso por categoria e o Simulador, a única superfície. A tabela de atividades fica à direita, fixa ao rolar.
+- **Notas**: a nota necessária na prova em destaque e, logo abaixo, a linha pequena "Total acumulado | Até o momento". Depois vêm o Progresso por categoria e o Simulador, a única superfície. A tabela de atividades fica à direita, fixa ao rolar.
 - **Faltas**: numa coluna, a manchete, a % com a régua e a Simulação de faltas (a superfície da aba), separadas por 2.5rem; a folha de chamada ao lado, com linhas alternadas.
 - **Turma**: a ficha e as disciplinas, direto no papel.
 
@@ -293,7 +302,7 @@ Cápsula de 8px que termina no limite: 0, 5, 10, 15 e 20%, com um entalhe por po
 Fundo `bg-2`, raio 14px, sem sombra; campos em `bg-3`; segmentados A–E e "Até o momento / Por categoria".
 
 ### Botões
-Primário (Exportar) com fundo âmbar e texto `on-accent`; secundários (Copiar, Restaurar padrões) em pílula `fill`. Tudo que é pressionável encolhe para `scale(0.97)` no pointer-down.
+Pílulas azuis no estilo tingido (texto `accent` sobre `accent-tint`): Copiar, Restaurar padrões e Descartar edições. O botão primário cheio, se houver, usa `accent-fill` com texto branco. Exportar é um link azul discreto com ícone. Tudo que é pressionável encolhe para `scale(0.97)` no pointer-down.
 
 ### Resumo do módulo (assinatura)
 Uma linha por semana: o número, a barra de composição em retângulos com 2px de papel entre as cores (separadores à moda dos gráficos da Apple) e as siglas das ponderadas; a semana atual sob `accent-wash`.
@@ -316,7 +325,7 @@ Uma linha por semana: o número, a barra de composição em retângulos com 2px 
 - **Do** mostrar números como em Saúde: grandes, com unidade menor e sem moldura.
 - **Do** usar separadores recuados em listas e linhas alternadas em tabelas grandes.
 - **Do** guardar o vidro para a navegação.
-- **Do** pôr o âmbar no fundo da ação primária.
+- **Do** usar o azul com moderação, só em seleção, foco, link e agora.
 
 ### Don't:
 - **Don't** usar cartão como unidade, nem mais de uma superfície agrupada por tela.

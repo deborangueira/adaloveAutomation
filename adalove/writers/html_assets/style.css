@@ -1,53 +1,60 @@
-/* Pólen, à la Apple — the dashboard as if Apple had made it, printed on
-   pólen paper. One plane: content sits directly on the warm, grained paper
-   and is grouped by space, alignment and indentation, with small section
-   headers; no card per block. Navigation floats above it as one capsule of
-   glass. The system's own text styles (SF on the Mac and the iPhone) and
-   semantic colors: three background levels, four label levels, translucent
-   separators, one warm accent (amber) for now, selection, focus, edits and
-   the primary action's fill; red only for absences and risk. Large tables
-   read by alternating rows, not grid lines. No embedded fonts. */
+/* Adalove, à la apple.com — the dashboard as if it were an Apple page:
+   white (black at night), the system neutrals, the system face (SF on the
+   Mac and the iPhone) with tight tracking on large sizes and a lot of white
+   space. One plane: content is grouped by space, alignment and indentation,
+   with small section headers; no card per block. Navigation floats above it
+   as one neutral capsule of glass. Semantic colors (HIG): three background
+   levels, four label levels, thin translucent separators, one accent, the
+   system blue, used sparingly (selection, focus, links, now); red only for
+   absences and risk. Large tables read by alternating rows, not grid lines.
+   No embedded fonts. */
 :root {
   color-scheme: light dark;
   --header-h: 64px;
 
   /* Backgrounds, three levels (HIG system backgrounds): --paper is the
-     primary pólen sheet; --bg-2 the secondary (the one grouped surface);
-     --bg-3 the tertiary (fields inside it). Fills are translucent ink for
-     controls, tracks, the selected item and alternating rows. */
-  --paper: #f2e9d3;
-  --bg-2: #f8f2e4;
-  --bg-3: #fffcf4;
-  --fill: rgba(60, 46, 16, 0.08);
-  --fill-2: rgba(60, 46, 16, 0.045);
+     primary (white); --bg-2 the secondary (#f5f5f7: the grouped surface,
+     alternating rows); --bg-3 the tertiary (fields inside a group). Fills
+     are the system's translucent grays for controls, tracks and the
+     selected item; --pill is the chosen segment. */
+  --paper: #ffffff;
+  --bg-2: #f5f5f7;
+  --bg-3: #ffffff;
+  --fill: rgba(118, 118, 128, 0.12);
+  --fill-2: #f5f5f7;
+  --pill: #ffffff;
   --surface: var(--bg-2);
   --surface-2: var(--fill);
   --paper-2: var(--fill);
   --field: var(--bg-3);
 
-  /* Labels, four levels. --ink primary; --muted secondary (≥ 5:1 on every
-     background); --label-3 tertiary (placeholders, quiet units);
-     --label-4 quaternary (disabled, faint marks). Separators are
-     translucent and thin. */
-  --ink: #1c1a15;
-  --muted: #655c4a;
-  --label-3: rgba(28, 26, 21, 0.46);
-  --label-4: rgba(28, 26, 21, 0.22);
-  --rule-mid: rgba(60, 46, 16, 0.22);
-  --rule: rgba(60, 46, 16, 0.12);
+  /* Labels, four levels. --ink primary (#1d1d1f); --muted secondary
+     (#6e6e73, ≥ 4.5:1 on white and #f5f5f7); --label-3 tertiary (#86868b,
+     only for non-essential text and marks); --label-4 quaternary
+     (disabled, faint marks). Separators are translucent and thin. */
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --label-3: #86868b;
+  --label-4: rgba(0, 0, 0, 0.18);
+  --rule-mid: rgba(0, 0, 0, 0.16);
+  --rule: rgba(0, 0, 0, 0.1);
 
-  /* The one warm accent. --accent is its readable form (text, focus ring,
-     the primary action's fill), --accent-bright its stroke (the week tick),
-     --accent-wash the tint over today and edits. */
-  --accent: #8a5500;
-  --accent-bright: #d68f0d;
-  --accent-wash: rgba(226, 158, 26, 0.22);
-  --accent-tint: rgba(226, 158, 26, 0.12);
-  --on-accent: #fffaf0;
+  /* The one accent: the system blue. --accent is its readable text form
+     (links, focus ring, sort arrow; #0066cc keeps ≥ 5:1 on white and
+     #f5f5f7); --accent-fill the filled form (#0071e3, a primary button with
+     white text); --accent-bright its stroke (the week tick); --accent-wash
+     the soft tint over today, this week and edits. */
+  --accent: #0066cc;
+  --accent-fill: #0071e3;
+  --accent-bright: #0071e3;
+  --accent-wash: rgba(0, 113, 227, 0.12);
+  --accent-tint: rgba(0, 113, 227, 0.07);
+  --on-accent: #ffffff;
 
-  /* Red: absences and risk only. */
-  --red: #b0261c;
-  --red-tint: rgba(176, 38, 28, 0.08);
+  /* Red: absences and risk only. The system red (#ff3b30) is too light for
+     text on white; #d70015 is its accessible form (≥ 5:1). */
+  --red: #d70015;
+  --red-tint: rgba(255, 59, 48, 0.1);
 
   /* The system face, Text and Display cuts (SF on Apple devices). */
   --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -56,13 +63,13 @@
   --radius: 8px;
 
   /* Glass: the navigation layer only (HIG: use it sparingly, never in the
-     content layer). */
-  --glass: rgba(250, 245, 232, 0.62);
-  --glass-edge: rgba(255, 255, 255, 0.55);
-  --glass-shadow: 0 1px 2px rgba(60, 46, 16, 0.08), 0 8px 28px -10px rgba(60, 46, 16, 0.22);
+     content layer). A neutral light gray, so the white pill reads on it. */
+  --glass: rgba(242, 242, 247, 0.78);
+  --glass-edge: rgba(0, 0, 0, 0.06);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 28px -10px rgba(0, 0, 0, 0.16);
+  --pill-shadow: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.12)) drop-shadow(0 0 .5px rgba(0, 0, 0, 0.08));
 
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231c1a15' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231d1d1f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* Motion: strong, settle-without-bounce curves, all under 300ms. */
   /* --ease-out: the strong UI curve (entrances, press). --ease-in-out:
@@ -76,32 +83,34 @@
   --t-move: 260ms;
 }
 
-/* Night: the same paper under a warm lamp. Same roles, new values. */
+/* Night: the system's dark neutrals. Same roles, new values. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #191611;
-    --bg-2: #221e18;
-    --bg-3: #2b261f;
-    --fill: rgba(239, 230, 210, 0.1);
-    --fill-2: rgba(239, 230, 210, 0.04);
-    --ink: #efe6d2;
-    --muted: #a99f8a;
-    --label-3: rgba(239, 230, 210, 0.44);
-    --label-4: rgba(239, 230, 210, 0.2);
-    --rule-mid: rgba(239, 230, 210, 0.2);
-    --rule: rgba(239, 230, 210, 0.1);
-    --on-accent: #1c1a15;
-    --glass: rgba(40, 35, 28, 0.6);
-    --glass-edge: rgba(255, 255, 255, 0.08);
-    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px -10px rgba(0, 0, 0, 0.6);
-    --accent: #e9b24f;
-    --accent-bright: #e9b24f;
-    --accent-wash: rgba(233, 178, 79, 0.22);
-    --accent-tint: rgba(233, 178, 79, 0.1);
-    --red: #f2836f;
-    --red-tint: rgba(242, 131, 111, 0.1);
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
-    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23efe6d2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --paper: #000000;
+    --bg-2: #1c1c1e;
+    --bg-3: #2c2c2e;
+    --fill: rgba(118, 118, 128, 0.24);
+    --fill-2: #1c1c1e;
+    --pill: #636366;
+    --ink: #f5f5f7;
+    --muted: #a1a1a6;
+    --label-3: #86868b;
+    --label-4: rgba(255, 255, 255, 0.2);
+    --rule-mid: rgba(255, 255, 255, 0.2);
+    --rule: rgba(255, 255, 255, 0.12);
+    --accent: #2997ff;
+    --accent-fill: #0071e3;
+    --accent-bright: #2997ff;
+    --accent-wash: rgba(41, 151, 255, 0.2);
+    --accent-tint: rgba(41, 151, 255, 0.1);
+    --on-accent: #ffffff;
+    --red: #ff453a;
+    --red-tint: rgba(255, 69, 58, 0.14);
+    --glass: rgba(44, 44, 46, 0.72);
+    --glass-edge: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 28px -10px rgba(0, 0, 0, 0.7);
+    --pill-shadow: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.4));
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f5f5f7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
 
@@ -128,7 +137,7 @@ body {
   line-height: 1.5;
   color: var(--ink);
   caret-color: var(--accent);
-  background: var(--paper) var(--grain);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'kern';
   letter-spacing: -.006em;
@@ -199,7 +208,7 @@ abbr[title] {
   cursor: help;
 }
 
-/* Keyboard focus: the amber ring around every interactive element, never
+/* Keyboard focus: the blue ring around every interactive element, never
    on mouse click. */
 :where(button, a, select, summary, input, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
@@ -389,13 +398,13 @@ abbr[title] {
   width: 100%;
   z-index: 2;
   pointer-events: none;
-  filter: drop-shadow(0 1px 1.5px rgba(60, 46, 16, 0.14)) drop-shadow(0 0 .5px rgba(60, 46, 16, 0.1));
+  filter: var(--pill-shadow);
 }
 
 .tab-highlight {
   position: absolute;
   inset: 0;
-  background: var(--bg-3);
+  background: var(--pill);
   clip-path: inset(50% 50% 50% 50% round 999px);
 }
 
@@ -418,7 +427,7 @@ abbr[title] {
 }
 
 /* Semana N de 10, as the edition line: ten short rules, the weeks lived in
-   ink, this one in amber. */
+   ink, this one in blue. */
 .module-progress {
   display: inline-flex;
   align-items: center;
@@ -617,22 +626,19 @@ footer {
 }
 
 
-/* The page's one primary action: the accent goes in its fill, not its
-   text (HIG). */
+/* Export: a secondary action, so a quiet blue link with its icon. */
 .export-link {
   display: none;
   align-items: center;
-  gap: .4rem;
+  gap: .35rem;
   flex: none;
   border: none;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: transparent;
+  color: var(--accent);
   cursor: pointer;
   font-size: .8125rem;
-  font-weight: 600;
-  padding: .45rem .95rem;
-  transition: transform var(--t-press) var(--ease-out), opacity var(--t-state) ease;
+  font-weight: 400;
+  padding: .25rem 0;
 }
 
 .export-link.active {
@@ -640,17 +646,13 @@ footer {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .export-link:hover {
-    opacity: .9;
+  .export-link:hover span {
+    text-decoration: underline;
+    text-underline-offset: .2em;
   }
 }
 
-.export-link:active:not(:disabled) {
-  transform: scale(.97);
-}
-
 .export-link:disabled {
-  background: var(--fill);
   color: var(--muted);
   cursor: not-allowed;
 }
@@ -709,8 +711,7 @@ main {
   color: var(--ink);
 }
 
-.field-label,
-.metric-label {
+.field-label {
   display: flex;
   align-items: center;
   gap: .5rem;
@@ -792,18 +793,19 @@ main {
 .kind-filter button.active {
   color: var(--ink);
   font-weight: 600;
-  background: var(--field);
-  box-shadow: 0 1px 2px rgba(60, 45, 15, 0.12), 0 0 0 .5px rgba(60, 45, 15, 0.06);
+  background: var(--pill);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
 }
 
-/* Small secondary actions: words in a hairline box. */
+/* Small secondary actions: blue pills in the tinted style (blue text on a
+   soft blue fill), as on apple.com and in iOS. */
 .copy-btn,
 .simulator-reset,
 .activities-discard {
   flex: none;
   border: 0;
-  background: var(--surface-2);
-  color: var(--ink);
+  background: var(--accent-tint);
+  color: var(--accent);
   border-radius: 999px;
   padding: .28rem .8rem;
   font-size: .8125rem;
@@ -817,13 +819,13 @@ main {
   .copy-btn:hover,
   .simulator-reset:hover,
   .activities-discard:hover {
-    background: color-mix(in srgb, var(--surface-2) 85%, var(--ink) 7%);
+    background: var(--accent-wash);
   }
 }
 
 .copy-btn.copied {
   color: var(--accent);
-  background: var(--accent-tint);
+  background: var(--accent-wash);
 }
 
 .simulator-reset,
@@ -1167,7 +1169,7 @@ a.link-item .link-item-title {
   color: var(--muted);
 }
 
-/* "Hoje" is now: in amber. "Próximo encontro" stays muted. */
+/* "Hoje" is now: in blue. "Próximo encontro" stays muted. */
 .hoje-card:not(.is-next) .hoje-card-title {
   color: var(--accent);
 }
@@ -1756,7 +1758,7 @@ ul.encontros li.today .title {
   display: block;
   margin: 0;
   font-family: var(--display);
-  font-size: 2.75rem;
+  font-size: 3.5rem;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -.03em;
@@ -1795,67 +1797,48 @@ ul.encontros li.today .title {
 }
 
 /* ── Notas ───────────────────────────────────────────────────────────────── */
-/* Notas opens on one row of three figures: the grade needed on the exam,
-   then Total acumulado and Média até o momento. */
-.notas-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
-  gap: 2.75rem 2.5rem;
-  align-items: start;
-}
-
-.notas-main > :not(.notas-headline):not(.notas-metrics) {
-  grid-column: 1 / -1;
-}
-
-.notas-headline[hidden] + .notas-metrics {
-  grid-column: 1 / -1;
-}
-
-.notas-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.5rem;
+/* Notas opens on the grade needed on the exam; right under it, one small
+   line: Total acumulado | Até o momento. */
+.notas-headline:not([hidden]) + .notas-metrics {
+  margin-top: -2.25rem;
 }
 
 .notas-metrics:empty {
   display: none;
 }
 
-.metric-card {
+.notas-stats {
   display: flex;
-  flex-direction: column;
-  gap: .3rem;
-  padding: 0;
-}
-
-.metric-value {
-  display: flex;
-  align-items: baseline;
   flex-wrap: wrap;
-  gap: .4rem;
+  align-items: baseline;
+  gap: .25rem .6rem;
   margin: 0;
-  font-family: var(--display);
-  font-size: 2.75rem;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -.03em;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.metric-suffix {
-  font-family: var(--sans);
-  font-size: .875rem;
-  font-weight: 500;
-  letter-spacing: 0;
+  font-size: .9375rem;
+  letter-spacing: -.01em;
   color: var(--muted);
 }
 
-.metric-card .meta {
-  margin: .15rem 0 0;
+.notas-stat {
+  white-space: nowrap;
 }
 
-/* Edited grades are the student's own mark: amber. */
+.stat-value {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.stat-sep {
+  color: var(--label-4);
+}
+
+.notas-stats .meta {
+  display: inline;
+  margin: 0;
+  font-size: .8125rem;
+}
+
+/* Edited grades are the student's own mark: the blue tint. */
 .simulated-tag {
   color: var(--accent);
   font-size: .75rem;
@@ -1964,7 +1947,7 @@ ul.encontros li.today .title {
   gap: 1rem;
 }
 
-/* Inputs look like inputs: a lighter field, a ruled box, amber on focus. */
+/* Inputs look like inputs: a lighter field, a ruled box, blue on focus. */
 .simulator-input {
   width: 5.5rem;
   padding: .4rem .65rem;
@@ -2825,15 +2808,6 @@ tr.is-edited .grade-input {
     padding-right: 1rem;
   }
 
-  .notas-main {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-  }
-
-  .notas-metrics {
-    gap: 1.5rem;
-  }
-
   .lead-value {
     font-size: 3rem;
   }
@@ -2851,8 +2825,8 @@ tr.is-edited .grade-input {
     display: none;
   }
 
-  .metric-value {
-    font-size: 1.75rem;
+  .notas-headline:not([hidden]) + .notas-metrics {
+    margin-top: -1.25rem;
   }
 
   ul.encontros li {
@@ -2917,10 +2891,6 @@ tr.is-edited .grade-input {
 }
 
 @media (max-width: 480px) {
-  .metric-value {
-    font-size: 1.625rem;
-  }
-
   .cal .cal-week {
     width: 1.7rem;
   }

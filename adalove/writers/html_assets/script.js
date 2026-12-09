@@ -1095,23 +1095,24 @@ safeRender('notas', function setupNotas() {
   }
 });
 
-// MetricCard — one written figure of the Notas line: a label, the number in
-// display face with an optional suffix ("/ 8,00 avaliados") and a detail line.
-function metricCard({ label, value, suffix, detail, simulated }) {
-  const card = el('div', 'metric-card');
-  const title = el('p', 'metric-label', label);
-  if (simulated) title.appendChild(el('span', 'simulated-tag', 'Com edições'));
-  card.appendChild(title);
-  const row = el('p', 'metric-value');
-  row.appendChild(numEl(null, value));
-  if (suffix) row.appendChild(numEl('metric-suffix', suffix));
-  card.appendChild(row);
-  if (detail) card.appendChild(el('p', 'meta', detail));
-  return card;
+// ── Notas: Total acumulado | Até o momento ─────────────────────────────
+// One small line under the headline: "Total acumulado 4,37 / 5,80 | Até o
+// momento 7,53", the labels secondary, the values primary. With edited
+// grades the line says so and keeps the real values beside them.
+function notasStat(key, label, value, real) {
+  const item = el('span', 'notas-stat');
+  item.dataset.stat = key;
+  item.appendChild(el('span', 'stat-label', label));
+  item.appendChild(document.createTextNode(' '));
+  item.appendChild(numEl('stat-value', value));
+  if (real) {
+    item.appendChild(document.createTextNode(' '));
+    item.appendChild(numEl('meta', `(Sem as edições: ${real})`));
+  }
+  return item;
 }
 
-// ── Notas: cards de topo ────────────────────────────────
-if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCards() {
+if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasStats() {
   const st = NOTAS_STATE;
   const m = notasMetrics(st.effective());
   const summary = document.getElementById('notas-summary');
@@ -1120,24 +1121,17 @@ if (NOTAS_STATE) NOTAS_STATE.subscribe(function renderNotasCards() {
   const edited = st.editCount() > 0;
   const real = edited ? notasMetrics(st.items) : null;
 
-  summary.appendChild(metricCard({
-    label: 'Total acumulado',
-    value: fmtNumber(m.accumulated),
-    suffix: `/ ${fmtNumber(m.accumulatedMax)} avaliados`,
-    detail: edited
-      ? `Sem as edições: ${fmtNumber(real.accumulated)} / ${fmtNumber(real.accumulatedMax)}`
-      : null,
-    simulated: edited,
-  }));
-  summary.appendChild(metricCard({
-    label: 'Média até o momento',
-    value: fmtNumber(m.average),
-    detail: edited
-      ? `Sem as edições: ${fmtNumber(real.average)}`
-      : null,
-    simulated: edited,
-  }));
-
+  const line = el('p', 'notas-stats');
+  line.appendChild(notasStat('acumulado', 'Total acumulado',
+    `${fmtNumber(m.accumulated)} / ${fmtNumber(m.accumulatedMax)}`,
+    edited ? `${fmtNumber(real.accumulated)} / ${fmtNumber(real.accumulatedMax)}` : null));
+  const sep = el('span', 'stat-sep', '|');
+  sep.setAttribute('aria-hidden', 'true');
+  line.appendChild(sep);
+  line.appendChild(notasStat('media', 'Até o momento', fmtNumber(m.average),
+    edited ? fmtNumber(real.average) : null));
+  if (edited) line.appendChild(el('span', 'simulated-tag', 'Com edições'));
+  summary.appendChild(line);
 });
 
 // ── Notas: progresso por categoria ──────────────────────────

@@ -35,7 +35,7 @@ O Adalove CLI busca os dados da plataforma acadêmica Adalove pela API (com a se
 
 ## Brand Commitments
 
-- Tom visual escolhido pela usuária em 2026-12-09: "Pólen, à la Apple", o dashboard como se fosse uma interface da própria Apple sobre papel pólen. O conteúdo fica num plano só, com fundo creme-amarelado e textura sutil, agrupado por espaço e sem cartões; a navegação é uma cápsula de vidro. Usa a fonte do sistema, poucas linhas, nenhum título grande de abertura e nenhuma frase que conclua pela usuária. Refina, no mesmo dia, o "Pólen" com cartões, que tinha substituído o "boletim editorial" e, antes dele, o "caderno de módulo" de 2026-12-08. Ela quer manter a régua de semanas do cabeçalho e o Resumo do módulo com composição retangular e geométrica.
+- Tom visual escolhido pela usuária em 2026-12-09: "Adalove, à la apple.com", o dashboard como se fosse uma página da Apple seguindo o design system dela. O fundo é branco (preto no escuro) com os neutros do sistema, e o azul do sistema é o único acento; o vermelho fica para falta e risco. O conteúdo fica num plano só, sem cartões, e a navegação é uma cápsula de vidro neutra. Ela achou o fundo pólen "brega" e pediu para tirá-lo; antes disso vieram o "Pólen" (com e sem cartões), o "boletim editorial" e o "caderno de módulo". Em Notas, total acumulado e média ficam numa linha pequena ("Total acumulado | Até o momento"). Ela quer manter a régua de semanas e o Resumo do módulo geométrico.
 - Nada de branding de terceiros (gradesinteli é só inspiração de funcionalidade, sem licença para código ou visual).
 
 ## Evidence on Hand

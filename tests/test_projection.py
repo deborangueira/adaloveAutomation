@@ -524,7 +524,7 @@ def test_old_data_without_projection_or_budget_still_renders(tmp_path):
         page.click('.tab[data-view="notas"]')
         assert page.locator(".simulator").count() == 0
         assert page.locator("#notas-activities tbody tr").count() == 3
-        assert page.locator("#notas-summary .metric-card").count() == 2
+        assert page.locator("#notas-summary .notas-stat").count() == 2
         page.click('.tab[data-view="faltas"]')
         summary = page.locator("#faltas-summary").text_content()
         assert "Ainda dá para faltar" not in summary

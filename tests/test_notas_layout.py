@@ -177,10 +177,17 @@ def test_layout_has_cards_charts_simulator_and_table(tmp_path, browser):
     path = write_html_dashboard(acts() + encontros(10, missed=[(0, 0)]), section(), {}, tmp_path, student_status=STATUS)
     page, errors = _open_notas(browser, path)
 
-    metrics = page.locator("#notas-summary .metric-card")
+    # One small line, no figure: "Total acumulado 5,85 / 8,00 | Até o momento 7,31".
+    metrics = page.locator("#notas-summary .notas-stat")
     assert metrics.count() == 2
-    assert "5,85" in metrics.nth(0).inner_text() and "/ 8,00 avaliados" in metrics.nth(0).inner_text()
-    assert "7,31" in metrics.nth(1).inner_text()
+    assert " ".join(page.locator("#notas-summary").inner_text().split()) == (
+        "Total acumulado 5,85 / 8,00 | Até o momento 7,31")
+    assert metrics.nth(0).locator(".stat-label").inner_text() == "Total acumulado"
+    assert metrics.nth(1).locator(".stat-label").inner_text() == "Até o momento"
+    size = lambda loc: float(loc.evaluate("e => parseFloat(getComputedStyle(e).fontSize)"))
+    assert size(metrics.nth(0).locator(".stat-value")) <= 17
+    label_color = metrics.nth(0).locator(".stat-label").evaluate("e => getComputedStyle(e).color")
+    assert metrics.nth(0).locator(".stat-value").evaluate("e => getComputedStyle(e).color") != label_color
 
     assert page.locator(".category-card, .distribution-ring, #notas-categories").count() == 0
     chart = page.locator("#notas-chart")
@@ -234,7 +241,7 @@ def test_table_sorts_by_header_and_filters(tmp_path, browser):
 def test_editing_grades_recomputes_persists_and_undoes(tmp_path, browser):
     path = write_html_dashboard(acts(), section(), {}, tmp_path, student_status=STATUS)
     page, errors = _open_notas(browser, path)
-    total = page.locator("#notas-summary .metric-card").nth(0)
+    total = page.locator("#notas-summary")
     headline = page.locator("#notas-headline")
 
     _row(page, "Artefato 1").locator(".grade-input").fill("8")
@@ -283,7 +290,8 @@ def test_editing_grades_recomputes_persists_and_undoes(tmp_path, browser):
     assert _row(page, "Prova do Módulo").locator(".grade-undo").is_hidden()
 
     page.click(".activities-discard")
-    assert "5,85" in page.locator("#notas-summary .metric-card").nth(0).inner_text()
+    assert "5,85" in page.locator("#notas-summary .notas-stat").nth(0).inner_text()
+    assert "Com edições" not in page.locator("#notas-summary").inner_text()
     assert _lead(page)[1] == "5,75"
     assert page.locator(".activities-discard").is_hidden()
     assert page.evaluate("localStorage.getItem('adalove:notas-editadas:T1')") is None
@@ -308,7 +316,7 @@ def test_hidden_turma_shows_only_the_notice(tmp_path, browser):
     page, errors = _open_notas(browser, path)
     assert "oculta as notas" in page.locator("#view-notas").inner_text()
     assert page.locator(".activities-table").count() == 0
-    assert page.locator("#view-notas .metric-card").count() == 0
+    assert page.locator("#view-notas .notas-stat").count() == 0
     assert errors == []
 
 
