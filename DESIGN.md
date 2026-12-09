@@ -1,33 +1,34 @@
 ---
 name: Adalove
-description: O dashboard do módulo como o caderno técnico da estudante, escrito à caneta sobre folha quadriculada.
+description: O dashboard do módulo como um boletim editorial, uma edição de jornal acadêmico impressa para uma única leitora.
 colors:
-  page: "#f6f8fb"
-  paper: "#ffffff"
-  paper-2: "#f1f4f8"
-  grid: "rgba(44, 82, 160, 0.075)"
-  ink: "#14213a"
-  muted: "#535e72"
-  rule: "#d6dce6"
-  rule-strong: "#aeb8c8"
-  pen: "#1b47c2"
-  pen-tint: "rgba(27, 71, 194, 0.08)"
-  pen-wash: "rgba(27, 71, 194, 0.16)"
-  red: "#c42a1f"
-  red-tint: "rgba(196, 42, 31, 0.07)"
-  page-night: "#15181d"
-  paper-night: "#1b1f26"
-  paper-2-night: "#222731"
-  grid-night: "rgba(170, 190, 225, 0.05)"
-  ink-night: "#e2e6ee"
-  muted-night: "#a2abba"
-  rule-night: "#303744"
-  rule-strong-night: "#4a5363"
-  pen-night: "#8fa8ea"
-  pen-tint-night: "rgba(143, 168, 234, 0.1)"
-  pen-wash-night: "rgba(143, 168, 234, 0.22)"
-  red-night: "#e88a80"
-  red-tint-night: "rgba(232, 138, 128, 0.09)"
+  paper: "#f3eee4"
+  paper-2: "#ebe4d6"
+  field: "#faf7f0"
+  ink: "#17140f"
+  muted: "#5f574a"
+  fio: "#17140f"
+  rule-mid: "#b3a690"
+  rule: "#dbd2c1"
+  accent: "#8c5700"
+  accent-bright: "#d9940f"
+  accent-wash: "rgba(232, 164, 26, 0.26)"
+  accent-tint: "rgba(232, 164, 26, 0.13)"
+  red: "#b3241b"
+  red-tint: "rgba(179, 36, 27, 0.08)"
+  paper-night: "#14120e"
+  paper-2-night: "#1e1b16"
+  field-night: "#1b1813"
+  ink-night: "#ece4d4"
+  muted-night: "#a69d8c"
+  fio-night: "#c9bfac"
+  rule-mid-night: "#5d5547"
+  rule-night: "#2f2a22"
+  accent-night: "#e9b04a"
+  accent-wash-night: "rgba(233, 176, 74, 0.26)"
+  accent-tint-night: "rgba(233, 176, 74, 0.1)"
+  red-night: "#f2836f"
+  red-tint-night: "rgba(242, 131, 111, 0.1)"
   subject-matematica: "#2a78d6"
   subject-ux: "#eb6834"
   subject-programacao: "#1baf7a"
@@ -35,131 +36,142 @@ colors:
   subject-lideranca: "#e87ba4"
   subject-orientacao: "#008300"
 typography:
+  story-title:
+    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontSize: "3.5rem"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+    fontVariation: "'opsz' 144"
   headline:
-    fontFamily: "Overpass, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-    fontSize: "1.875rem"
-    fontWeight: 700
-    lineHeight: 1.22
-    letterSpacing: "-0.018em"
-  title-lg:
-    fontFamily: "Overpass, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 750
-    lineHeight: 1.3
-    letterSpacing: "-0.01em"
+    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontSize: "2.875rem"
+    fontWeight: 400
+    lineHeight: 1.04
+    letterSpacing: "-0.025em"
+    fontVariation: "'opsz' 144"
+  figure:
+    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontSize: "2.5rem"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+    fontVariation: "'opsz' 144"
   title:
-    fontFamily: "Overpass, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: "-0.005em"
+    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontSize: "1.625rem"
+    fontWeight: 400
+    lineHeight: 1.12
+    letterSpacing: "-0.02em"
+    fontVariation: "'opsz' 72"
+  section:
+    fontFamily: "Fraunces, 'Iowan Old Style', Georgia, 'Times New Roman', serif"
+    fontSize: "1.25rem"
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: "-0.012em"
+    fontVariation: "'opsz' 36"
+  dek:
+    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.45
   body:
-    fontFamily: "Overpass, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.5
-  body-sm:
-    fontFamily: "Overpass, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 400
-    lineHeight: 1.4
   meta:
-    fontFamily: "Overpass, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.5
+  label:
+    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: 1.4
   tag:
-    fontFamily: "Overpass, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 700
     lineHeight: 1.2
-    letterSpacing: "0.02em"
+    letterSpacing: "0.03em"
   data:
-    fontFamily: "'Overpass Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontFamily: "'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.5
-    fontFeature: "'tnum'"
-  data-lg:
-    fontFamily: "'Overpass Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-    fontSize: "1.375rem"
-    fontWeight: 600
-    lineHeight: 1.25
-    fontFeature: "'tnum'"
+    fontFeature: "'tnum', 'lnum'"
 rounded:
   swatch: "1px"
-  mark: "2px"
-  sm: "3px"
-  ring: "50%"
+  sm: "2px"
 spacing:
-  hair: "2px"
   xs: "0.25rem"
   sm: "0.5rem"
-  md: "0.75rem"
+  md: "0.85rem"
   lg: "1rem"
-  xl: "1.25rem"
-  2xl: "1.75rem"
-  3xl: "2.5rem"
-  grid: "22px"
+  xl: "1.75rem"
+  2xl: "2.25rem"
+  3xl: "3.5rem"
 components:
   tab:
     textColor: "{colors.muted}"
     typography: "{typography.body}"
-    padding: "0 0.7rem"
-    height: "56px"
+    padding: "0 0.65rem"
+    height: "60px"
   tab-active:
     textColor: "{colors.ink}"
+  tab-indicator:
+    backgroundColor: "{colors.accent-bright}"
+    height: "3px"
   choice:
     textColor: "{colors.muted}"
     padding: "0.35rem 0 0.5rem"
   choice-active:
     textColor: "{colors.ink}"
   button-secondary:
-    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     typography: "{typography.meta}"
     rounded: "{rounded.sm}"
-    padding: "0.2rem 0.6rem"
+    padding: "0.22rem 0.65rem"
   button-secondary-hover:
     backgroundColor: "{colors.paper-2}"
   input:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.field}"
     textColor: "{colors.ink}"
-    typography: "{typography.data}"
+    typography: "{typography.body}"
     rounded: "{rounded.sm}"
-    padding: "0.35rem 0.55rem"
+    padding: "0.38rem 0.6rem"
     width: "5.5rem"
   input-invalid:
     backgroundColor: "{colors.red-tint}"
     textColor: "{colors.red}"
   input-edited:
-    backgroundColor: "{colors.pen-tint}"
-    textColor: "{colors.pen}"
-  select:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.accent-wash}"
     textColor: "{colors.ink}"
-    typography: "{typography.data}"
+  select:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.ink}"
+    typography: "{typography.meta}"
     rounded: "{rounded.sm}"
     padding: "0.3rem 0.55rem"
   nav-item:
     textColor: "{colors.muted}"
     rounded: "{rounded.sm}"
-    padding: "0.45rem 0.55rem"
+    padding: "0.42rem 0.55rem"
   nav-item-active:
-    backgroundColor: "{colors.pen-tint}"
-    textColor: "{colors.pen}"
+    backgroundColor: "{colors.accent-wash}"
+    textColor: "{colors.ink}"
   tag:
     textColor: "{colors.ink}"
     typography: "{typography.tag}"
   tag-swatch:
     rounded: "{rounded.swatch}"
     size: "0.55rem"
-  table-band:
-    backgroundColor: "{colors.paper}"
-    padding: "0.9rem 1rem 0.8rem"
   today-mark:
-    backgroundColor: "{colors.pen-tint}"
-    textColor: "{colors.pen}"
+    backgroundColor: "{colors.accent-wash}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
 ---
 
@@ -167,175 +179,186 @@ components:
 
 ## Overview
 
-**Creative North Star: "O Caderno de Módulo"**
+**Creative North Star: "O Boletim do Módulo"**
 
-O dashboard é o caderno técnico da estudante: uma folha branca-fria com quadriculado finíssimo, escrita em tinta azul-preta, com a caneta azul esferográfica para marcar o agora e a caneta vermelha só para falta e risco. Não é um painel de cards: os blocos são escritos direto sobre a folha e separados por régua fina e espaço. A densidade é de caderno de engenharia, com muita informação por tela, alinhada em colunas, e números sempre em mono tabular.
+O dashboard é uma edição de jornal acadêmico impressa para uma única leitora. Cada aba abre como uma matéria, com um título grande em Fraunces, uma linha fina e um fio de tinta fechando a abertura. Os números da estudante (quanto precisa na prova, quantos check-ins ainda pode faltar, a % de faltas) são as manchetes. Não é um painel de cards: as matérias são compostas direto sobre o papel, em colunas separadas por fios.
 
-A hierarquia vem do peso e do tamanho, nunca da cor. A cor tem três papéis e só três: tinta (texto e dado), caneta azul (agora, seleção, foco, o que a estudante editou) e caneta vermelha (falta, risco, erro). As disciplinas entram como siglas escritas (PROG, UX, NEG, LID, MAT) com um quadradinho da sua cor ao lado; é o único lugar onde aparece cor categórica, além das barras de composição do Resumo do módulo.
+A superfície é Operate, usada todo dia. O acabamento vem da direção tipográfica e de poucas assinaturas bem feitas, não de enfeite. A cor tem quatro papéis e só quatro: tinta (texto, dado, fios), âmbar de marca-texto (agora, seleção, foco, o que a estudante editou), vermelho (falta, risco, erro) e as cores fixas das disciplinas, que só aparecem num quadradinho ao lado da sigla e nas barras de composição do Resumo do módulo.
 
-No escuro é a mesma folha à noite: fundo grafite, tinta clara, azul e vermelho dessaturados, o quadriculado ainda mais tênue. O movimento se limita a transições de estado de 160ms; nada entra em cena coreografado.
+No escuro, a edição noturna: papel quase preto, tinta creme, o âmbar de uma lâmpada de sódio e um vermelho mais claro. O movimento tem três momentos, todos abaixo de 300ms, só com transform e opacity, e nenhum depois de uma ação de teclado.
 
 **Key Characteristics:**
-- Folha quadriculada (grade de 22px) só no fundo da página; os blocos não têm caixa.
-- Separação por régua fina (1px) e espaço, sem sombra e sem card.
-- Duas canetas: azul para o agora e a seleção, vermelha para falta e risco.
-- Overpass para tudo; Overpass Mono só para dado e medida.
-- Títulos em caixa normal com peso; siglas de disciplina com quadradinho de cor.
+- Papel creme de jornal, tinta quase preta e um único acento quente (âmbar).
+- Fraunces de contraste alto (eixo óptico em 144) nos títulos e nos números grandes; Schibsted Grotesk no texto e nos dados.
+- Fios de tinta abrem matérias e dividem colunas; fio duplo sob o cabeçalho e no topo das duas tabelas densas. Sem card, sem sombra.
+- Cada aba é uma matéria: título grande, linha fina, fio.
+- Vermelho raro, sempre com letra ou texto ao lado.
 - Claro e escuro pelo `prefers-color-scheme`, com os mesmos papéis.
 
 ## Colors
 
-Uma folha fria e quase sem cor, onde só duas canetas carregam significado.
+Papel e tinta fazem quase tudo; o âmbar marca o que é da estudante agora.
 
 ### Primary
-- **Caneta Azul Esferográfica** (pen; à noite pen-night): o único acento. Marca o "Hoje", a semana atual (círculo na régua e no Resumo), a aba e a escolha ativas (sublinhado), o item selecionado na navegação lateral, o anel de foco, a nota editada pela estudante e o hover de links. Nunca decoração.
-- **Lavado de Caneta** (pen-tint, pen-wash): fundo translúcido do que está marcado pela caneta (dia de hoje, semana atual, item ativo, nota editada) e da seleção de texto.
+- **Âmbar de Marca-Texto** (accent, accent-bright, accent-wash; à noite accent-night): o único acento. `accent-wash` é a faixa de marca-texto sobre o "Hoje", o dia de hoje na folha de chamada, a semana atual no Resumo, o encontro de hoje, o item escolhido na navegação lateral, a nota editada e a seleção de texto. `accent-bright` é o traço: o fio que desliza sob a aba ativa, o sublinhado da escolha ativa, o tique da semana atual. `accent` é a versão legível (5,2:1 sobre o papel): anel de foco, o selo "Simulada", o indicador de ordenação.
 
 ### Secondary
-- **Caneta Vermelha** (red; à noite red-night): só falta, risco e erro. O F da folha de chamada, o limite de 20% na régua de faltas, o número da manchete quando a meta é inalcançável, a mensagem e a borda de campo inválido.
+- **Vermelho de Revisão** (red; à noite red-night): só falta, risco e erro. O F da folha de chamada, o limite de 20% na régua de faltas, a % e a barra perto ou acima do limite, o número da manchete quando a meta é inalcançável ou não sobra check-in, e o campo inválido com a sua mensagem.
 - **Lavado Vermelho** (red-tint): fundo do campo inválido. Nada mais.
 
 ### Tertiary
-- **Cores das Disciplinas** (subject-matematica, subject-ux, subject-programacao, subject-negocios, subject-lideranca, subject-orientacao): matizes categóricos fixos, definidos em `adalove/config/subjects.py` e nunca reatribuídos. Aparecem só como o quadradinho de 0,55rem ao lado da sigla, o ponto do item na navegação lateral e os segmentos das barras de composição semanal.
+- **Cores das Disciplinas** (subject-*): matizes categóricos fixos de `adalove/config/subjects.py`, nunca reatribuídos. Só no quadradinho da tag, no ponto da navegação da Prova e nas barras de composição do Resumo do módulo.
 
 ### Neutral
-- **Folha Fria** (page): o fundo da página, sob a grade.
-- **Quadriculado** (grid): as linhas da grade de 22px, quase invisíveis.
-- **Papel** (paper): o cabeçalho, os campos, as faixas das duas tabelas densas.
-- **Papel Sombreado** (paper-2): hover de linha e trilho das barras de progresso.
-- **Tinta Azul-Preta** (ink): todo o texto principal, a letra P da chamada, o preenchimento das barras e da régua.
-- **Tinta Esmaecida** (muted): metadados, rótulos, passado e futuro. Mantém pelo menos 4,5:1 sobre page e paper.
-- **Régua Fina** (rule): divisões entre linhas e itens.
-- **Régua Forte** (rule-strong): a régua que abre cada bloco, bordas de campo e botão, tiques inativos.
+- **Papel Jornal** (paper): o fundo de tudo, inclusive o cabeçalho fixo e o cabeçalho das tabelas.
+- **Papel Prensado** (paper-2): hover de linha e de item.
+- **Papel de Escrever** (field): o fundo dos campos e seletores, um tom mais claro que o papel.
+- **Tinta** (ink): todo o texto principal, os números, o P da chamada, as barras de progresso e a régua de faltas.
+- **Tinta Esmaecida** (muted): linhas finas, rótulos, metadados, passado e futuro. Pelo menos 5,3:1 sobre paper e paper-2.
+- **Fio** (fio): o fio de tinta que fecha a abertura da matéria, abre blocos e sprints, faz o fio duplo do cabeçalho e das tabelas e fecha o rodapé.
+- **Fio Médio** (rule-mid): bordas de campo e botão, linha de base das barras, marcas da régua, marcadores de lista.
+- **Fio Fino** (rule): divisões entre linhas, itens e colunas.
 
 ### Named Rules
-**A Regra das Duas Canetas.** Só existem duas cores de sinal: azul para agora/seleção/foco e vermelho para falta/risco/erro. Categorias de nota (Ponderadas, Artefatos, Outras, Prova) são escritas em tinta, nunca coloridas.
+**A Regra do Marca-Texto.** O âmbar só marca o que é agora ou o que é da estudante: hoje, a semana atual, a escolha ativa, o foco, a nota editada. Nunca título, nunca categoria, nunca decoração.
+
+**A Regra do Vermelho Raro.** O vermelho só aparece quando há uma falta, um risco real ou um erro de entrada, e sempre com letra ou texto (F, "20%", a mensagem). Na folha de chamada só o F é vermelho; o P fica em tinta.
 
 **A Regra do Quadradinho.** Disciplina ganha cor só num quadrado de 0,55rem com canto de 1px ao lado da sigla. Nunca faixa lateral, nunca pílula, nunca texto colorido.
 
-**A Regra do Vermelho Raro.** O vermelho só aparece quando há uma falta, um risco real ou um erro de entrada. Na folha de chamada, só o F é vermelho; o P fica em tinta.
-
 ## Typography
 
-**Display Font:** Overpass (com -apple-system, Segoe UI, Roboto, Helvetica, Arial)
-**Body Font:** Overpass
-**Label/Mono Font:** Overpass Mono (com ui-monospace, SFMono-Regular, Menlo, Consolas)
+**Display Font:** Fraunces (com Iowan Old Style, Georgia, Times New Roman)
+**Body Font:** Schibsted Grotesk (com -apple-system, Segoe UI, Roboto, Helvetica, Arial)
 
-**Character:** Overpass é a letra de placa técnica, firme e um pouco estreita, que dá o tom de caderno de engenharia; Overpass Mono escreve os números como numa tabela à mão, com dígitos tabulares. As duas são fontes variáveis embutidas em base64 (SIL OFL 1.1), então a página mantém o tipo offline. O ponto médio (U+00B7) vem da sans do sistema, porque o da Overpass gruda na palavra seguinte.
+**Character:** Fraunces é uma serifada de contraste alto com eixo óptico; em `opsz` 144 os traços finos quase desaparecem e o título ganha a tensão de uma primeira página. Schibsted Grotesk foi desenhada para uma casa de jornais: firme, compacta e com algarismos tabulares, carrega o texto, os rótulos e as tabelas. As duas são fontes variáveis (Fraunces com `opsz` e `wght`, Schibsted com `wght`) embutidas em base64, com subconjuntos latin e latin-ext (SIL OFL 1.1, ver `fonts/OFL.txt`). Não há mono: a sans com `tnum` alinha as colunas de dados.
 
 ### Hierarchy
-- **Headline** (700, 1.875rem; 1.5rem até 760px; entrelinha 1.22; -0.018em; `text-wrap: balance`, até 34ch): a frase única da aba, em Notas ("Você precisa de 4,90 na prova") e Faltas ("Ainda dá para faltar 12 check-ins"). Os números dentro dela vão em mono 650. Um subtítulo em 0.9375rem/500 muted pode seguir.
-- **Title-lg** (750, 1.125rem, -0.01em): cabeçalho de sprint, o "Hoje", a marca. O código da turma usa o mesmo tamanho em mono 700.
-- **Title** (700, 1rem, 1.3): título de bloco (panel-title), título de item em Projeto/Ponderadas, rótulo da navegação lateral (0.9375rem).
-- **Body** (400, 0.9375rem, 1.5): texto corrente e abas. Texto rico vindo da Adalove em 0.9rem com medida de 70ch.
-- **Body-sm** (400, 0.875rem): listas de links, linhas de progresso, escolhas.
-- **Meta** (400–600, 0.8125rem): metadados, rótulos de campo (600 muted), cabeçalhos de coluna, rodapé.
-- **Tag** (700, 0.75rem, 0.02em): siglas de disciplina.
-- **Data** (Overpass Mono, tabular): datas, notas, pesos, horas, contagens, semanas, check-ins (P/F), entradas numéricas. Herda o tamanho do contexto.
-- **Data-lg** (Overpass Mono 600, 1.375rem): valores das métricas de Notas e a leitura da régua de faltas (700).
+- **Story-title** (Fraunces 400, 3.5rem; 2.5rem até 760px; entrelinha 1; -0.03em; `opsz` 144; até 22ch): o título da matéria em Calendário, Projeto, Prova, Ponderadas e Turma (o código da turma).
+- **Headline** (Fraunces 400, `opsz` 144): a frase-manchete de Notas (2.875rem; 2.125rem até 760px) e de Faltas (3.125rem; 2.25rem até 760px; com pesos mistos, 2.375rem e 1.75rem). Os números da frase vão em 650; em Notas, só a nota necessária, e a data da prova fica no peso da frase.
+- **Figure** (Fraunces 400, 2.5rem a 3.25rem, `opsz` 144): os valores de Total acumulado e Média até o momento, e a % de faltas.
+- **Title** (Fraunces 400, 1.625rem, `opsz` 72): nome de sprint, título de artefato e de ponderada, o encontro do "Hoje" (1.75rem), os pontos da ponderada (500, 1.75rem), a média projetada no simulador (500).
+- **Section** (Fraunces 500, 1.25rem, `opsz` 36): título de bloco (Resumo do módulo, Progresso por categoria, Simulação da nota final, Atividades avaliativas, Presença por dia, Disciplinas e professores) e a marca "Adalove" no cabeçalho (600, 1.625rem, `opsz` 144).
+- **Dek** (Schibsted 400, 1.0625rem, muted): a linha fina sob o título e a linha que acompanha a manchete ("em 2 dias").
+- **Body** (Schibsted 400, 0.9375rem, 1.5): texto corrente, abas, itens de navegação, encontros. Texto rico da Adalove com medida de 70ch.
+- **Meta / Label** (Schibsted 400–600, 0.8125rem): metadados, rótulos de campo, cabeçalhos de coluna (0.75rem), rodapé.
+- **Tag** (Schibsted 700, 0.75rem, 0.03em): siglas de disciplina.
+- **Data** (Schibsted com `tnum` e `lnum`): datas, pesos, contagens, semanas e o código da turma em colunas. Valores únicos com vírgula decimal (campos de nota, o "/ 5,80 avaliados") ficam com algarismos proporcionais, porque o `tnum` dá à vírgula a largura de um algarismo.
+- **Letras da chamada** (Fraunces 400–800, 0.9375rem, `opsz` 18): P em tinta 400, F em vermelho 800, traço em muted.
 
 ### Named Rules
-**A Regra da Mono para Medida.** Overpass Mono só escreve dado e medida: datas, notas, pesos, horas, check-ins, contagens. Texto nunca vai em mono, e número nunca vai na sans.
+**A Regra da Manchete Numérica.** Toda matéria de decisão abre com uma frase em Fraunces em que o número é o protagonista: mais pesado que as palavras em volta, em tinta, vermelho só quando é risco.
 
-**A Regra da Caixa Normal.** Títulos e rótulos em caixa de frase com peso. A hierarquia vem de peso (500 a 750) e tamanho, não de caixa alta espaçada. Siglas de disciplina são abreviações, não rótulos. A única exceção é o cabeçalho de dias da semana das grades de calendário (SEG, TER…), que segue a convenção de calendário.
+**A Regra das Duas Vozes.** Fraunces fala (títulos, manchetes, números grandes, nomes); Schibsted informa (texto, rótulos, tabelas, controles). Controles e rótulos nunca vão em Fraunces.
 
-**A Regra da Vírgula Apertada.** A vírgula decimal dentro de um número mono é apertada (margem -0.2em) para que "4,90" leia como um número só.
+**A Regra da Caixa de Frase.** Títulos e rótulos em caixa de frase. Nada de rótulo em caixa alta espaçada nem de sobretítulo (kicker) acima do título; siglas de disciplina são abreviações, não rótulos.
 
 ## Layout
 
-A página tem largura máxima de 1280px com respiro lateral de 1.25rem (1rem no celular) e cabeçalho fixo de 56px. O fundo inteiro é a grade de 22px; os blocos se escrevem sobre ela sem caixa.
+Largura máxima de 1280px, respiro lateral de 1.5rem (1rem no celular), cabeçalho fixo de 60px fechado por um fio duplo de 4px.
 
-Três esqueletos se repetem:
-- **Navegação + conteúdo** (Projeto, Prova, Ponderadas): coluna de 200px fixa no topo ao rolar + conteúdo, com 2rem de vão. No Calendário a coluna é de 340px e leva o "Hoje" e o Resumo do módulo.
-- **Principal + lateral** (Notas): conteúdo à esquerda e a tabela de atividades numa lateral de 400–500px, fixa ao rolar, com 1.75rem de vão.
-- **Nota de margem + folha** (Faltas): a frase e a régua numa coluna estreita de 300–380px, fixa ao rolar, e a folha de chamada ocupando o resto, com 2.5rem de vão.
+Toda aba começa com a abertura da matéria: 2.25rem acima, título, linha fina e um fio de tinta, com 1.75rem até o corpo. Em Notas e Faltas a manchete faz esse papel no topo da coluna principal.
 
-Turma usa colunas automáticas de no mínimo 320px.
+Esqueletos:
+- **Índice + fio + matéria** (Projeto, Prova, Ponderadas): coluna de 200px fixa ao rolar, um fio vertical de 1px e a matéria, com 2.25rem de cada lado do fio. No Calendário a coluna é de 340px e leva o "Hoje" e o Resumo do módulo.
+- **Matéria + box lateral** (Notas): manchete, os dois números, o progresso e o simulador à esquerda; a tabela de atividades num box de 400–500px, fixo ao rolar, com 2.5rem de vão.
+- **Coluna de manchete + folha** (Faltas): a frase e a % numa coluna de 340–460px, fixa ao rolar, e a folha de chamada ocupando o resto, com 3.5rem de vão.
+- **Expediente** (Turma): o código da turma como título e a descrição do módulo como linha fina; a ficha da turma numa coluna, um fio vertical e as disciplinas em grade de colunas de no mínimo 230px.
 
-O ritmo vertical usa 1rem dentro do bloco, 1.25rem entre blocos e 1.75rem entre grupos maiores (sprints, seções de Faltas). Listas são linhas regradas com 0.3–0.6rem de respiro vertical.
+Ritmo: 0.85rem dentro do bloco, 1.75rem entre blocos, 2.25rem entre sprints e matérias.
 
-Responsivo: até 1100px as duas colunas viram uma e as laterais deixam de ser fixas; até 900px a navegação lateral vira uma fileira de itens; até 760px o cabeçalho quebra em duas linhas, as abas rolam na horizontal com esmaecimento na borda e a régua de semanas fica compacta ("9/10"); até 600px a coluna Tipo da tabela some e o tipo vai para a segunda linha do título; até 480px a folha de chamada aperta suas células.
+Responsivo: até 1100px as duas colunas viram uma e os boxes deixam de ser fixos; até 900px o índice vira uma fileira e o fio vertical some; até 760px o cabeçalho quebra em duas linhas (marca, régua compacta "9/10" e seletor; depois as seções rolando na horizontal com esmaecimento na borda) e os títulos encolhem; até 600px a coluna Tipo da tabela de atividades vira uma segunda linha do título.
 
 ### Named Rules
-**A Regra da Folha Única.** A grade só existe no fundo da página. Nenhum bloco desenha a própria grade nem a própria caixa; só as duas tabelas densas ganham uma faixa de papel.
+**A Regra da Matéria.** Toda aba abre como uma matéria: título grande, linha fina factual e curta (ou nenhuma), fio. A linha fina só usa dados que a aba já tem (sprint atual e datas, contagens, a descrição do módulo, o escopo da prova).
+
+**A Regra do Fio, Não da Sombra.** Separação por fio de tinta e espaço. Nenhuma sombra de elevação, nenhum card com borda em volta.
 
 ## Elevation & Depth
 
-O sistema é plano. Não há sombra de elevação em nenhum lugar: a profundidade vem da régua fina, do contraste entre a folha (page) e o papel (paper) e do lavado da caneta. O único `box-shadow` do código é um contorno interno de 1px no trilho da barra de progresso, que funciona como régua, não como relevo. O cabeçalho fixo se separa do conteúdo por uma régua forte embaixo, sem sombra.
-
-### Named Rules
-**A Regra da Régua, Não da Sombra.** Um bloco começa com uma régua de 1px (rule-strong) e espaço. Se algo precisa se destacar, ele ganha peso, a caneta azul ou uma faixa de papel, nunca sombra.
+O sistema é plano, como papel impresso. A profundidade vem dos fios (simples, duplo), do papel prensado no hover e do marca-texto. Não há `box-shadow` no código.
 
 ## Shapes
 
-Formas de papelaria: retas e quase sem raio. O canto padrão é de 3px, em campos, botões, item de navegação, o dia de hoje e o anel de foco. O quadradinho da disciplina tem canto de 1px; o selo de faltas permitidas por dia e o sublinhado das abas, 2px. O único círculo é a semana atual no Resumo do módulo, contornada à caneta (1.5px). As duas tabelas densas são faixas regradas em cima e embaixo, sem laterais e sem raio. Bordas são sempre 1px, exceto as marcas de caneta (1.5px a 2px) e o anel de foco (2px).
+Formas de impressão: retas. Canto de 2px em campos, botões, itens de navegação, o dia de hoje e o anel de foco; 1px no quadradinho da disciplina. As barras são retângulos sem raio.
 
 ## Components
 
-### Abas e escolhas
-Palavras sublinhadas à caneta, o mesmo vocabulário no cabeçalho e dentro das abas.
-- **Abas:** texto em muted, 0.9375rem/500, sem fundo nem borda. Hover em ink. A ativa fica em ink 700 com um sublinhado azul de 2px, que cresce da esquerda (scaleX, 160ms).
-- **Escolha** (filtro da Prova, opções do simulador): a mesma lógica sobre uma régua fina, em 0.875rem; o sublinhado azul cobre a régua. As opções de participação (A–E) vão em mono.
+### Cabeçalho (cabeça do jornal)
+- **Marca:** "Adalove" em Fraunces 600, `opsz` 144.
+- **Seções (abas):** palavras em muted, 0.9375rem/500; a ativa em tinta, sem mudar de peso (nada pula de largura). Sob a ativa, o fio âmbar de 3px que desliza entre as seções.
+- **Régua de semanas:** "Semana N de 10" ao lado de dez traços de 7×2px: passados em tinta, futuros em rule-mid, a semana atual em âmbar e mais alta (6px).
+- **Seletor de turma:** campo em `field` com borda rule-mid.
+- **Fio duplo** de 4px sob tudo.
+
+### Abertura da matéria
+Título em story-title, linha fina em dek (escondida quando não há dado), fio de 1px em tinta.
+
+### Escolhas
+Palavras sobre um fio fino; a ativa em tinta com um sublinhado âmbar de 2px que cobre o fio (filtro da Prova, opções do simulador). As letras de participação (A–E) em 600.
 
 ### Botões
-- **Secundário** (copiar, redefinir, descartar): palavra numa caixa de 1px rule-strong, fundo paper, canto de 3px, 0.8125rem, padding 0.2rem 0.6rem. Hover: borda ink e fundo paper-2. Estado "copiado": texto e borda azuis.
-- **Link de ação** (exportar, ver mais, referências): texto sublinhado; o sublinhado começa em rule-strong e vai para a cor do texto no hover, quando o texto fica azul. O exportar leva um ícone SVG de 14px em traço.
-- **Desfazer nota:** quadrado de 1.5rem com borda de 1px e ícone; hover azul.
+- **Secundário** (copiar, restaurar, descartar): palavra numa caixa de 1px rule-mid, sem fundo, canto de 2px. Hover: borda em tinta e papel prensado. Copiado: texto e borda em âmbar.
+- **Link de ação** (exportar, ver tudo): texto sublinhado. Exportar: sublinhado rule-mid que vira âmbar no hover, com ícone SVG de 14px. Ver tudo: sublinhado âmbar de 2px.
+- **Desfazer nota:** quadrado de 1.5rem com borda e ícone; hover em âmbar.
+- **Pressão:** todo elemento pressionável encolhe para `scale(0.97)` em 140ms.
 
 ### Campos e seletores
-- **Estilo:** papel, caixa de 1px rule-strong, canto de 3px, valores em mono. Hover: borda ink.
-- **Foco:** borda azul e anel de 2px azul afastado 1–2px, só no foco por teclado.
-- **Editado:** a nota que a estudante mudou fica em azul, com borda azul e lavado azul, e ganha o selo "simulada" em azul.
-- **Erro:** borda vermelha, lavado vermelho, texto vermelho e mensagem de 0.75rem/600 em vermelho abaixo.
+- **Estilo:** fundo `field`, borda de 1px rule-mid, canto de 2px. Hover (só com ponteiro fino): borda em tinta.
+- **Foco:** borda âmbar e anel de 2px âmbar, só no foco por teclado.
+- **Editado:** a nota que a estudante mudou ganha borda âmbar e fundo de marca-texto, e o selo "Simulada · original: …" em âmbar.
+- **Erro:** borda, lavado e texto vermelhos, com a mensagem de 0.75rem/600 abaixo.
 
 ### Tag de disciplina
-- **Estilo:** sigla em ink 700, 0.75rem, 0.02em, com o quadradinho de 0,55rem na cor da disciplina; o nome completo fica no `title` do `<abbr>`. É o único componente de rótulo do dashboard. No passado, a sigla vai para muted.
+Sigla em tinta 700, 0.75rem, com o quadradinho na cor da disciplina; o nome completo no `title` do `<abbr>`.
 
-### Navegação lateral
-- **Estilo:** título em ink 700 sobre régua forte, itens em muted 0.9rem com canto de 3px e o ponto da disciplina. Hover: fundo paper, texto ink. Ativo: texto azul 700 sobre lavado azul. No celular vira uma fileira.
+### Índice lateral
+Rótulo em muted 600 sobre fio de tinta; itens em muted 0.9375rem com o ponto da disciplina quando houver. Hover: papel prensado. Ativo: tinta sob o marca-texto. No celular vira uma fileira.
 
-### Blocos (panel)
-- **Estilo:** sem fundo, sem borda lateral, sem sombra. Uma régua forte em cima, 1rem de respiro, título de bloco. Itens de lista dentro do bloco se separam por régua fina.
-- **Faixa de tabela** (atividades, folha de chamada): fundo paper, réguas fortes em cima e embaixo, padding 0.9rem 1rem, cabeçalho de coluna fixo ao rolar.
+### Hoje
+O título "Hoje" sob o marca-texto ("Próximo encontro" fica sem), a data à direita, um fio de tinta; a tag e o título do encontro em Fraunces 1.75rem; os autoestudos como links; os livros num detalhe com "+"/"−".
 
-### Hoje e o agora
-- **Hoje:** o título "Hoje" em azul 750; o encontro do dia com sua tag; referências como lista de links; livros num detalhe com "+"/"−" em mono.
-- **Dia de hoje** (nas listas de encontros e na folha de chamada): caixa de 1–1.5px azul sobre lavado azul, data em azul 700.
-- **Semana atual:** linha com lavado azul e o número da semana num círculo azul.
-
-### Régua de semanas (assinatura)
-No cabeçalho, "Semana N de 10" é uma régua de 10 tiques sobre uma linha de base: tiques passados em ink (1.5px × 7px), futuros em rule-strong, o tique de hoje em azul, mais grosso e mais alto (3px × 14px).
-
-### Folha de chamada (assinatura)
-Tabela de semanas × dias úteis com células regradas. Cada dia mostra a data em mono e uma letra por check-in: P em ink 500, F em vermelho 800, traço em muted para o que ainda não aconteceu. Dias futuros em muted; hoje contornado à caneta azul.
-
-### Régua de faltas
-Uma régua de 0 a 25% com uma marca por ponto percentual (maiores a cada 5%), a barra de valor em ink e o limite de 20% como um traço vermelho de 2px com o rótulo em vermelho. Perto ou acima do limite, a barra e a leitura ficam vermelhas.
+### Os números de Notas
+Total acumulado e Média até o momento lado a lado, cada um com o rótulo em cima e o número em figure, separados por um fio vertical fino; no celular sempre lado a lado, com o sufixo quebrando sob o número.
 
 ### Barras de progresso
-Trilho de 6px em paper-2 com contorno de 1px rule, preenchido em ink. Rótulo à esquerda, valor em mono muted à direita.
+Uma barra de tinta de 9px sobre uma linha de base de 1px em rule-mid. Rótulo à esquerda, valor tabular em muted à direita.
+
+### Folha de chamada (assinatura)
+Box com fio duplo em cima e fio simples embaixo. Semanas × dias úteis em células regradas; cada dia mostra a data e uma letra em Fraunces por check-in. Hoje sob o marca-texto. Dias futuros em muted.
+
+### Régua de faltas
+A % em Fraunces 3.25rem com "de faltas, com limite de 20%" ao lado; abaixo, uma escala de 0 a 25% com uma marca por ponto (maiores a cada 5%), a barra de valor em tinta e o limite de 20% como traço vermelho de 2px com o rótulo em vermelho. Perto ou acima do limite, a barra e a % ficam vermelhas.
 
 ### Estado vazio
-Texto em muted centralizado, com ícone SVG em rule-strong. A versão compacta é uma linha à esquerda; o erro de renderização vai em vermelho.
+Texto em muted centralizado com ícone SVG em rule-mid; a versão compacta é uma linha à esquerda; o erro de renderização em vermelho.
+
+### Movimento
+- **Fio da aba ativa:** um só elemento, movido por `translateX` + `scaleX`, 240ms, `cubic-bezier(0.77, 0, 0.175, 1)`. Posicionado sem movimento na carga, no resize e depois de uma ação de teclado.
+- **Entrada da matéria:** ao trocar de aba com o ponteiro, a matéria entra com opacidade e 6–8px de `translateY`, 200ms, `cubic-bezier(0.23, 1, 0.32, 1)`. Na primeira exibição, em dois tempos: a abertura lidera e o corpo vem 50ms depois, andando menos. Nas seguintes, a vista inteira entra de uma vez. A primeira aba, na carga, não anima.
+- **Barras:** na primeira exibição de Notas e Faltas, as barras de progresso e a barra da régua crescem por `scaleX` a partir da esquerda, 220ms, com atrasos de 30, 55, 75 e 90ms (o grupo termina perto de 300ms).
+- **Estados:** cor, borda e fundo em 180ms `ease`; pressão em 140ms.
+- **Teclado:** depois de qualquer tecla, nada anima (a raiz ganha `.is-keyboard` e as transições vão a 0s) até o próximo clique ou toque.
+- **Movimento reduzido:** sem deslocamento e sem barras crescendo; a matéria só aparece por opacidade (160ms).
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** abrir cada bloco com uma régua de 1px rule-strong e 1rem de respiro, escrito direto sobre a folha.
-- **Do** reservar a caneta azul (pen) para agora, seleção, foco e o que a estudante editou.
-- **Do** reservar a caneta vermelha (red) para falta, risco e erro, e acompanhar a cor com letra ou texto (F, "20%", mensagem).
-- **Do** escrever todo dado e toda medida em Overpass Mono tabular, e todo texto em Overpass.
-- **Do** escrever disciplinas como sigla com o quadradinho de 0,55rem na cor fixa de `SUBJECT_COLORS`.
-- **Do** dar a cada aba de decisão uma frase-manchete de 1.875rem/700 com os números em mono.
-- **Do** limitar o movimento a transições de estado de 160ms com `cubic-bezier(.2, .7, .3, 1)`, zeradas em `prefers-reduced-motion`.
+- **Do** abrir toda aba como uma matéria: título em Fraunces `opsz` 144, linha fina curta e factual, fio de tinta.
+- **Do** fazer do número a manchete: Fraunces, mais pesado que a frase, em tinta.
+- **Do** separar matérias, blocos e colunas com fios de tinta e espaço.
+- **Do** reservar o âmbar para agora, seleção, foco e o que a estudante editou.
+- **Do** reservar o vermelho para falta, risco e erro, sempre com letra ou texto ao lado.
+- **Do** usar Schibsted Grotesk com `tnum` nas colunas de dados, e algarismos proporcionais em valores únicos com vírgula.
+- **Do** manter o movimento em transform e opacity, abaixo de 300ms, com hover só em `(hover: hover) and (pointer: fine)` e nada depois de uma ação de teclado.
 - **Do** manter cada papel de cor nos dois temas, trocando só os valores para os `-night`.
 
 ### Don't:
-- **Don't** usar card com fundo, borda em volta e sombra para separar conteúdo; use régua e espaço.
-- **Don't** usar sombra de elevação em nenhum componente.
-- **Don't** colorir categorias de nota, títulos ou texto corrido com cor de disciplina ou com a caneta azul como decoração.
+- **Don't** usar card com fundo, borda em volta ou sombra para separar conteúdo.
+- **Don't** pôr sobretítulo (kicker) acima de um título nem rótulo em caixa alta espaçada.
+- **Don't** colorir títulos, categorias de nota ou texto corrido com o âmbar ou com cor de disciplina.
 - **Don't** usar faixa lateral colorida, pílula preenchida ou texto colorido para marcar disciplina.
-- **Don't** escrever títulos ou rótulos em caixa alta espaçada; a hierarquia vem do peso (exceção: dias da semana nas grades de calendário).
-- **Don't** usar gradiente como preenchimento ou decoração; `linear-gradient` só desenha as linhas da grade e as máscaras de esmaecimento de transbordo (abas no celular, texto recolhido).
-- **Don't** pôr a grade dentro de blocos nem usar fundo creme; a folha é branca-fria.
-- **Don't** pintar o P da chamada de verde nem de azul; só o F tem cor.
+- **Don't** voltar com fonte mono para dar "cara de dado"; a sans tabular já alinha.
+- **Don't** animar largura, altura ou posição de layout, nem animar a digitação de notas.
+- **Don't** usar gradiente como enfeite; `linear-gradient` só desenha a linha de base das barras e as máscaras de esmaecimento (abas no celular, texto recolhido).
+- **Don't** pintar o P da chamada; só o F tem cor.

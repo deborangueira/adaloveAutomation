@@ -39,8 +39,8 @@ def _open(browser, path, *, today=None, viewport=None):
 
 
 def settle(page):
-    """Wait for the tab's entrance animation (.view.active → view-in, a
-    translateY) to finish: geometry read mid-animation moves between two
+    """Wait for the tab's entrance (the story's translateY) and the ruler's
+    scaleX growth to finish: geometry read mid-animation moves between two
     bounding_box() calls, which made layout assertions flaky."""
     page.evaluate("Promise.all(document.getAnimations().map(a => a.finished))")
 
@@ -87,9 +87,12 @@ def test_uniform_weights_headline_and_ruler(tmp_path, browser):
     budget = _metric(page, "restantes")
     assert _headline(page).inner_text() == "Ainda dá para faltar 4 check-ins, ou 1 dia completo."
     assert budget.locator(".budget-number").inner_text() == "4"
-    # The number is data: mono, in ink (not the blue pen, not red while there are check-ins left).
+    # The number is the news: set in the display serif, heavier than the sentence, in ink (not the
+    # amber accent, not red while there are check-ins left).
     number = budget.locator(".budget-number")
-    assert "Mono" in number.evaluate("e => getComputedStyle(e).fontFamily")
+    assert "Fraunces" in number.evaluate("e => getComputedStyle(e).fontFamily")
+    assert int(number.evaluate("e => getComputedStyle(e).fontWeight")) > int(
+        _headline(page).evaluate("e => getComputedStyle(e).fontWeight"))
     assert number.evaluate("e => getComputedStyle(e).color") == _headline(page).evaluate("e => getComputedStyle(e).color")
     assert "is-risk" not in budget.get_attribute("class")
     days = budget.locator(".budget-days")

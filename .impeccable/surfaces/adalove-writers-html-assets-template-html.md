@@ -1,5 +1,5 @@
 ---
-version: 1
+version: 2
 slug: "adalove-writers-html-assets-template-html"
 primary_target: "adalove/writers/html_assets/template.html"
 related_targets: ["adalove/writers/html_assets/style.css","adalove/writers/html_assets/script.js"]
@@ -7,26 +7,26 @@ related_targets: ["adalove/writers/html_assets/style.css","adalove/writers/html_
 
 # Surface: dashboard do Adalove CLI (todas as abas)
 
-Modo: Operate. Público: a estudante do Inteli acompanhando o próprio módulo, no notebook e no celular. Tarefa: saber o que acontece na semana, quanto precisa na prova e quantos check-ins ainda pode faltar. Restrições:
-- só o visual muda nas abas Calendário, Projeto, Prova, Ponderadas e Turma;
-- Notas e Faltas podem ser repensadas;
-- os dados vêm só da API;
+Modo: Operate. Público: a estudante do Inteli acompanhando o próprio módulo, no notebook e no celular, todo dia. Tarefa: saber o que acontece na semana, quanto precisa na prova e quantos check-ins ainda pode faltar. Restrições:
+- toda funcionalidade, cálculo e conteúdo se mantêm (simulador, notas editáveis com localStorage, filtros, export .md, troca de turma, tablists com teclado e ARIA, layout mobile);
+- os dados vêm só da API; nada inventado;
+- elementos que a usuária removeu em 2026-12-08 não voltam (cards de categoria, anel de distribuição, card de Faltas em Notas, legenda e filtro de dias, barra e contadores de Faltas);
 - os testes Playwright continuam passando.
 
 ## Direction contract
 
-THESIS: O dashboard é o caderno de módulo da estudante: uma folha quadriculada de engenharia escrita à caneta, não um painel SaaS de cards. Recusa a grade de cards brancos com label em caixa alta, o índigo de template, os gradientes e as faixas laterais.
+THESIS: O dashboard é o boletim do módulo: uma edição de jornal acadêmico impressa para uma única leitora, em que cada aba abre como uma matéria e os números da estudante são as manchetes. Recusa o painel SaaS de cards e métricas e também o caderno quadriculado anterior.
 
-OWN-WORLD: Folha branca-fria (não creme) com quadriculado finíssimo só no fundo da página. Tinta azul-preta para o texto, caneta azul esferográfica como o único acento ("agora", seleção, foco) e caneta vermelha só para falta e risco. Disciplinas como siglas escritas (PROG, UX, NEG, LID, MAT) com um quadradinho de cor pequeno ao lado, nunca faixa nem pílula. Separação por régua fina (hairline) e espaço, não por card com sombra. Overpass para tudo, com Overpass Mono só para datas, notas, pesos, horas e check-ins (dado e medida). Títulos em caixa normal com peso. No escuro, a mesma folha à noite: fundo grafite, tinta clara, azul e vermelho dessaturados.
+OWN-WORLD: Papel creme de jornal, tinta quase preta e um só acento quente, o âmbar de marca-texto, para agora, seleção, foco e o que a estudante editou. Vermelho só para falta e risco, sempre com letra ou texto. Fraunces de contraste alto e eixo óptico nos títulos e nos números grandes; Schibsted Grotesk, desenhada para uma casa de jornais, no texto e nos dados tabulares. Fios de tinta separam colunas e matérias, nada de card nem sombra. Disciplinas como siglas com quadradinho de cor. No escuro, a edição noturna: papel quase preto, tinta creme, âmbar de lâmpada de sódio.
 
-STORY: Ao abrir, a estudante lê o módulo como lê o próprio caderno: a semana, o que vale nota e o que está em risco. Em Notas, entende numa frase quanto precisa na prova e simula. Em Faltas, vê a folha de chamada e quanto ainda pode faltar.
+STORY: Ao abrir uma aba, a estudante lê a manchete da matéria e já sabe o essencial (quanto precisa na prova, quantos check-ins ainda tem, o que vem a seguir); o resto da matéria detalha e deixa simular, filtrar e exportar.
 
-FIRST VIEWPORT: O cabeçalho é uma linha de caderno: as abas como texto sublinhado à caneta azul na ativa, o "Semana 9 de 10" como régua de 10 tiques e o seletor de turma curto. Abaixo, o conteúdo da aba direto sobre a folha. Em Notas, a primeira linha é a frase "Você precisa de 4,90 na prova" em tamanho de manchete, com os números em mono. Em Faltas, a frase "Ainda dá para faltar 12 check-ins, ou 4 dias completos" e a folha de chamada P/F à direita, em tinta, com só o F em vermelho.
+FIRST VIEWPORT: Cabeçalho como cabeça de jornal: o nome Adalove em Fraunces, as abas como seções com um fio âmbar que desliza sob a ativa, a régua de semanas e o seletor de turma, fechado por um fio duplo de tinta. Abaixo, a abertura da matéria: título grande em Fraunces e linha fina. Em Notas, a manchete "Você precisa de 4,90 na prova" com o número em Fraunces pesado; em Faltas, "Ainda dá para faltar N check-ins, ou N dias completos." numa coluna estreita, a % de faltas embaixo dela e a folha de chamada à direita, ocupando a largura; a coluna da manchete fica fixa ao rolar.
 
-FORM: Folha de caderno técnico (engineering pad), direção fixada pela usuária. seed: none (pinned): "Caderno de módulo", escolhido pela usuária em 2026-12-08 com a descrição "fundo de papel, texto quase preto, uma cor para o agora, vermelho só para falta/risco, disciplinas como siglas, tipografia de caderno técnico". Experiência da primeira superfície também fixada pela usuária: "Só o visual" para Calendário, Projeto, Prova, Ponderadas e Turma (sem mudar organização nem comportamento), e "Pode repensar também" para Notas e Faltas, onde ela encomendou as correções F4/F5 (manchete com a nota necessária e a data da prova) e F6/F14/F18 (frase de check-ins, régua 0–20%, folha de chamada só com F em vermelho) da crítica de 2026-12-08.
+FORM: Boletim editorial, direção fixada pela usuária. seed: none (pinned): "Boletim editorial: como uma revista ou jornal acadêmico. Papel creme, tinta preta, títulos grandes com fonte serifada de contraste alto, fios tipográficos e um único acento quente. Cada aba abre como uma matéria." Escolhido pela usuária em 2026-12-09, substituindo o mundo "caderno de módulo".
 
-Assinatura: o "F" de caneta vermelha na folha de chamada e a régua de semanas com o tique de hoje.
+Assinatura: o fio âmbar que desliza entre as seções e a manchete numérica de cada matéria.
 
-Movimento: só transições de estado de 150–200ms, sem entrada coreografada.
+Movimento: três momentos, todos só com transform e opacity, abaixo de 300ms, desligados em ações de teclado e reduzidos a opacidade com prefers-reduced-motion: o fio da aba ativa desliza (240ms, ease-in-out); a matéria entra ao trocar de aba (título e corpo, 6–8px, 200ms, ease-out, dois tempos só na primeira exibição); as barras de progresso e a régua de faltas crescem por scaleX na primeira exibição. Sem feedback animado nos números do simulador (mudam com a digitação) e sem animar "Ver tudo" (exigiria animar altura).
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

@@ -7,7 +7,7 @@ const el = (tag, cls, text) => {
 };
 const subjectColor = (name) => DATA.subjectColors[name] || null;
 
-// Disciplinas are written as their sigla, like on a notebook page; the full
+// Disciplinas are written as their sigla, as a paper abbreviates them; the full
 // name stays in the <abbr> title (and is what screen readers get via it).
 const SUBJECT_ABBR = {
   'Programação': 'PROG', 'Matemática': 'MAT', 'Negócios': 'NEG',
@@ -15,8 +15,8 @@ const SUBJECT_ABBR = {
 };
 const subjectAbbr = (name) => SUBJECT_ABBR[name] || name;
 
-// Tag — the one label component of the dashboard: text in ink, with a small
-// color square when it names a disciplina. Never a pill, never a stripe.
+// Tag — the one label component of the dashboard: the sigla in ink, with a
+// small color square when it names a disciplina. Never a pill, never a stripe.
 // `label` defaults to the disciplina; a label that is a known disciplina
 // (Adalove sends "Programação" as an encontro label) is shown as its sigla.
 function tag(label, subject) {
@@ -135,9 +135,8 @@ function makeExpandable(body) {
   });
 }
 
-// A number in Overpass Mono: its decimal comma would take a whole mono cell
-// ("4 , 90"), so the comma gets its own span, tightened in CSS — the figure
-// reads as one word and its text stays "4,90".
+// A number written as data: its decimal comma gets its own span (styled in
+// CSS), so the figure reads as one word and its text stays "4,90".
 function numText(target, text) {
   String(text).split(/(,)/).forEach(part => {
     if (part === ',') target.appendChild(el('span', 'num-comma', ','));
@@ -146,6 +145,15 @@ function numText(target, text) {
   return target;
 }
 const numEl = (cls, text) => numText(el('span', cls), text);
+const countText = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// The linha fina under a story's title: one short factual line, or nothing.
+function setDek(id, text) {
+  const dek = document.getElementById(id);
+  if (!dek || !text) return;
+  dek.textContent = text;
+  dek.hidden = false;
+}
 
 // ── Componentes ──────────────────────────────────────────────────────────
 // Small DOM factories shared by every tab, so each render function only
@@ -461,7 +469,7 @@ const MODULE = (() => {
 const currentWeek = MODULE.status === 'running' ? MODULE.week : null;
 
 // Where the module is, as a ruler of one tick per week: the weeks already
-// lived in ink, this week marked with the blue pen, the rest faint. The
+// lived in ink, this week marked in amber, the rest faint. The
 // text beside it says the same in words ("Semana 9 de 10").
 safeRender(null, function renderModuleProgress() {
   const root = document.getElementById('module-progress');
@@ -547,6 +555,19 @@ safeRender('calendario', function renderResumo() {
     known.forEach(s => legend.appendChild(tag(s)));
     root.appendChild(legend);
   }
+});
+
+// The Calendário's linha fina: the sprint running now (or, between sprints,
+// the next one) with its first and last encontro.
+safeRender('calendario', function renderCalendarioDek() {
+  const dated = DATA.sprints
+    .map(s => ({ s, dates: s.encontros.map(e => e.date).filter(d => parseBrDate(d)).sort((a, b) => dateKey(a).localeCompare(dateKey(b))) }))
+    .filter(x => x.dates.length);
+  const current = dated.find(x => dateKey(x.dates[0]) <= TODAY_KEY && TODAY_KEY <= dateKey(x.dates[x.dates.length - 1]))
+    || dated.find(x => dateKey(x.dates[0]) > TODAY_KEY);
+  if (!current) return;
+  const first = current.dates[0], last = current.dates[current.dates.length - 1];
+  setDek('calendario-dek', `Sprint ${current.s.number} · ${first === last ? shortDate(first) : `${shortDate(first)} – ${shortDate(last)}`}`);
 });
 
 // ── Card de Hoje (Calendário) ──────────────────────────────────────────
@@ -679,6 +700,9 @@ safeRender('projeto', function renderProjeto() {
     sprint.artifacts.forEach(a => appendContentCard(contentRoot, { title: a.caption, html: a.html }));
   }
 
+  const artifacts = DATA.projeto.reduce((n, s) => n + s.artifacts.length, 0);
+  setDek('projeto-dek', `${countText(DATA.projeto.length, 'sprint', 'sprints')} · ${countText(artifacts, 'artefato', 'artefatos')}`);
+
   navList(navRoot, DATA.projeto, {
     label: 'Sprints do projeto',
     getLabel: s => `Sprint ${s.sprint}`,
@@ -790,6 +814,9 @@ safeRender('ponderadas', function renderPonderadas() {
       });
     });
   }
+
+  const count = DATA.ponderadas.reduce((n, w) => n + w.items.length, 0);
+  setDek('ponderadas-dek', `${countText(count, 'ponderada', 'ponderadas')} em ${countText(DATA.ponderadas.length, 'semana', 'semanas')}`);
 
   navList(navRoot, DATA.ponderadas, {
     label: 'Semanas',
@@ -965,7 +992,7 @@ function applyEdits(items, edits) {
 
 // Category order and labels (plural for the progress rows and filter,
 // singular for one activity's type). Categories are written in ink, not
-// colored: the only colors on the page are the blue pen and the red one.
+// colored: the only signal colors on the page are the amber highlighter and red.
 // A key the dashboard doesn't know still shows, with the group's own label.
 const NOTAS_CATEGORIES = {
   ponderadas: { label: 'Ponderadas', one: 'Ponderada' },
@@ -1053,7 +1080,7 @@ safeRender('notas', function setupNotas() {
 });
 
 // MetricCard — one written figure of the Notas line: a label, the number in
-// mono with an optional suffix ("/ 8,00 avaliados") and a detail line.
+// display serif with an optional suffix ("/ 8,00 avaliados") and a detail line.
 function metricCard({ label, value, suffix, detail, simulated }) {
   const card = el('div', 'metric-card');
   const title = el('p', 'metric-label', label);
@@ -1169,7 +1196,7 @@ function headlineDate(s) {
 }
 
 // Notas headline: one sentence that answers "quanto preciso na prova?",
-// numbers in mono. Rewritten by the simulator on every change, so it always
+// the needed grade set heavier. Rewritten by the simulator on every change, so it always
 // reflects the current meta, participação and edited grades.
 function renderNotasHeadline(r, effective, settings) {
   const h = document.getElementById('notas-headline');
@@ -1653,7 +1680,7 @@ function fullDaysText(n) {
   return n === 1 ? '1 dia completo' : `${n} dias completos`;
 }
 
-// "Ainda dá para faltar 12 check-ins, ou 4 dias completos." Numbers in mono;
+// "Ainda dá para faltar 12 check-ins, ou 4 dias completos." The count is the headline's heavy figure;
 // with periods of different weights, one option per weight ("5 check-ins de
 // 1h ou 2 de 2h"). Past the limit the sentence says so, in red.
 function budgetBlock(b, s) {
@@ -1677,6 +1704,7 @@ function budgetBlock(b, s) {
     add(el('span', 'num budget-number', String(b.remainingCalls)), ' ', el('span', 'nowrap', b.remainingCalls === 1 ? 'check-in' : 'check-ins'));
   } else {
     // Pesos diferentes: no single number — each weight is its own option.
+    block.classList.add('is-mixed');
     const options = el('span', 'budget-options');
     [...b.remainingByWeight].sort((x, y) => x.weight - y.weight).forEach((x, i) => {
       const opt = el('span', 'budget-option');
@@ -1716,7 +1744,7 @@ function budgetBlock(b, s) {
 }
 
 // % de faltas on a ruler: 0 to 25%, a tick every 5%, the 20% limit drawn in
-// red pen, and the current figure as an ink bar up to its place. Close to
+// red, and the current figure as an ink bar up to its place. Close to
 // the limit (or past it) the bar and the number turn red.
 function rulerBlock(s, b) {
   const block = el('section', 'faltas-percent');
@@ -1964,11 +1992,12 @@ safeRender('faltas', function renderFaltas() {
 safeRender('turma', function renderTurma() {
   const info = DATA.turmaInfo;
   document.getElementById('turma-caption').textContent = info.caption || DATA.turma;
+  // The module's description is the story's linha fina.
+  setDek('turma-dek', info.moduloDescricao);
 
   const dl = document.getElementById('turma-details');
   [
     ['Módulo', info.moduloCaption],
-    ['Descrição', info.moduloDescricao],
     ['Orientador(a)', info.orientador],
     ['Grupo', info.grupo],
     ['Data da sessão', /^\d{4}-\d{2}-\d{2}$/.test(info.dataSessao || '')
@@ -2010,20 +2039,113 @@ views.forEach(v => {
   v.setAttribute('role', 'tabpanel');
   v.setAttribute('aria-labelledby', `tab-${v.id.replace(/^view-/, '')}`);
 });
+// ── Movimento ────────────────────────────────────────────────────────────
+// Three moments, all transform/opacity and under 300ms: the section rule
+// slides, the story enters, the bars grow (the last two only the first time
+// a tab opens). Nothing animates after a keyboard action, and with reduced
+// motion only opacity is left.
+let lastInput = 'pointer';
+// The root carries the modality too, so CSS can drop its state transitions
+// (tab colors, an edited grade's field) while the keyboard is in use.
+document.addEventListener('pointerdown', () => {
+  lastInput = 'pointer';
+  document.documentElement.classList.remove('is-keyboard');
+}, true);
+document.addEventListener('keydown', () => {
+  lastInput = 'keyboard';
+  document.documentElement.classList.add('is-keyboard');
+}, true);
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canAnimate = () => lastInput === 'pointer' && typeof Element.prototype.animate === 'function';
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
+// The story enters: on its first showing the opening (title, linha fina)
+// leads and the body follows 50ms behind and travels less; afterwards the
+// whole view arrives as one.
+function enterView(view, first) {
+  if (!canAnimate()) return;
+  view.getAnimations({ subtree: true }).forEach(a => a.cancel());
+  const reduce = reducedMotion();
+  const parts = first ? [...view.children] : [view];
+  parts.forEach((part, i) => {
+    const lead = i === 0;
+    const from = reduce ? { opacity: 0 } : { opacity: 0, transform: `translateY(${lead ? 8 : 6}px)` };
+    const to = reduce ? { opacity: 1 } : { opacity: 1, transform: 'none' };
+    part.animate([from, to], {
+      duration: reduce ? 160 : 200,
+      delay: reduce || lead ? 0 : 50,
+      easing: EASE_OUT,
+      fill: 'backwards',
+    });
+  });
+}
+
+// The bars of a tab grow from their start, once, the first time it opens.
+function growBars(view) {
+  if (!canAnimate() || reducedMotion()) return;
+  // Short, shrinking gaps so the group reads as one wave and lands near 300ms.
+  const delays = [30, 55, 75, 90];
+  view.querySelectorAll('.progress-bar > span, .ruler-value').forEach((bar, i) => {
+    bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+      duration: 220,
+      delay: delays[Math.min(i, delays.length - 1)],
+      easing: EASE_OUT,
+      fill: 'backwards',
+    });
+  });
+}
+
+const shownViews = new Set();
 function showView(name) {
   views.forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
   exportLinks.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   runFirstShow(name);
+  const view = document.getElementById(`view-${name}`);
+  const first = !shownViews.has(name);
+  // The first tab is on screen at load: no entrance for the page itself.
+  if (shownViews.size) {
+    enterView(view, first);
+    if (first) growBars(view);
+  }
+  shownViews.add(name);
 }
 const tabStrip = document.querySelector('.tabs');
+const tabIndicator = tabStrip.querySelector('.tab-indicator');
+
+// The amber rule under the active section: one element, moved with a
+// transform (translateX + scaleX of a 100px bar) so it slides between
+// sections instead of jumping. Placed without motion at load, on resize and
+// after a keyboard move.
+function placeIndicator(tab, animate) {
+  if (!tabIndicator || !tab) return;
+  const cs = getComputedStyle(tab);
+  const left = tab.offsetLeft + parseFloat(cs.paddingLeft);
+  const width = tab.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const move = animate && tabIndicator.classList.contains('is-placed');
+  if (!move) tabIndicator.style.transition = 'none';
+  tabIndicator.style.transform = `translateX(${left}px) scaleX(${width / 100})`;
+  tabIndicator.classList.add('is-placed');
+  if (!move) {
+    void tabIndicator.offsetWidth;
+    tabIndicator.style.transition = '';
+  }
+}
+
 setupTablist(tabStrip, tabs, {
   label: 'Seções do dashboard',
   onSelect: i => {
     showView(tabs[i].dataset.view);
+    placeIndicator(tabs[i], canAnimate());
     // Phones scroll the tab strip sideways: keep the chosen tab in view.
     if (tabStrip.scrollWidth > tabStrip.clientWidth) tabs[i].scrollIntoView({ block: 'nearest', inline: 'center' });
   },
 }).select(0);
+
+safeRender(null, function wireTabIndicator() {
+  const replace = () => placeIndicator(tabs.find(t => t.classList.contains('active')), false);
+  window.addEventListener('resize', replace);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(replace);
+});
 
 // On phones the tab strip scrolls sideways; a fade on the side that still
 // has tabs says there is more to see.

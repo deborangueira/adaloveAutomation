@@ -342,14 +342,19 @@ def test_headline_says_the_needed_grade_with_the_exam_date(tmp_path, browser):
     headline = page.locator("#notas-headline")
     assert headline.locator(".headline-main").inner_text() == "Você precisa de 5,75 na Prova do Módulo, sex 11 dez."
     assert headline.locator(".headline-sub").inner_text() == "em 3 dias"
-    # It is the first thing in the tab, and its numbers are data: mono.
+    # It is the first thing in the tab, and its numbers are marked as data: lining figures in the
+    # display serif, the needed grade heavier than the sentence around it.
     first = page.locator("#view-notas .notas-main > :visible").first
     assert first.get_attribute("id") == "notas-headline"
     nums = headline.locator(".num")
     assert nums.all_inner_texts() == ["5,75", "sex 11 dez"]
-    assert all("Mono" in nums.nth(i).evaluate("e => getComputedStyle(e).fontFamily") for i in range(nums.count()))
+    assert all("Fraunces" in nums.nth(i).evaluate("e => getComputedStyle(e).fontFamily") for i in range(nums.count()))
+    assert all("lining-nums" in nums.nth(i).evaluate("e => getComputedStyle(e).fontVariantNumeric")
+               for i in range(nums.count()))
+    weight = lambda loc: int(loc.evaluate("e => getComputedStyle(e).fontWeight"))
+    assert weight(nums.nth(0)) > weight(headline.locator(".headline-main"))
     assert "is-risk" not in (headline.get_attribute("class") or "")
-    # Ink, not the blue pen: blue is only for now, selection and focus.
+    # Ink, not the amber accent: amber is only for now, selection, focus and edits.
     main_color = headline.locator(".headline-main").evaluate("e => getComputedStyle(e).color")
     assert nums.nth(0).evaluate("e => getComputedStyle(e).color") == main_color
     # The decimal comma is tightened inside the number, whose text stays "5,75".

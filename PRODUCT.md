@@ -21,7 +21,7 @@ O Adalove CLI busca os dados da plataforma acadêmica Adalove pela API (com a se
 ## Operating Context
 
 - **Geração:** roda localmente (`adalove` → Abrir Dashboard).
-- **Arquivo:** um único HTML autocontido, com CSS e JS embutidos e as fontes (Overpass e Overpass Mono) em base64.
+- **Arquivo:** um único HTML autocontido, com CSS e JS embutidos e as fontes (Fraunces e Schibsted Grotesk) em base64.
 - **Leitura:** no navegador, no notebook e no celular, nos temas claro e escuro (segue `prefers-color-scheme`).
 - **Exportação:** cada aba exporta Markdown para levar ao Notion, Obsidian etc.
 
@@ -35,7 +35,7 @@ O Adalove CLI busca os dados da plataforma acadêmica Adalove pela API (com a se
 
 ## Brand Commitments
 
-- Tom visual escolhido pela usuária em 2026-12-08: "caderno de módulo". O dashboard deve ter autenticidade e perder a "cara de IA".
+- Tom visual escolhido pela usuária em 2026-12-09: "boletim editorial", como uma revista ou jornal acadêmico (papel creme, tinta preta, títulos grandes em serifada de contraste alto, fios tipográficos, um único acento quente; cada aba abre como uma matéria). Substituiu o "caderno de módulo" de 2026-12-08. O dashboard deve ter acabamento premium sem encher a página de animação, e perder a "cara de IA".
 - Nada de branding de terceiros (gradesinteli é só inspiração de funcionalidade, sem licença para código ou visual).
 
 ## Evidence on Hand

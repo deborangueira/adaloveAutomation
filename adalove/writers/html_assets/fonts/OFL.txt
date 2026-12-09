@@ -1,5 +1,11 @@
-Copyright 2016 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)
-Applies to Overpass and Overpass Mono (overpass-*.woff2, overpass-mono-*.woff2).
+Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+Applies to Fraunces (fraunces-*.woff2).
+
+Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+Applies to Schibsted Grotesk (schibsted-grotesk-*.woff2).
+
+Both are variable fonts, subset to latin and latin-ext by Fontsource
+(https://fontsource.org); Fraunces carries the opsz and wght axes.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

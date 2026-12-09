@@ -1,121 +1,122 @@
-/* Caderno de módulo — the dashboard as the student's engineering pad: a
-   cool white sheet with a fine grid, blue-black ink for text, the blue
-   ballpoint as the only accent (now, selection, focus) and the red pen only
-   for absences and risk. Blocks are separated by hairline rules and space,
-   not by shadowed cards.
+/* Boletim editorial — the dashboard as the module's own bulletin: one
+   edition of an academic paper printed for a single reader. Cream newsprint,
+   near-black ink, ink rules (fios) between columns and stories, and one warm
+   accent, the amber of a highlighter, for now, selection, focus and what the
+   student edited. Red only for absences and risk, always with a letter or a
+   word beside it.
 
-   Overpass for everything; Overpass Mono only for data and measures (dates,
-   grades, weights, hours, check-ins, counts). Both are variable fonts,
-   embedded by html.py (each __FONT_…__ → data: URI) so the page keeps its
-   type offline; SIL OFL 1.1, see fonts/OFL.txt. */
+   Fraunces (high-contrast serif with an optical-size axis) sets titles and
+   the big numbers; Schibsted Grotesk, drawn for a newspaper house, sets the
+   text and the tabular data. Both are variable fonts embedded by html.py
+   (each __FONT_…__ → data: URI) so the page keeps its type offline; SIL OFL
+   1.1, see fonts/OFL.txt. */
 @font-face {
-  font-family: 'Overpass';
+  font-family: 'Fraunces';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url(__FONT_OVERPASS_LATIN__) format('woff2');
+  src: url(__FONT_FRAUNCES_LATIN__) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'Overpass';
+  font-family: 'Fraunces';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url(__FONT_OVERPASS_LATIN_EXT__) format('woff2');
+  src: url(__FONT_FRAUNCES_LATIN_EXT__) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Overpass draws the middle dot hugging the next word ("qua ·14 out");
-   the separator comes from the system sans instead, centered between its
-   spaces. Declared after the Overpass faces, so it wins for U+00B7 only. */
 @font-face {
-  font-family: 'Overpass';
+  font-family: 'Schibsted Grotesk';
   font-style: normal;
-  font-weight: 100 900;
-  src: local('Helvetica Neue'), local('HelveticaNeue'), local('Helvetica'), local('Arial'), local('Roboto'), local('DejaVu Sans');
-  unicode-range: U+00B7;
-}
-
-@font-face {
-  font-family: 'Overpass Mono';
-  font-style: normal;
-  font-weight: 300 700;
+  font-weight: 400 900;
   font-display: swap;
-  src: url(__FONT_OVERPASS_MONO_LATIN__) format('woff2');
+  src: url(__FONT_SCHIBSTED_LATIN__) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'Overpass Mono';
+  font-family: 'Schibsted Grotesk';
   font-style: normal;
-  font-weight: 300 700;
+  font-weight: 400 900;
   font-display: swap;
-  src: url(__FONT_OVERPASS_MONO_LATIN_EXT__) format('woff2');
+  src: url(__FONT_SCHIBSTED_LATIN_EXT__) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
   color-scheme: light dark;
-  --header-h: 56px;
+  --header-h: 60px;
 
-  /* The sheet. --page carries the grid; --paper is where blocks are written. */
-  --page: #f6f8fb;
-  --paper: #ffffff;
-  --grid: rgba(44, 82, 160, 0.075);
-  --paper-2: #f1f4f8;
+  /* Newsprint. --paper is the page; --paper-2 is a pressed band (hover,
+     table head); --field is where the student writes (inputs). */
+  --paper: #f3eee4;
+  --paper-2: #ebe4d6;
+  --field: #faf7f0;
 
-  /* Ink. --muted stays ≥ 4.5:1 on both --paper and --page. */
-  --ink: #14213a;
-  --muted: #535e72;
-  --rule: #d6dce6;
-  --rule-strong: #aeb8c8;
+  /* Ink. --muted stays ≥ 4.5:1 on --paper and --paper-2. --fio is the ink
+     rule that opens stories and divides columns; --rule-mid and --rule are
+     the lighter rules inside a story. */
+  --ink: #17140f;
+  --muted: #5f574a;
+  --fio: #17140f;
+  --rule-mid: #b3a690;
+  --rule: #dbd2c1;
 
-  /* The blue ballpoint: now, selection, focus. Never decoration. */
-  --pen: #1b47c2;
-  --pen-tint: rgba(27, 71, 194, 0.08);
-  --pen-wash: rgba(27, 71, 194, 0.16);
+  /* The one warm accent: the highlighter. --accent is its readable ink
+     (text, focus ring), --accent-bright its stroke (the sliding rule, the
+     week tick), --accent-wash the marker band over today and the chosen
+     item. Never decoration. */
+  --accent: #8c5700;
+  --accent-bright: #d9940f;
+  --accent-wash: rgba(232, 164, 26, 0.26);
+  --accent-tint: rgba(232, 164, 26, 0.13);
 
-  /* The red pen: absences and risk only. */
-  --red: #c42a1f;
-  --red-tint: rgba(196, 42, 31, 0.07);
+  /* Red: absences and risk only. */
+  --red: #b3241b;
+  --red-tint: rgba(179, 36, 27, 0.08);
 
-  --font: 'Overpass', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --mono: 'Overpass Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --serif: 'Fraunces', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --sans: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  --radius: 3px;
-  --ease: 160ms cubic-bezier(.2, .7, .3, 1);
+  --radius: 2px;
 
-  /* Legacy names some markup still reads. */
-  --text: var(--ink);
-  --text-muted: var(--muted);
-  --border: var(--rule);
-  --accent: var(--pen);
+  /* Motion: three tokens, strong curves, all under 300ms. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-press: 140ms;
+  --t-state: 180ms;
+  --t-move: 240ms;
 }
 
-/* The same sheet at night: graphite paper, light ink, a desaturated blue
-   and red. */
+/* The night edition: near-black paper, cream ink, the amber of a sodium
+   lamp. Same roles, new values. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #15181d;
-    --paper: #1b1f26;
-    --grid: rgba(170, 190, 225, 0.05);
-    --paper-2: #222731;
-    --ink: #e2e6ee;
-    --muted: #a2abba;
-    --rule: #303744;
-    --rule-strong: #4a5363;
-    --pen: #8fa8ea;
-    --pen-tint: rgba(143, 168, 234, 0.1);
-    --pen-wash: rgba(143, 168, 234, 0.22);
-    --red: #e88a80;
-    --red-tint: rgba(232, 138, 128, 0.09);
+    --paper: #14120e;
+    --paper-2: #1e1b16;
+    --field: #1b1813;
+    --ink: #ece4d4;
+    --muted: #a69d8c;
+    --fio: #c9bfac;
+    --rule-mid: #5d5547;
+    --rule: #2f2a22;
+    --accent: #e9b04a;
+    --accent-bright: #e9b04a;
+    --accent-wash: rgba(233, 176, 74, 0.26);
+    --accent-tint: rgba(233, 176, 74, 0.1);
+    --red: #f2836f;
+    --red-tint: rgba(242, 131, 111, 0.1);
   }
 }
 
+/* Reduced motion keeps only opacity: state changes fade, nothing moves. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --ease: 0s;
+    --t-press: 0ms;
+    --t-move: 0ms;
   }
 }
 
@@ -124,33 +125,28 @@
 }
 
 html {
-  scrollbar-color: var(--rule-strong) transparent;
+  scrollbar-color: var(--rule-mid) transparent;
 }
 
 body {
   margin: 0;
-  font-family: var(--font);
+  font-family: var(--sans);
   font-size: .9375rem;
   line-height: 1.5;
   color: var(--ink);
-  caret-color: var(--pen);
-  background-color: var(--page);
-  /* The grid lives only on the page itself, under everything. */
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: -1px -1px;
+  caret-color: var(--accent);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'kern';
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--pen-wash);
+  background: var(--accent-wash);
   color: var(--ink);
 }
 
-/* Thin scrollbars in the page's own greys (WebKit; Firefox uses
+/* Thin scrollbars in the paper's own rules (WebKit; Firefox uses
    scrollbar-color above). */
 ::-webkit-scrollbar {
   width: 10px;
@@ -158,7 +154,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--rule-strong);
+  background: var(--rule-mid);
   border: 3px solid transparent;
   border-radius: 10px;
   background-clip: padding-box;
@@ -177,10 +173,15 @@ input {
   color: inherit;
 }
 
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
 a {
-  color: var(--pen);
+  color: var(--ink);
+  text-decoration-color: var(--rule-mid);
   text-decoration-thickness: 1px;
-  text-underline-offset: .2em;
+  text-underline-offset: .22em;
 }
 
 abbr[title] {
@@ -188,10 +189,10 @@ abbr[title] {
   cursor: help;
 }
 
-/* Keyboard focus: the blue pen around every interactive element, never on
-   mouse click. */
+/* Keyboard focus: the amber ring around every interactive element, never
+   on mouse click. */
 :where(button, a, select, summary, input, [tabindex]):focus-visible {
-  outline: 2px solid var(--pen);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: var(--radius);
 }
@@ -208,144 +209,161 @@ abbr[title] {
   border: 0;
 }
 
-/* Data and measures: mono, tabular. */
+/* Data and measures: the text sans with tabular figures, so columns of
+   dates, weights and counts line up. Single values with a decimal comma
+   (grades in inputs, the metric suffix) keep proportional figures: a
+   tabular comma takes a whole figure's width ("7 , 38"). */
 .num,
 .date,
 .meta-date,
 .cal-date,
 .check-mark,
-.week-pill,
 .week-label-short,
-.metric-value,
 .progress-value,
 .progress-share,
 .outcome-row > :last-child,
 .week-cell,
 .weight-cell,
-.grade-input,
-.simulator-input,
-.weight-pill strong,
 .cal .cal-week,
 .ruler-tick,
-.hoje-date-muted {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
+.hoje-date-muted,
+.turma-name,
+.turma-select,
+.footer-meta #generated-at {
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* ── Header: one line of the notebook ────────────────────────────────────── */
-header {
+/* Pressable things answer the press. */
+@media (prefers-reduced-motion: no-preference) {
+  .tab,
+  .split-nav button,
+  .kind-filter button,
+  .copy-btn,
+  .simulator-reset,
+  .activities-discard,
+  .ver-mais-btn,
+  .export-link,
+  .sort-btn,
+  .grade-undo {
+    transition: transform var(--t-press) var(--ease-out), color var(--t-state) ease, background-color var(--t-state) ease, border-color var(--t-state) ease, text-decoration-color var(--t-state) ease;
+  }
+
+  .tab:active,
+  .split-nav button:active,
+  .kind-filter button:active,
+  .copy-btn:active,
+  .simulator-reset:active,
+  .activities-discard:active,
+  .ver-mais-btn:active,
+  .export-link:active,
+  .sort-btn:active,
+  .grade-undo:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Keyboard in use (script.js sets .is-keyboard on the root): nothing
+   animates — not a tab's color, not a grade field while it's typed in. */
+.is-keyboard *,
+.is-keyboard *::after {
+  transition-duration: 0s !important;
+}
+
+/* ── Masthead ────────────────────────────────────────────────────────────── */
+.masthead {
   position: sticky;
   top: 0;
   z-index: 10;
   background: var(--paper);
-  border-bottom: 1px solid var(--rule-strong);
+  /* The paper's double rule under the masthead. */
+  border-bottom: 4px double var(--fio);
 }
 
 .header-inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 1.5rem;
   min-height: var(--header-h);
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
+/* The nameplate. */
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
   flex: none;
-  font-weight: 750;
-  font-size: 1rem;
-  letter-spacing: -.01em;
-}
-
-.brand-mark {
-  width: 22px;
-  height: 22px;
-  flex: none;
-}
-
-.brand-mark rect {
-  fill: var(--paper);
-  stroke: var(--ink);
-  stroke-width: 1.6;
-}
-
-.brand-mark .brand-grid {
-  stroke: var(--rule-strong);
-  stroke-width: 1;
-  fill: none;
-}
-
-.brand-mark .brand-tick {
-  fill: none;
-  stroke: var(--pen);
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  font-family: var(--serif);
+  font-size: 1.625rem;
+  font-weight: 600;
+  font-variation-settings: 'opsz' 144;
+  letter-spacing: -.025em;
+  line-height: 1;
+  color: var(--ink);
 }
 
 .tabs {
+  position: relative;
   display: flex;
   align-self: stretch;
-  gap: .15rem;
+  gap: .1rem;
   min-width: 0;
 }
 
-/* Tabs are words; the active one is underlined with the blue pen. */
+/* Sections are words; the active one is ink, the amber rule under it
+   (.tab-indicator, placed by script.js) slides between them. */
 .tab {
-  position: relative;
   display: flex;
   align-items: center;
   border: none;
   background: transparent;
   color: var(--muted);
-  padding: 0 .7rem;
+  padding: 0 .65rem;
   font-size: .9375rem;
   font-weight: 500;
+  letter-spacing: -.005em;
   cursor: pointer;
   white-space: nowrap;
-  transition: color var(--ease);
-}
-
-.tab::after {
-  content: '';
-  position: absolute;
-  left: .55rem;
-  right: .55rem;
-  bottom: 9px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--pen);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--ease);
-}
-
-.tab:hover {
-  color: var(--ink);
 }
 
 .tab.active {
   color: var(--ink);
-  font-weight: 700;
 }
 
-.tab.active::after {
-  transform: scaleX(1);
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: var(--ink);
+  }
 }
 
 .tab:focus-visible {
-  outline-offset: -4px;
+  outline-offset: -6px;
 }
 
-/* Semana N de 10, as a ruler of ten ticks. */
+.tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100px;
+  height: 3px;
+  background: var(--accent-bright);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  transition: transform var(--t-move) var(--ease-in-out);
+}
+
+/* Without script there is no indicator to place; the active tab keeps its
+   ink color. */
+.tab-indicator:not(.is-placed) {
+  opacity: 0;
+}
+
+/* Semana N de 10, as the edition line: ten short rules, the weeks lived in
+   ink, this one in amber. */
 .module-progress {
   display: inline-flex;
   align-items: center;
-  gap: .6rem;
+  gap: .65rem;
   margin-left: auto;
   flex: none;
   color: var(--muted);
@@ -359,17 +377,14 @@ header {
 
 .week-ruler {
   display: inline-flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 16px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--rule-strong);
+  align-items: center;
+  gap: 3px;
 }
 
 .week-tick {
-  width: 1.5px;
-  height: 7px;
-  background: var(--rule-strong);
+  width: 7px;
+  height: 2px;
+  background: var(--rule-mid);
 }
 
 .week-tick.is-past {
@@ -377,10 +392,8 @@ header {
 }
 
 .week-tick.is-now {
-  width: 3px;
-  height: 14px;
-  border-radius: 1px;
-  background: var(--pen);
+  height: 6px;
+  background: var(--accent-bright);
 }
 
 .week-label-text {
@@ -397,7 +410,7 @@ header {
 .header-turma {
   display: flex;
   align-items: center;
-  gap: .45rem;
+  gap: .5rem;
   min-width: 0;
   flex: none;
 }
@@ -412,8 +425,8 @@ header {
 }
 
 .turma-name {
-  font-family: var(--mono);
   font-size: .8125rem;
+  font-weight: 600;
 }
 
 .turma-select {
@@ -421,33 +434,34 @@ header {
   text-overflow: ellipsis;
   padding: .3rem .55rem;
   border-radius: var(--radius);
-  border: 1px solid var(--rule-strong);
-  background: var(--paper);
+  border: 1px solid var(--rule-mid);
+  background: var(--field);
   color: var(--ink);
-  font-family: var(--mono);
   font-size: .8125rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: border-color var(--ease);
+  transition: border-color var(--t-state) ease;
 }
 
-.turma-select:hover {
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .turma-select:hover {
+    border-color: var(--ink);
+  }
 }
 
 @media (max-width: 760px) {
   .header-inner {
     flex-wrap: wrap;
-    gap: .35rem .9rem;
-    padding: .55rem 1rem 0;
+    gap: .4rem 1rem;
+    padding: .7rem 1rem 0;
   }
 
-  .brand-name {
-    display: none;
+  .brand {
+    font-size: 1.375rem;
   }
 
   .tabs {
     order: 3;
-    width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
     margin: 0 -1rem;
@@ -459,7 +473,7 @@ header {
     display: none;
   }
 
-  /* More tabs past the edge: the strip fades on that side. */
+  /* More sections past the edge: the strip fades on that side. */
   .tabs.more-right {
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
     mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
@@ -476,20 +490,20 @@ header {
   }
 
   .tab {
-    padding: .7rem .65rem .8rem;
+    padding: .7rem .6rem .8rem;
   }
 
-  .tab::after {
-    bottom: 5px;
-  }
-
-  /* The ruler stays, compact: ticks plus "9/10". */
+  /* The edition line stays, compact: rules plus "9/10". */
   .module-progress {
-    gap: .4rem;
+    gap: .45rem;
   }
 
   .week-ruler {
-    gap: 3px;
+    gap: 2px;
+  }
+
+  .week-tick {
+    width: 4px;
   }
 
   .week-label-text.has-short {
@@ -510,10 +524,11 @@ header {
   }
 
   .turma-select {
-    max-width: 9.5rem;
+    max-width: 7.75rem;
   }
 }
 
+/* ── Colophon ────────────────────────────────────────────────────────────── */
 footer {
   display: flex;
   align-items: center;
@@ -521,43 +536,46 @@ footer {
   gap: 1rem;
   flex-wrap: wrap;
   max-width: 1280px;
-  margin: 0 auto;
+  margin: 1rem auto 0;
+  padding: 1rem 1.5rem 2.5rem;
   color: var(--muted);
   font-size: .8125rem;
-  padding: 1.25rem 1.25rem 2rem;
 }
 
-.footer-meta #generated-at {
-  font-family: var(--mono);
+footer::before {
+  content: '';
+  flex: 0 0 100%;
+  height: 0;
+  margin-bottom: .1rem;
+  border-top: 1px solid var(--fio);
 }
-
-
 
 .export-link {
   display: none;
   align-items: center;
-  gap: .4rem;
+  gap: .45rem;
   flex: none;
   border: none;
   background: transparent;
-  color: var(--muted);
+  color: var(--ink);
   cursor: pointer;
   font-size: .8125rem;
+  font-weight: 500;
   padding: .25rem 0;
   text-decoration: underline;
-  text-decoration-color: var(--rule-strong);
+  text-decoration-color: var(--rule-mid);
   text-decoration-thickness: 1px;
   text-underline-offset: .25em;
-  transition: color var(--ease), text-decoration-color var(--ease);
 }
 
 .export-link.active {
   display: inline-flex;
 }
 
-.export-link:hover {
-  color: var(--pen);
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .export-link:hover {
+    text-decoration-color: var(--accent-bright);
+  }
 }
 
 .export-link:disabled {
@@ -573,7 +591,7 @@ footer {
 }
 
 main {
-  padding: 1.75rem 1.25rem;
+  padding: 0 1.5rem 1.5rem;
   max-width: 1280px;
   margin: 0 auto;
 }
@@ -586,29 +604,66 @@ main {
   display: block;
 }
 
-/* ── Shared pieces ───────────────────────────────────────────────────────── */
-
-/* Panel: a block written straight on the gridded sheet, opened by a fine
-   rule. No box, no fill — only the two dense tables get a paper area
-   (.sidebar-panel below). */
-.panel {
-  padding: 1rem 0 0;
-  border-top: 1px solid var(--rule-strong);
+/* ── Story opening: every tab is a story ─────────────────────────────────── */
+/* A big Fraunces title at its highest optical size, the linha fina under
+   it, and an ink rule closing the opening. */
+.story-head {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  padding: 2.25rem 0 1.4rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--fio);
 }
 
-/* A number's decimal comma, tightened inside its mono span (see numText). */
+.story-title {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--serif);
+  font-size: 3.5rem;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 144;
+  line-height: 1;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.story-dek {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.story-dek[hidden] {
+  display: none;
+}
+
+/* ── Shared pieces ───────────────────────────────────────────────────────── */
+
+/* Panel: a block opened by an ink rule. No box, no fill, no shadow. */
+.panel {
+  padding: .9rem 0 0;
+  border-top: 1px solid var(--fio);
+}
+
+/* A number's decimal comma, kept as its own span (see numText) so the
+   figure reads as one word; proportional faces need no tightening. */
 .num-comma {
-  margin: 0 -.2em;
   letter-spacing: 0;
 }
 
-/* Headings are sentence case with weight; no small-caps labels. */
+/* Section titles inside a story: Fraunces, sentence case. */
 .panel-title {
-  margin: 0 0 .8rem;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -.005em;
+  margin: 0 0 .85rem;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 36;
+  line-height: 1.2;
+  letter-spacing: -.012em;
   color: var(--ink);
 }
 
@@ -640,17 +695,17 @@ main {
   max-width: 70ch;
 }
 
-/* Tag: the one label component. Text in ink; a disciplina adds a small
-   square of its color. */
+/* Tag: the one label component. The sigla in ink; a disciplina adds a
+   small square of its color. */
 .tag {
   display: inline-flex;
   align-items: center;
-  gap: .35rem;
+  gap: .4rem;
   flex: none;
   color: var(--ink);
   font-size: .75rem;
   font-weight: 700;
-  letter-spacing: .02em;
+  letter-spacing: .03em;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -663,11 +718,11 @@ main {
   background: var(--swatch);
 }
 
-/* Choice: a row of words, the chosen one underlined with the pen (prova
-   kind filter, simulator choices) — same vocabulary as the header tabs. */
+/* Choice: a row of words, the chosen one ruled in amber (prova kind filter,
+   simulator choices) — the same vocabulary as the sections. */
 .kind-filter {
   display: flex;
-  gap: .2rem 1rem;
+  gap: .2rem 1.1rem;
   flex-wrap: wrap;
   margin-bottom: 1rem;
   border-bottom: 1px solid var(--rule);
@@ -682,7 +737,6 @@ main {
   font-size: .875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: color var(--ease);
 }
 
 .kind-filter button::after {
@@ -692,52 +746,54 @@ main {
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--pen);
+  background: var(--accent-bright);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform var(--ease);
 }
 
-.kind-filter button:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .kind-filter button:hover {
+    color: var(--ink);
+  }
 }
 
 .kind-filter button.active {
   color: var(--ink);
-  font-weight: 700;
 }
 
 .kind-filter button.active::after {
   transform: scaleX(1);
 }
 
-/* Small secondary actions: words with a hairline box. */
+/* Small secondary actions: words in a hairline box. */
 .copy-btn,
 .simulator-reset,
 .activities-discard {
   flex: none;
-  border: 1px solid var(--rule-strong);
-  background: var(--paper);
+  border: 1px solid var(--rule-mid);
+  background: transparent;
   color: var(--ink);
   border-radius: var(--radius);
-  padding: .2rem .6rem;
+  padding: .22rem .65rem;
   font-size: .8125rem;
+  font-weight: 500;
   line-height: 1.4;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color var(--ease), color var(--ease), background var(--ease);
 }
 
-.copy-btn:hover,
-.simulator-reset:hover,
-.activities-discard:hover {
-  border-color: var(--ink);
-  background: var(--paper-2);
+@media (hover: hover) and (pointer: fine) {
+  .copy-btn:hover,
+  .simulator-reset:hover,
+  .activities-discard:hover {
+    border-color: var(--ink);
+    background: var(--paper-2);
+  }
 }
 
 .copy-btn.copied {
-  color: var(--pen);
-  border-color: var(--pen);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .simulator-reset,
@@ -751,33 +807,43 @@ main {
 
 .ver-mais-btn {
   display: inline-block;
-  margin-top: .5rem;
+  margin-top: .55rem;
   border: none;
   background: transparent;
-  color: var(--pen);
+  color: var(--ink);
   font-size: .8125rem;
   font-weight: 600;
   cursor: pointer;
   padding: 0;
   text-decoration: underline;
-  text-underline-offset: .2em;
+  text-decoration-color: var(--accent-bright);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .3em;
 }
 
 ul.plain {
   margin: .3rem 0;
   padding-left: 1.1rem;
-  font-size: .875rem;
-  max-width: 75ch;
+  font-size: .9375rem;
+  max-width: 72ch;
+}
+
+ul.plain li + li {
+  margin-top: .2rem;
+}
+
+ul.plain li::marker {
+  color: var(--rule-mid);
 }
 
 ul.plain + .meta {
-  margin-top: 1.1rem;
+  margin-top: 1.25rem;
 }
 
 .card-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: .5rem;
   margin-bottom: .6rem;
 }
@@ -785,12 +851,15 @@ ul.plain + .meta {
 .card-head h4,
 h4.list-heading {
   margin: 0;
-  font-size: .9375rem;
-  font-weight: 700;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 30;
+  letter-spacing: -.01em;
 }
 
 h4.list-heading {
-  margin: 1.5rem 0 .6rem;
+  margin: 1.75rem 0 .6rem;
 }
 
 /* Rich text from Adalove: a readable measure. */
@@ -799,14 +868,18 @@ h4.list-heading {
 }
 
 .rich p {
-  margin: .35rem 0;
-  font-size: .9rem;
+  margin: .4rem 0;
+  font-size: .9375rem;
 }
 
 .rich ul {
-  margin: .35rem 0;
+  margin: .4rem 0;
   padding-left: 1.1rem;
-  font-size: .9rem;
+  font-size: .9375rem;
+}
+
+.rich li::marker {
+  color: var(--rule-mid);
 }
 
 .rich strong {
@@ -821,13 +894,13 @@ h4.list-heading {
   gap: .5rem;
   text-align: center;
   color: var(--muted);
-  font-size: .875rem;
-  padding: 2rem 1rem;
+  font-size: .9375rem;
+  padding: 2.5rem 1rem;
   margin: 0;
 }
 
 .empty-state-icon {
-  color: var(--rule-strong);
+  color: var(--rule-mid);
 }
 
 .empty-state p {
@@ -842,7 +915,7 @@ h4.list-heading {
 }
 
 .empty-state.render-error {
-  margin-bottom: 1rem;
+  margin: 1.5rem 0;
   color: var(--red);
 }
 
@@ -857,7 +930,7 @@ h4.list-heading {
   display: flex;
   align-items: flex-start;
   gap: .45rem;
-  padding: .4rem 0;
+  padding: .45rem 0;
   border-top: 1px solid var(--rule);
   color: var(--ink);
   font-size: .875rem;
@@ -877,15 +950,16 @@ h4.list-heading {
 
 a.link-item .link-item-title {
   text-decoration: underline;
-  text-decoration-color: var(--rule-strong);
+  text-decoration-color: var(--rule-mid);
   text-decoration-thickness: 1px;
-  text-underline-offset: .2em;
-  transition: text-decoration-color var(--ease), color var(--ease);
+  text-underline-offset: .22em;
+  transition: text-decoration-color var(--t-state) ease;
 }
 
-a.link-item:hover .link-item-title {
-  color: var(--pen);
-  text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  a.link-item:hover .link-item-title {
+    text-decoration-color: var(--accent-bright);
+  }
 }
 
 .link-item-icon {
@@ -894,16 +968,33 @@ a.link-item:hover .link-item-title {
   color: var(--muted);
 }
 
-/* ── Split layout: narrow nav + content ──────────────────────────────────── */
+/* ── Split layout: index column | ink rule | story ───────────────────────── */
 .split-layout {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 2rem;
+  grid-template-columns: 200px 1px minmax(0, 1fr);
+  gap: 0 2.25rem;
   align-items: start;
 }
 
 .split-layout--wide {
-  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-columns: 340px 1px minmax(0, 1fr);
+}
+
+.split-nav,
+.calendar-sidebar {
+  grid-column: 1;
+}
+
+.split-content {
+  grid-column: 3;
+  min-width: 0;
+}
+
+/* The column rule, as in a newspaper page. */
+.split-divider {
+  grid-column: 2;
+  align-self: stretch;
+  background: var(--rule);
 }
 
 .split-nav {
@@ -914,12 +1005,12 @@ a.link-item:hover .link-item-title {
 }
 
 .nav-label {
-  margin: 0 0 .5rem;
-  padding-bottom: .45rem;
-  border-bottom: 1px solid var(--rule-strong);
-  font-size: .9375rem;
-  font-weight: 700;
-  color: var(--ink);
+  margin: 0 0 .45rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--fio);
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .nav-items {
@@ -931,28 +1022,30 @@ a.link-item:hover .link-item-title {
 .split-nav button {
   display: flex;
   align-items: center;
-  gap: .5rem;
+  gap: .55rem;
   text-align: left;
   border: none;
   background: transparent;
   color: var(--muted);
-  padding: .45rem .55rem;
-  font-size: .9rem;
+  padding: .42rem .55rem;
+  font-size: .9375rem;
+  font-weight: 500;
   cursor: pointer;
   border-radius: var(--radius);
-  transition: background var(--ease), color var(--ease);
 }
 
-.split-nav button:hover {
-  background: var(--paper);
+@media (hover: hover) and (pointer: fine) {
+  .split-nav button:hover {
+    color: var(--ink);
+    background: var(--paper-2);
+  }
+}
+
+/* The chosen item: ink, under the highlighter. */
+.split-nav button.active,
+.split-nav button.active:hover {
+  background: var(--accent-wash);
   color: var(--ink);
-}
-
-/* The selected item: blue pen text on a faint blue wash. */
-.split-nav button.active {
-  background: var(--pen-tint);
-  color: var(--pen);
-  font-weight: 700;
 }
 
 .split-nav button.has-dot::before {
@@ -964,19 +1057,21 @@ a.link-item:hover .link-item-title {
   background: var(--subject);
 }
 
-.split-divider {
-  display: none;
-}
-
-.split-content {
-  min-width: 0;
-}
-
 @media (max-width: 900px) {
   .split-layout,
   .split-layout--wide {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .split-nav,
+  .calendar-sidebar,
+  .split-content {
+    grid-column: 1;
+  }
+
+  .split-divider {
+    display: none;
   }
 
   .split-nav {
@@ -993,17 +1088,15 @@ a.link-item:hover .link-item-title {
 .calendar-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2rem;
   min-width: 0;
 }
 
-/* Hoje: the one block where the blue pen marks "now". */
+/* Hoje: the lead item of the page, the encontro's title set in Fraunces. */
 .hoje-card {
   display: flex;
   flex-direction: column;
-  gap: .6rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule-strong);
+  gap: .7rem;
 }
 
 .hoje-card-head {
@@ -1011,12 +1104,21 @@ a.link-item:hover .link-item-title {
   align-items: baseline;
   justify-content: space-between;
   gap: .5rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--fio);
 }
 
 .hoje-card-title {
-  font-size: 1.125rem;
-  font-weight: 750;
-  color: var(--pen);
+  font-size: .875rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* "Hoje" is now: under the highlighter. "Próximo encontro" is not. */
+.hoje-card:not(.is-next) .hoje-card-title {
+  padding: 0 .3rem;
+  margin-left: -.3rem;
+  background: var(--accent-wash);
 }
 
 .hoje-date-muted {
@@ -1026,72 +1128,74 @@ a.link-item:hover .link-item-title {
 
 .hoje-encontro-row {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .3rem .6rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .45rem;
 }
 
 .hoje-encontro-title {
-  font-size: .9375rem;
-  font-weight: 650;
-  line-height: 1.35;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 72;
+  line-height: 1.12;
+  letter-spacing: -.02em;
+  text-wrap: balance;
 }
 
 .hoje-done {
   margin: 0;
-  font-size: .9375rem;
-  font-weight: 650;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.15;
 }
 
 .hoje-done small {
   display: block;
-  font-weight: 400;
-  color: var(--muted);
+  margin-top: .3rem;
+  font-family: var(--sans);
   font-size: .8125rem;
+  color: var(--muted);
 }
 
 .hoje-divider {
   width: 100%;
   border: none;
   border-top: 1px solid var(--rule);
-  margin: .15rem 0 .2rem;
-}
-
-.hoje-books-summary {
-  display: inline-flex;
-  cursor: pointer;
-  list-style: none;
-  color: var(--muted);
-  font-size: .8125rem;
-  text-decoration: underline;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: .2em;
-  transition: color var(--ease);
-}
-
-.hoje-books-summary::-webkit-details-marker {
-  display: none;
+  margin: .1rem 0 0;
 }
 
 .hoje-books-summary {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--muted);
+  font-size: .8125rem;
+  transition: color var(--t-state) ease;
+}
+
+.hoje-books-summary::-webkit-details-marker {
+  display: none;
 }
 
 .hoje-books-details[open] .disclosure-v {
   display: none;
 }
 
-.hoje-books-summary:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .hoje-books-summary:hover {
+    color: var(--ink);
+  }
 }
 
 .hoje-books-details .link-list {
-  margin-top: .5rem;
+  margin-top: .55rem;
 }
 
-/* Resumo do módulo: one ruled line per week. */
+/* Resumo do módulo: one ruled line per week, the week number in Fraunces. */
 .week-summary {
   display: flex;
   flex-direction: column;
@@ -1102,7 +1206,7 @@ a.link-item:hover .link-item-title {
   display: grid;
   grid-template-columns: 2rem 4.5rem 1fr;
   align-items: center;
-  gap: .75rem;
+  gap: .85rem;
 }
 
 .week-summary-header {
@@ -1110,38 +1214,41 @@ a.link-item:hover .link-item-title {
   font-size: .75rem;
   font-weight: 600;
   padding: 0 .4rem .4rem;
-  border-bottom: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-mid);
 }
 
 .week-row {
-  padding: .4rem;
+  padding: .32rem .4rem;
   border-bottom: 1px solid var(--rule);
-  transition: background var(--ease);
 }
 
-.week-row:hover {
-  background: var(--paper-2);
+@media (hover: hover) and (pointer: fine) {
+  .week-row {
+    transition: background-color var(--t-state) ease;
+  }
+
+  .week-row:hover {
+    background: var(--paper-2);
+  }
 }
 
-.week-row.current-week {
-  background: var(--pen-tint);
+.week-row.current-week,
+.week-row.current-week:hover {
+  background: var(--accent-wash);
 }
 
 .week-pill {
-  display: inline-grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  font-variation-settings: 'opsz' 24;
+  line-height: 1.2;
   color: var(--muted);
-  font-size: .8125rem;
+  text-align: right;
 }
 
-/* This week, circled with the blue pen. */
 .week-row.current-week .week-pill {
-  border: 1.5px solid var(--pen);
-  border-radius: 50%;
-  color: var(--pen);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .week-row .ponderadas-cell {
@@ -1153,10 +1260,9 @@ a.link-item:hover .link-item-title {
 .bar {
   display: flex;
   width: 4.5rem;
-  height: 8px;
+  height: 7px;
   overflow: hidden;
   gap: 1px;
-  background: var(--paper);
 }
 
 .bar span {
@@ -1167,18 +1273,18 @@ a.link-item:hover .link-item-title {
   display: flex;
   flex-wrap: wrap;
   gap: .3rem .9rem;
-  margin: .75rem 0 0;
+  margin: .8rem 0 0;
   padding: 0 .4rem;
 }
 
-/* Sprints: written on the sheet, each sprint opened by a rule. */
+/* Sprints: each opened by an ink rule, its name in Fraunces. */
 .sprint-card {
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule-strong);
+  padding-top: .85rem;
+  border-top: 1px solid var(--fio);
 }
 
 .sprint-card + .sprint-card {
-  margin-top: 1.75rem;
+  margin-top: 2.25rem;
 }
 
 .sprint-card-head {
@@ -1186,19 +1292,22 @@ a.link-item:hover .link-item-title {
   align-items: baseline;
   justify-content: space-between;
   gap: .75rem;
-  margin-bottom: .5rem;
+  margin-bottom: .65rem;
 }
 
 .sprint-card-head h3 {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 750;
-  letter-spacing: -.01em;
+  font-family: var(--serif);
+  font-size: 1.625rem;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 72;
+  letter-spacing: -.02em;
+  line-height: 1.1;
 }
 
 .sprint-card-head .meta {
   margin: 0;
-  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .sprint-card.done .sprint-card-head h3 {
@@ -1215,25 +1324,31 @@ ul.encontros {
 
 ul.encontros li {
   display: flex;
-  gap: .75rem;
+  gap: .85rem;
   align-items: baseline;
-  padding: .3rem .45rem;
-  border: 1px solid transparent;
+  padding: .32rem .45rem;
   border-radius: var(--radius);
-  font-size: .9rem;
-  transition: background var(--ease);
+  font-size: .9375rem;
 }
 
-ul.encontros li:not(.week-label):hover {
-  background: var(--paper-2);
+@media (hover: hover) and (pointer: fine) {
+  ul.encontros li:not(.week-label) {
+    transition: background-color var(--t-state) ease;
+  }
+
+  ul.encontros li:not(.week-label):hover {
+    background: var(--paper-2);
+  }
 }
 
 ul.encontros li.week-label {
   display: block;
-  margin: .8rem 0 .15rem;
-  padding: 0 .45rem;
+  margin: .9rem 0 .2rem;
+  padding: 0 .45rem .3rem;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
   font-size: .8125rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -1255,7 +1370,7 @@ ul.encontros .tag {
 
 /* Encontros without a disciplina keep their title in the same column. */
 ul.encontros li:not(.week-label):not(:has(.tag)) .title {
-  margin-left: calc(3.6rem + .75rem);
+  margin-left: calc(3.6rem + .85rem);
 }
 
 ul.encontros .title {
@@ -1272,80 +1387,86 @@ ul.encontros li.past .tag {
   color: var(--muted);
 }
 
-/* Today: marked with the blue pen. */
-ul.encontros li.today {
-  margin: .15rem 0;
-  border-color: var(--pen);
-  background: var(--pen-tint);
+/* Today: under the highlighter. */
+ul.encontros li.today,
+ul.encontros li.today:hover {
+  background: var(--accent-wash);
 }
 
 ul.encontros li.today .date {
-  color: var(--pen);
+  color: var(--ink);
   font-weight: 700;
 }
 
 ul.encontros li.today .title {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* ── Projeto / Ponderadas ────────────────────────────────────────────────── */
-#projeto-content > .content-card:first-child,
-#ponderadas-content > .content-card:first-child {
-  border-top: 1px solid var(--rule-strong);
-}
-
 #projeto-content > .empty-state,
 #ponderadas-content > .empty-state {
   padding: 2rem 0;
 }
 
 .content-card {
-  padding: 1rem 0 .2rem;
+  padding: 0 0 .2rem;
 }
 
 .content-card + .content-card {
-  border-top: 1px solid var(--rule);
-  margin-top: 1.25rem;
+  border-top: 1px solid var(--rule-mid);
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
 }
 
 .content-card-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: .75rem;
-  margin-bottom: .4rem;
+  gap: 1rem;
+  margin-bottom: .55rem;
 }
 
 .content-card-head h3 {
   margin: 0;
-  max-width: 70ch;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.35;
+  max-width: 34ch;
+  font-family: var(--serif);
+  font-size: 1.625rem;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 72;
+  line-height: 1.15;
+  letter-spacing: -.018em;
+  text-wrap: balance;
 }
 
 .content-card-actions {
   display: flex;
   align-items: center;
-  gap: .75rem;
+  gap: 1rem;
   flex: none;
+  padding-top: .35rem;
 }
 
-/* Ponderadas: the points, written plainly in ink. */
+/* Ponderadas: the points, a Fraunces figure. */
 .weight-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .3rem;
   color: var(--muted);
   font-size: .8125rem;
   white-space: nowrap;
 }
 
 .weight-pill strong {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 72;
+  line-height: 1;
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 700;
 }
 
 .content-card .meta {
-  margin-bottom: .55rem;
+  margin-bottom: .7rem;
 }
 
 .content-card-body {
@@ -1366,65 +1487,82 @@ ul.encontros li.today .title {
 
 /* ── Prova ───────────────────────────────────────────────────────────────── */
 #view-prova .split-content.panel {
-  padding-top: .4rem;
+  padding-top: 0;
+  border-top: none;
 }
 
-/* ── Turma ───────────────────────────────────────────────────────────────── */
+/* ── Turma: the expediente ───────────────────────────────────────────────── */
 .turma-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: minmax(260px, 1fr) 1px minmax(0, 2fr);
+  gap: 0 2.25rem;
   align-items: start;
 }
 
-.turma-caption {
-  margin: 0 0 1rem;
-  font-family: var(--mono);
-  font-size: 1.125rem;
-  font-weight: 700;
+.turma-layout > .split-divider {
+  grid-column: 2;
+}
+
+.turma-ficha {
+  grid-column: 1;
+}
+
+.turma-disciplinas {
+  grid-column: 3;
 }
 
 .info-list {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: .55rem 1.5rem;
+  display: flex;
+  flex-direction: column;
   margin: 0;
-  font-size: .9rem;
 }
 
 .info-list dt {
+  font-size: .8125rem;
+  font-weight: 600;
   color: var(--muted);
 }
 
 .info-list dd {
-  margin: 0;
+  margin: .15rem 0 0;
+  padding-bottom: .8rem;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-variation-settings: 'opsz' 30;
+  line-height: 1.25;
+}
+
+.info-list dd + dt {
+  padding-top: .75rem;
+  border-top: 1px solid var(--rule);
 }
 
 .disciplina-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0 2rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .disciplina-list > li {
-  display: grid;
-  grid-template-columns: 9.5rem 1fr;
-  align-items: baseline;
-  gap: .75rem;
-  padding: .6rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  padding: .85rem 0 1rem;
   border-top: 1px solid var(--rule);
-  font-size: .9rem;
-}
-
-.disciplina-list > li:first-child {
-  border-top: none;
-  padding-top: 0;
+  font-size: .9375rem;
 }
 
 .disciplina-name {
   display: flex;
   flex-direction: column;
-  gap: .1rem;
+  gap: .15rem;
+}
+
+.disciplina-name .tag {
+  font-size: .875rem;
 }
 
 .disciplina-full {
@@ -1439,36 +1577,42 @@ ul.encontros li.today .title {
   margin: 0;
   padding: 0;
   list-style: none;
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  font-variation-settings: 'opsz' 24;
+  line-height: 1.3;
 }
 
-/* ── Notas / Faltas: two columns ─────────────────────────────────────────── */
+/* ── Notas / Faltas: lead column + sidebar ───────────────────────────────── */
 .tab-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
-  gap: 1.75rem;
+  gap: 2.5rem;
   align-items: start;
+  padding-top: 2.25rem;
 }
 
 .notas-layout {
   grid-template-columns: minmax(0, 1fr) minmax(400px, 500px);
 }
 
-/* Faltas: the sentence and the ruler are a margin note, narrow and sticky,
-   beside the folha de chamada, which takes the width. */
+/* Faltas: the sentence and the % as a narrow lead column, set large so it
+   holds its side of the page; the folha de chamada beside it takes the
+   width. The lead column stays in view while the folha scrolls. */
 .faltas-layout {
-  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-  gap: 2.5rem;
+  grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+  gap: 3.5rem;
 }
 
 .faltas-main {
   position: sticky;
-  top: calc(var(--header-h) + 1.75rem);
+  top: calc(var(--header-h) + 2.25rem);
 }
 
 .tab-main {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.75rem;
   min-width: 0;
 }
 
@@ -1478,16 +1622,15 @@ ul.encontros li.today .title {
   min-width: 0;
 }
 
-/* The two dense tables (folha de chamada, atividades) keep a paper area,
-   drawn as a ruled band: rules above and below, no sides, no radius. */
+/* The two dense tables (folha de chamada, atividades): a box opened by the
+   paper's double rule, closed by a single one. */
 .panel.sidebar-panel {
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - var(--header-h) - 2.5rem);
-  padding: .9rem 1rem .8rem;
-  background: var(--paper);
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule-strong);
+  padding: .75rem 0 .7rem;
+  border-top: 4px double var(--fio);
+  border-bottom: 1px solid var(--fio);
 }
 
 .sidebar-head {
@@ -1505,19 +1648,38 @@ ul.encontros li.today .title {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  border-top: 1px solid var(--rule-strong);
+  border-top: 1px solid var(--rule-mid);
 }
 
-/* Headline: the tab's one sentence, written large on the sheet. */
+/* Headlines: the tab's one sentence, in Fraunces, numbers heavier — the
+   student's numbers are the news. */
 .notas-headline,
 .faltas-headline {
   margin: 0;
-  max-width: 34ch;
-  font-size: 1.875rem;
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -.018em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-variation-settings: 'opsz' 144;
+  letter-spacing: -.025em;
   text-wrap: balance;
+}
+
+.notas-headline {
+  max-width: 24ch;
+  font-size: 2.875rem;
+  line-height: 1.04;
+}
+
+.faltas-headline {
+  font-size: 3.125rem;
+  line-height: 1.02;
+}
+
+/* The days part never wraps, so the size is set by its longest form:
+   "ou nenhum dia completo." (≈ 9em) fits the column; with mixed weights
+   the sentence is longer ("o equivalente a 12 dias completos.", ≈ 11.7em). */
+.faltas-budget.is-mixed .faltas-headline {
+  font-size: 2.375rem;
+  line-height: 1.06;
 }
 
 .notas-headline[hidden] {
@@ -1527,28 +1689,38 @@ ul.encontros li.today .title {
 .notas-headline .num,
 .faltas-headline .num {
   font-weight: 650;
-  letter-spacing: -.04em;
-  word-spacing: -.3em;
+  letter-spacing: -.035em;
+  font-variant-numeric: lining-nums;
+}
+
+/* In Notas the needed grade is the news; the exam's date beside it stays
+   at the sentence's weight. */
+.notas-headline .headline-main > .num ~ .num {
+  font-weight: 400;
+  letter-spacing: -.02em;
 }
 
 .nowrap {
   white-space: nowrap;
 }
 
-/* Headline numbers are ink; red only when the number is a risk (no grade
-   on the exam reaches the target, no check-in left). */
+/* Headline numbers are ink; red only when the number is a risk (no grade on
+   the exam reaches the target, no check-in left). */
 .notas-headline.is-risk .headline-main > .num:first-of-type,
 .faltas-budget.is-risk .budget-number,
 .faltas-budget.is-over .faltas-headline {
   color: var(--red);
 }
 
+/* The linha fina under the headline. */
 .headline-sub {
   display: block;
-  margin-top: .45rem;
-  font-size: .9375rem;
+  margin-top: .8rem;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
   font-weight: 500;
   letter-spacing: 0;
+  line-height: 1.4;
   color: var(--muted);
 }
 
@@ -1557,12 +1729,12 @@ ul.encontros li.today .title {
 }
 
 /* ── Notas ───────────────────────────────────────────────────────────────── */
+/* The two figures, side by side, divided by a column rule. */
 .notas-metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: .75rem 2.5rem;
-  padding: .9rem 0 0;
-  border-top: 1px solid var(--rule-strong);
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--fio);
 }
 
 .notas-metrics:empty {
@@ -1572,33 +1744,44 @@ ul.encontros li.today .title {
 .metric-card {
   display: flex;
   flex-direction: column;
-  gap: .15rem;
+  gap: .3rem;
+  padding-right: 2.25rem;
+}
+
+.metric-card + .metric-card {
+  padding-left: 2.25rem;
+  border-left: 1px solid var(--rule);
 }
 
 .metric-value {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: .4rem;
+  gap: .5rem;
   margin: 0;
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: var(--serif);
+  font-size: 2.5rem;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 144;
+  line-height: 1;
+  letter-spacing: -.03em;
 }
 
 .metric-suffix {
-  font-size: .8125rem;
-  font-weight: 400;
+  font-family: var(--sans);
+  font-size: .875rem;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
 .metric-card .meta {
-  margin: .1rem 0 0;
+  margin: .15rem 0 0;
 }
 
-/* Edited grades are the student's own pen: blue. */
+/* Edited grades are the student's own mark: amber. */
 .simulated-tag {
-  color: var(--pen);
+  color: var(--accent);
   font-size: .75rem;
   font-weight: 600;
   white-space: nowrap;
@@ -1611,15 +1794,15 @@ ul.encontros li.today .title {
 .progress-bars {
   display: flex;
   flex-direction: column;
-  gap: .55rem;
+  gap: .6rem;
 }
 
 .progress-row {
   display: grid;
   grid-template-columns: 10rem minmax(3rem, 1fr) 3.4rem;
   align-items: center;
-  gap: .75rem;
-  font-size: .875rem;
+  gap: .85rem;
+  font-size: .9375rem;
 }
 
 .progress-label {
@@ -1633,18 +1816,17 @@ ul.encontros li.today .title {
   color: var(--muted);
 }
 
-/* Categories are written in ink: a hairline track filled in ink. */
+/* A printed bar chart: an ink bar on a hairline baseline. */
 .progress-bar {
-  height: 6px;
-  background: var(--paper-2);
-  box-shadow: inset 0 0 0 1px var(--rule);
+  height: 9px;
+  background: linear-gradient(var(--rule-mid), var(--rule-mid)) 0 100% / 100% 1px no-repeat;
 }
 
 .progress-bar span {
   display: block;
   height: 100%;
   background: var(--ink);
-  transition: width var(--ease);
+  transform-origin: 0 50%;
 }
 
 .progress-value {
@@ -1653,24 +1835,27 @@ ul.encontros li.today .title {
   font-size: .8125rem;
 }
 
-/* Simulator: controls | outcome. */
+/* Simulator: controls | rule | outcome. */
 .simulator-head {
   display: flex;
   align-items: center;
   gap: .75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
 }
 
 .simulator-head h3 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 36;
+  letter-spacing: -.012em;
 }
 
 .simulator-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 1px minmax(0, .8fr);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, .85fr);
+  gap: 1.75rem;
 }
 
 .simulator-divider {
@@ -1680,7 +1865,7 @@ ul.encontros li.today .title {
 .simulator-controls {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
 }
 
 .simulator-field {
@@ -1695,8 +1880,8 @@ ul.encontros li.today .title {
 
 .participation-field .kind-filter button {
   min-width: 1.4rem;
-  font-family: var(--mono);
   text-align: center;
+  font-weight: 600;
 }
 
 .simulator-assumed {
@@ -1705,32 +1890,35 @@ ul.encontros li.today .title {
   gap: 1rem;
 }
 
-/* Inputs look like inputs: paper, a ruled box, the pen on focus. */
+/* Inputs look like inputs: a lighter field, a ruled box, amber on focus. */
 .simulator-input {
   width: 5.5rem;
-  padding: .35rem .55rem;
+  padding: .38rem .6rem;
   border-radius: var(--radius);
-  border: 1px solid var(--rule-strong);
-  background: var(--paper);
+  border: 1px solid var(--rule-mid);
+  background: var(--field);
   color: var(--ink);
-  font-size: .9375rem;
-  transition: border-color var(--ease);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: border-color var(--t-state) ease;
 }
 
-.simulator-input:hover {
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .simulator-input:hover {
+    border-color: var(--ink);
+  }
 }
 
 .simulator-input:focus,
 .grade-input:focus {
-  border-color: var(--pen);
+  border-color: var(--accent);
   outline: none;
 }
 
 .simulator-input:focus-visible,
 .grade-input:focus-visible,
 .activities-select:focus-visible {
-  outline: 2px solid var(--pen);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
@@ -1773,10 +1961,14 @@ tr.is-edited .grade-input.is-invalid {
   justify-content: space-between;
   align-items: baseline;
   gap: .75rem;
-  padding: .4rem 0;
+  padding: .5rem 0;
   border-bottom: 1px solid var(--rule);
   font-size: .875rem;
   color: var(--muted);
+}
+
+.outcome-row:first-child {
+  padding-top: 0;
 }
 
 .outcome-row:last-child {
@@ -1784,33 +1976,34 @@ tr.is-edited .grade-input.is-invalid {
 }
 
 .outcome-row strong {
+  font-family: var(--serif);
   color: var(--ink);
-  font-size: 1.0625rem;
-  font-weight: 650;
+  font-size: 1.625rem;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 72;
+  line-height: 1;
+  letter-spacing: -.02em;
 }
 
 .scope-details {
-  margin-top: 1rem;
-  padding-top: .7rem;
+  margin-top: 1.1rem;
+  padding-top: .75rem;
   border-top: 1px solid var(--rule);
-}
-
-.scope-details summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: .8125rem;
-  list-style: none;
-  transition: color var(--ease);
-}
-
-.scope-details summary::-webkit-details-marker {
-  display: none;
 }
 
 .scope-details summary {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: .8125rem;
+  list-style: none;
+  transition: color var(--t-state) ease;
+}
+
+.scope-details summary::-webkit-details-marker {
+  display: none;
 }
 
 .disclosure-icon {
@@ -1821,36 +2014,40 @@ tr.is-edited .grade-input.is-invalid {
   display: none;
 }
 
-.scope-details summary:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .scope-details summary:hover {
+    color: var(--ink);
+  }
 }
 
 .scope-details .scope-note {
-  margin: .5rem 0 0;
+  margin: .55rem 0 0;
 }
 
 /* Activities table (sidebar). */
 .activities-filters {
   display: flex;
   gap: .5rem;
-  margin-bottom: .7rem;
+  margin-bottom: .75rem;
 }
 
 .activities-select {
   flex: 1;
   min-width: 0;
-  padding: .3rem .5rem;
+  padding: .32rem .5rem;
   border-radius: var(--radius);
-  border: 1px solid var(--rule-strong);
-  background: var(--paper);
+  border: 1px solid var(--rule-mid);
+  background: var(--field);
   color: var(--ink);
   font-size: .8125rem;
   cursor: pointer;
-  transition: border-color var(--ease);
+  transition: border-color var(--t-state) ease;
 }
 
-.activities-select:hover {
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .activities-select:hover {
+    border-color: var(--ink);
+  }
 }
 
 /* Fixed columns keep the table inside the sidebar (no sideways scroll);
@@ -1872,7 +2069,7 @@ tr.is-edited .grade-input.is-invalid {
   top: 0;
   z-index: 1;
   background: var(--paper);
-  border-bottom: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--fio);
   text-align: left;
   padding: 0;
 }
@@ -1890,29 +2087,33 @@ tr.is-edited .grade-input.is-invalid {
   border: none;
   background: transparent;
   color: var(--muted);
-  font-size: .8125rem;
+  font-size: .75rem;
   font-weight: 600;
   cursor: pointer;
-  transition: color var(--ease);
 }
 
 th.num .sort-btn {
   justify-content: flex-end;
 }
 
-.sort-btn:hover,
 th[aria-sort="ascending"] .sort-btn,
 th[aria-sort="descending"] .sort-btn {
   color: var(--ink);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .sort-btn:hover {
+    color: var(--ink);
+  }
+}
+
 .sort-indicator {
   min-width: .6rem;
-  color: var(--pen);
+  color: var(--accent);
 }
 
 .activities-table td {
-  padding: .45rem .45rem;
+  padding: .5rem .45rem;
   border-bottom: 1px solid var(--rule);
   vertical-align: middle;
 }
@@ -1921,12 +2122,14 @@ th[aria-sort="descending"] .sort-btn {
   border-bottom: none;
 }
 
-.activities-table tbody tr {
-  transition: background var(--ease);
-}
+@media (hover: hover) and (pointer: fine) {
+  .activities-table tbody tr {
+    transition: background-color var(--t-state) ease;
+  }
 
-.activities-table tbody tr:hover {
-  background: var(--paper-2);
+  .activities-table tbody tr:hover {
+    background: var(--paper-2);
+  }
 }
 
 .activities-table td.num {
@@ -1952,6 +2155,7 @@ th[aria-sort="descending"] .sort-btn {
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.35;
+  font-size: .875rem;
 }
 
 .activity-meta {
@@ -1982,15 +2186,15 @@ th[aria-sort="descending"] .sort-btn {
 
 .grade-input {
   width: 3.4rem;
-  padding: .2rem .35rem;
+  padding: .22rem .38rem;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--field);
   color: var(--ink);
   font-size: .875rem;
   font-weight: 600;
   text-align: right;
-  transition: border-color var(--ease), background var(--ease);
+  transition: border-color var(--t-state) ease, background-color var(--t-state) ease;
 }
 
 .grade-input::placeholder {
@@ -1998,14 +2202,16 @@ th[aria-sort="descending"] .sort-btn {
   font-weight: 400;
 }
 
-.grade-input:hover {
-  border-color: var(--rule-strong);
+@media (hover: hover) and (pointer: fine) {
+  .grade-input:hover {
+    border-color: var(--rule-mid);
+  }
 }
 
 tr.is-edited .grade-input {
-  border-color: var(--pen);
-  background: var(--pen-tint);
-  color: var(--pen);
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--ink);
 }
 
 .activity-cell .simulated-tag:not([hidden]) {
@@ -2020,17 +2226,18 @@ tr.is-edited .grade-input {
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
-  border: 1px solid var(--rule-strong);
+  border: 1px solid var(--rule-mid);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: transparent;
   color: var(--muted);
   cursor: pointer;
-  transition: border-color var(--ease), color var(--ease);
 }
 
-.grade-undo:hover {
-  border-color: var(--pen);
-  color: var(--pen);
+@media (hover: hover) and (pointer: fine) {
+  .grade-undo:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 .grade-undo[hidden] {
@@ -2044,7 +2251,7 @@ tr.is-edited .grade-input {
 }
 
 .activities-count {
-  margin: .55rem 0 0;
+  margin: .6rem 0 0;
 }
 
 .activities-note {
@@ -2056,7 +2263,7 @@ tr.is-edited .grade-input {
 .faltas-summary {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 2.5rem;
 }
 
 .faltas-summary:empty {
@@ -2071,9 +2278,9 @@ tr.is-edited .grade-input {
   /* "ou 4 dias completos" never splits across lines. */
   white-space: nowrap;
   cursor: help;
-  text-decoration: underline dotted var(--rule-strong);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: .18em;
+  text-decoration: underline dotted var(--rule-mid);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .14em;
 }
 
 .budget-options,
@@ -2082,26 +2289,30 @@ tr.is-edited .grade-input {
 }
 
 .budget-or {
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* % de faltas: a ruler 0–25%, the 20% limit in red pen. */
+/* % de faltas: the reading in Fraunces, a printed scale 0–25% under it,
+   the 20% limit in red. */
 .faltas-percent {
-  max-width: 34rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--rule-strong);
+  padding-top: 1rem;
+  border-top: 1px solid var(--fio);
 }
 
 .ruler-reading {
-  margin: 0 0 .9rem;
-  font-size: 1rem;
+  margin: 0 0 1.1rem;
+  font-size: .9375rem;
   color: var(--muted);
 }
 
 .ruler-number {
-  margin-right: .1rem;
-  font-size: 1.375rem;
-  font-weight: 700;
+  margin-right: .3rem;
+  font-family: var(--serif);
+  font-size: 3.25rem;
+  font-weight: 400;
+  font-variation-settings: 'opsz' 144;
+  line-height: .95;
+  letter-spacing: -.035em;
   color: var(--ink);
 }
 
@@ -2111,12 +2322,12 @@ tr.is-edited .grade-input {
 
 .ruler {
   position: relative;
-  padding-bottom: 1.4rem;
+  padding-bottom: 1.45rem;
 }
 
 .ruler-track {
   position: relative;
-  height: 10px;
+  height: 12px;
   border-bottom: 1px solid var(--ink);
 }
 
@@ -2126,7 +2337,7 @@ tr.is-edited .grade-input {
   bottom: 0;
   width: 1px;
   height: 4px;
-  background: var(--rule-strong);
+  background: var(--rule-mid);
 }
 
 .ruler-mark.is-major {
@@ -2138,9 +2349,9 @@ tr.is-edited .grade-input {
   position: absolute;
   left: 0;
   bottom: 0;
-  height: 6px;
+  height: 7px;
   background: var(--ink);
-  transition: width var(--ease);
+  transform-origin: 0 50%;
 }
 
 .ruler--near .ruler-value,
@@ -2152,7 +2363,7 @@ tr.is-edited .grade-input {
   position: absolute;
   bottom: -5px;
   width: 2px;
-  height: 20px;
+  height: 22px;
   margin-left: -1px;
   background: var(--red);
 }
@@ -2167,7 +2378,7 @@ tr.is-edited .grade-input {
 
 .ruler-tick {
   position: absolute;
-  top: .2rem;
+  top: .25rem;
   transform: translateX(-50%);
   font-size: .75rem;
   color: var(--muted);
@@ -2187,7 +2398,7 @@ tr.is-edited .grade-input {
 }
 
 .ruler-detail {
-  margin: .35rem 0 0;
+  margin: .4rem 0 0;
   font-size: .8125rem;
   color: var(--muted);
 }
@@ -2198,13 +2409,13 @@ tr.is-edited .grade-input {
 }
 
 .faltas-warning {
-  margin: .5rem 0 0;
+  margin: .55rem 0 0;
   font-size: .8125rem;
   color: var(--ink);
 }
 
 .faltas-note {
-  margin: 0;
+  margin: 1.25rem 0 0;
   max-width: 70ch;
   font-size: .875rem;
   color: var(--ink);
@@ -2215,7 +2426,7 @@ tr.is-edited .grade-input {
 }
 
 /* Presença por dia: the folha de chamada. Ink letters on ruled cells; only
-   the F is red, today is ringed with the blue pen. */
+   the F is red, today is under the highlighter. */
 .days-empty {
   padding: 1rem;
   text-align: center;
@@ -2232,18 +2443,16 @@ tr.is-edited .grade-input {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: .4rem 0 .3rem;
+  padding: .45rem 0 .35rem;
   background: var(--paper);
-  border-bottom: 1px solid var(--rule-strong);
-  font-size: .75rem;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  border-bottom: 1px solid var(--fio);
+  font-size: .8125rem;
+  font-weight: 600;
   color: var(--muted);
 }
 
 .cal .cal-week {
-  width: 2.1rem;
+  width: 2.4rem;
   font-size: .75rem;
   font-weight: 600;
   color: var(--muted);
@@ -2266,9 +2475,8 @@ tr.is-edited .grade-input {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .15rem;
-  padding: .3rem .1rem .3rem;
-  border: 1.5px solid transparent;
+  gap: .18rem;
+  padding: .32rem .1rem .34rem;
   border-radius: var(--radius);
   cursor: default;
 }
@@ -2278,8 +2486,7 @@ tr.is-edited .grade-input {
 }
 
 .cal-day.is-today {
-  border-color: var(--pen);
-  background: var(--pen-tint);
+  background: var(--accent-wash);
 }
 
 .cal-date {
@@ -2300,7 +2507,7 @@ tr.is-edited .grade-input {
 }
 
 .cal-day.is-today .cal-date {
-  color: var(--pen);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -2311,33 +2518,35 @@ tr.is-edited .grade-input {
   padding: 0 .15rem;
   border: 1px solid var(--ink);
   border-radius: 2px;
-  font-family: var(--font);
-  font-size: .75rem;
+  font-size: .6875rem;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   cursor: help;
 }
 
 .cal-marks {
   display: flex;
   justify-content: center;
-  gap: .3rem;
+  gap: .35rem;
   width: 100%;
 }
 
+/* The marks are letters of the chamada, set in Fraunces. */
 .check-mark {
   display: inline-block;
   min-width: 0;
-  font-size: .8125rem;
-  font-weight: 600;
-  line-height: 1.2;
+  font-family: var(--serif);
+  font-size: .9375rem;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 18;
+  line-height: 1.15;
   color: var(--muted);
   cursor: default;
 }
 
 .check-mark.presente {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .check-mark.falta {
@@ -2359,7 +2568,7 @@ tr.is-edited .grade-input {
   .tab-layout,
   .notas-layout,
   .faltas-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tab-sidebar,
@@ -2374,15 +2583,63 @@ tr.is-edited .grade-input {
   .sidebar-scroll {
     max-height: 70vh;
   }
+
+  .turma-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .turma-ficha,
+  .turma-disciplinas {
+    grid-column: 1;
+  }
+
+  .turma-layout > .split-divider {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {
   main {
-    padding: 1.25rem 1rem;
+    padding: 0 1rem 1.25rem;
+  }
+
+  footer {
+    padding: 1rem 1rem 2rem;
+  }
+
+  .story-head {
+    padding: 1.6rem 0 1.1rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .story-title {
+    font-size: 2.5rem;
+  }
+
+  .story-dek {
+    font-size: 1rem;
+  }
+
+  .tab-layout {
+    padding-top: 1.6rem;
+    gap: 2rem;
+  }
+
+  .notas-headline {
+    font-size: 2.125rem;
+  }
+
+  .faltas-headline {
+    font-size: 2.25rem;
+  }
+
+  .faltas-budget.is-mixed .faltas-headline {
+    font-size: 1.75rem;
   }
 
   .simulator-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
@@ -2390,14 +2647,27 @@ tr.is-edited .grade-input {
     height: 1px;
   }
 
-  .notas-headline,
-  .faltas-headline {
-    font-size: 1.5rem;
+  /* Two figures always side by side; a long suffix wraps under its number. */
+  .notas-metrics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .metric-card {
+    padding-right: 1.25rem;
+  }
+
+  .metric-card + .metric-card {
+    padding-left: 1.25rem;
+  }
+
+  .metric-value {
+    font-size: 2.125rem;
   }
 
   ul.encontros li {
     flex-wrap: wrap;
-    gap: .1rem .6rem;
+    gap: .1rem .65rem;
   }
 
   ul.encontros .date {
@@ -2411,13 +2681,12 @@ tr.is-edited .grade-input {
     white-space: normal;
   }
 
-  .progress-row {
-    grid-template-columns: 7.5rem minmax(2rem, 1fr) 3rem;
+  .content-card-head h3 {
+    font-size: 1.375rem;
   }
 
-  .disciplina-list > li {
-    grid-template-columns: 1fr;
-    gap: .3rem;
+  .progress-row {
+    grid-template-columns: 7.5rem minmax(2rem, 1fr) 3rem;
   }
 }
 
@@ -2450,23 +2719,32 @@ tr.is-edited .grade-input {
   .activity-type + .activity-meta-text::before {
     content: ' · ';
   }
+
+  .content-card-head {
+    flex-direction: column;
+    gap: .5rem;
+  }
+
+  .content-card-actions {
+    padding-top: 0;
+  }
 }
 
 @media (max-width: 480px) {
-  .notas-metrics {
-    gap: .75rem 1.75rem;
-  }
-
   .metric-value {
-    font-size: 1.25rem;
+    font-size: 1.875rem;
   }
 
-  .panel.sidebar-panel {
-    padding: .85rem .6rem .7rem;
+  .metric-card {
+    padding-right: 1rem;
+  }
+
+  .metric-card + .metric-card {
+    padding-left: 1rem;
   }
 
   .cal .cal-week {
-    width: 1.6rem;
+    width: 1.7rem;
   }
 
   .cal tbody td {
@@ -2478,10 +2756,10 @@ tr.is-edited .grade-input {
   }
 
   .cal-marks {
-    gap: .15rem;
+    gap: .2rem;
   }
 
   .check-mark {
-    font-size: .75rem;
+    font-size: .875rem;
   }
 }

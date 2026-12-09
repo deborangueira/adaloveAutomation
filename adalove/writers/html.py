@@ -23,15 +23,16 @@ from adalove.report.markdown import render_exports
 from adalove.report.model import build_report
 
 _ASSETS_DIR = Path(__file__).parent / "html_assets"
-# Overpass and Overpass Mono (SIL OFL 1.1, see html_assets/fonts/OFL.txt):
-# variable-weight woff2 files split into the latin and latin-ext subsets,
-# matched by the unicode-range of each @font-face in style.css. Each
-# placeholder in style.css is replaced by that file as a data: URI.
+# Fraunces (display serif, opsz + wght axes) and Schibsted Grotesk (text
+# sans, wght axis), both SIL OFL 1.1, see html_assets/fonts/OFL.txt:
+# variable woff2 files split into the latin and latin-ext subsets, matched by
+# the unicode-range of each @font-face in style.css. Each placeholder in
+# style.css is replaced by that file as a data: URI.
 _FONT_FILES = {
-    "__FONT_OVERPASS_LATIN__": _ASSETS_DIR / "fonts" / "overpass-latin.woff2",
-    "__FONT_OVERPASS_LATIN_EXT__": _ASSETS_DIR / "fonts" / "overpass-latin-ext.woff2",
-    "__FONT_OVERPASS_MONO_LATIN__": _ASSETS_DIR / "fonts" / "overpass-mono-latin.woff2",
-    "__FONT_OVERPASS_MONO_LATIN_EXT__": _ASSETS_DIR / "fonts" / "overpass-mono-latin-ext.woff2",
+    "__FONT_FRAUNCES_LATIN__": _ASSETS_DIR / "fonts" / "fraunces-latin.woff2",
+    "__FONT_FRAUNCES_LATIN_EXT__": _ASSETS_DIR / "fonts" / "fraunces-latin-ext.woff2",
+    "__FONT_SCHIBSTED_LATIN__": _ASSETS_DIR / "fonts" / "schibsted-grotesk-latin.woff2",
+    "__FONT_SCHIBSTED_LATIN_EXT__": _ASSETS_DIR / "fonts" / "schibsted-grotesk-latin-ext.woff2",
 }
 
 _BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
