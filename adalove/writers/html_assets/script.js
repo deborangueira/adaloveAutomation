@@ -1305,7 +1305,7 @@ if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSim
     try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch (e) { /* storage blocked */ }
   };
 
-  const panel = el('div', 'panel simulator');
+  const panel = el('div', 'panel grouped simulator');
   const head = el('div', 'simulator-head');
   head.appendChild(el('h3', null, 'Simulação da nota final'));
   const reset = el('button', 'simulator-reset', 'Restaurar padrões');
@@ -2067,23 +2067,26 @@ function showView(name) {
 const tabStrip = document.querySelector('.tabs');
 const tabIndicator = tabStrip.querySelector('.tab-indicator');
 
-// The ink stroke under the active section: one element, moved with a
-// transform (translateX + scaleX of a 100px bar) so it slides between
-// sections instead of jumping. Placed without motion at load, on resize and
-// after a keyboard move.
+// The selection pill behind the active section: one element that rests at
+// the tab's own width (so its round ends stay round) and slides between
+// sections with a FLIP: it takes the new width at once, then a transform
+// carries it from the old place and size to the new. Placed without motion
+// at load, on resize and after a keyboard move.
+let indicatorBox = null;
 function placeIndicator(tab, animate) {
   if (!tabIndicator || !tab) return;
-  const cs = getComputedStyle(tab);
-  const left = tab.offsetLeft + parseFloat(cs.paddingLeft);
-  const width = tab.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const move = animate && tabIndicator.classList.contains('is-placed');
-  if (!move) tabIndicator.style.transition = 'none';
-  tabIndicator.style.transform = `translateX(${left}px) scaleX(${width / 100})`;
+  const box = { left: tab.offsetLeft, width: tab.offsetWidth };
+  const from = indicatorBox;
+  indicatorBox = box;
+  tabIndicator.style.width = box.width + 'px';
+  tabIndicator.style.transform = `translateX(${box.left}px)`;
   tabIndicator.classList.add('is-placed');
-  if (!move) {
-    void tabIndicator.offsetWidth;
-    tabIndicator.style.transition = '';
-  }
+  if (!animate || !from || reducedMotion()) return;
+  tabIndicator.getAnimations().forEach(a => a.cancel());
+  tabIndicator.animate([
+    { transform: `translateX(${from.left}px) scaleX(${from.width / box.width})` },
+    { transform: `translateX(${box.left}px) scaleX(1)` },
+  ], { duration: 260, easing: EASE_OUT });
 }
 
 setupTablist(tabStrip, tabs, {

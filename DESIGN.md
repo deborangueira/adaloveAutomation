@@ -1,15 +1,20 @@
 ---
 name: Adalove
-description: O dashboard do módulo com a calma de uma app da Apple, sobre papel pólen.
+description: O dashboard do módulo como se fosse uma interface da Apple, num só plano de papel pólen.
 colors:
   paper: "#f2e9d3"
-  surface: "#f9f4e7"
-  surface-2: "#ebe1c8"
-  field: "#fffcf4"
+  bg-2: "#f8f2e4"
+  bg-3: "#fffcf4"
+  fill: "rgba(60, 46, 16, 0.08)"
+  fill-2: "rgba(60, 46, 16, 0.045)"
   ink: "#1c1a15"
   muted: "#655c4a"
-  rule-mid: "rgba(52, 42, 18, 0.24)"
-  rule: "rgba(52, 42, 18, 0.09)"
+  label-3: "rgba(28, 26, 21, 0.46)"
+  label-4: "rgba(28, 26, 21, 0.22)"
+  rule-mid: "rgba(60, 46, 16, 0.22)"
+  rule: "rgba(60, 46, 16, 0.12)"
+  glass: "rgba(250, 245, 232, 0.62)"
+  on-accent: "#fffaf0"
   accent: "#8a5500"
   accent-bright: "#d68f0d"
   accent-wash: "rgba(226, 158, 26, 0.22)"
@@ -17,13 +22,17 @@ colors:
   red: "#b0261c"
   red-tint: "rgba(176, 38, 28, 0.08)"
   paper-night: "#191611"
-  surface-night: "#231f19"
-  surface-2-night: "#2e2920"
-  field-night: "#1d1a14"
+  bg-2-night: "#221e18"
+  bg-3-night: "#2b261f"
+  fill-night: "rgba(239, 230, 210, 0.1)"
+  fill-2-night: "rgba(239, 230, 210, 0.04)"
   ink-night: "#efe6d2"
   muted-night: "#a99f8a"
-  rule-mid-night: "rgba(239, 230, 210, 0.22)"
-  rule-night: "rgba(239, 230, 210, 0.08)"
+  label-3-night: "rgba(239, 230, 210, 0.44)"
+  label-4-night: "rgba(239, 230, 210, 0.2)"
+  rule-mid-night: "rgba(239, 230, 210, 0.2)"
+  rule-night: "rgba(239, 230, 210, 0.1)"
+  glass-night: "rgba(40, 35, 28, 0.6)"
   accent-night: "#e9b24f"
   accent-wash-night: "rgba(233, 178, 79, 0.22)"
   red-night: "#f2836f"
@@ -36,20 +45,20 @@ colors:
 typography:
   figure:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: "3.5rem"
+    fontSize: "2.75rem"
     fontWeight: 700
-    lineHeight: 1.02
+    lineHeight: 1.05
     letterSpacing: "-0.035em"
     fontFeature: "'tnum', 'lnum'"
   metric:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 650
+    fontSize: "2.75rem"
+    fontWeight: 700
     lineHeight: 1.05
     letterSpacing: "-0.03em"
   title:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: "1.375rem"
+    fontSize: "1.25rem"
     fontWeight: 650
     lineHeight: 1.18
     letterSpacing: "-0.022em"
@@ -93,7 +102,7 @@ rounded:
   sm: "6px"
   control: "8px"
   nav: "10px"
-  card: "18px"
+  grouped: "14px"
   pill: "999px"
 spacing:
   xs: "0.25rem"
@@ -102,41 +111,51 @@ spacing:
   lg: "1.25rem"
   xl: "2rem"
 components:
-  card:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.card}"
-    padding: "1.15rem 1.35rem 1.25rem"
+  grouped:
+    backgroundColor: "{colors.bg-2}"
+    rounded: "{rounded.grouped}"
+    padding: "1.1rem 1.25rem 1.2rem"
+  nav-capsule:
+    backgroundColor: "{colors.glass}"
+    rounded: "{rounded.pill}"
+    padding: "4px"
   tab:
     textColor: "{colors.muted}"
-    typography: "{typography.body}"
-    padding: "0 0.65rem"
-    height: "56px"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0.4rem 0.78rem"
   tab-active:
     textColor: "{colors.ink}"
   tab-indicator:
-    backgroundColor: "{colors.ink}"
-    height: "2px"
+    backgroundColor: "{colors.bg-3}"
+    rounded: "{rounded.pill}"
+  button-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0.45rem 0.95rem"
   segmented:
-    backgroundColor: "{colors.surface-2}"
+    backgroundColor: "{colors.fill}"
     rounded: "{rounded.control}"
     padding: "2px"
   segmented-active:
-    backgroundColor: "{colors.field}"
+    backgroundColor: "{colors.bg-3}"
     textColor: "{colors.ink}"
   button-secondary:
-    backgroundColor: "{colors.surface-2}"
+    backgroundColor: "{colors.fill}"
     textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: "0.28rem 0.8rem"
   select:
-    backgroundColor: "{colors.surface-2}"
+    backgroundColor: "{colors.fill}"
     textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     padding: "0.32rem 1.85rem 0.32rem 0.7rem"
   input:
-    backgroundColor: "{colors.field}"
+    backgroundColor: "{colors.bg-3}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
     rounded: "{rounded.control}"
@@ -153,7 +172,7 @@ components:
     rounded: "{rounded.nav}"
     padding: "0.45rem 0.65rem"
   nav-item-active:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.fill}"
     textColor: "{colors.ink}"
   tag:
     textColor: "{colors.ink}"
@@ -171,136 +190,127 @@ components:
 
 ## Overview
 
-**Creative North Star: "Pólen"**
+**Creative North Star: "Pólen, à la Apple"**
 
-Uma app da Apple impressa em papel pólen. O fundo é o creme-amarelado quente do papel de livro, com um grão que se sente mais do que se vê; sobre ele, cartões num tom mais claro do mesmo papel, de cantos contínuos e uma sombra mínima. A letra é a do sistema (SF no Mac e no iPhone). A hierarquia vem de peso, tamanho e espaço, não de linhas nem de títulos de abertura: cada aba começa direto no conteúdo.
+O dashboard como se a própria Apple o tivesse feito, impresso em papel pólen. Há um único plano: o conteúdo fica direto sobre o papel creme-amarelado com grão, agrupado por espaço, alinhamento e recuo, com cabeçalhos de seção pequenos. Não existe cartão por bloco. A navegação flutua acima do conteúdo como uma cápsula de vidro, e é o único lugar com material translúcido. Tipografia e cor seguem a HIG: estilos de texto do sistema (SF), três níveis de fundo, quatro de label, separadores translúcidos e um único acento.
 
-A superfície é Operate, usada todo dia. O dashboard não conclui pela estudante: mostra os números com rótulos curtos e deixa a leitura com ela. Os números que decidem algo (nota necessária na prova, check-ins que ainda pode faltar, % de faltas) aparecem grandes, como widgets.
-
-A cor tem quatro papéis: tinta (texto, dados, barras), âmbar (agora, seleção, foco, o que a estudante editou), vermelho (falta, risco, erro) e as cores fixas das disciplinas (quadradinho da sigla e barras do Resumo do módulo). No escuro, o mesmo papel sob uma luz quente.
+A superfície é Operate, usada todo dia. O dashboard não conclui pela estudante: mostra os números com rótulos curtos e deixa a leitura com ela. Os números que decidem algo aparecem grandes, como em Saúde e Fitness: rótulo pequeno em cima, número grande e pesado, unidade menor em label secundário, sem moldura.
 
 **Key Characteristics:**
-- Papel pólen com grão em SVG (`feTurbulence`), sem imagem externa.
-- Cartões claros com raio de 18px e sombra mínima; cartões nunca se aninham.
-- Fonte do sistema, sem fontes embutidas; tracking negativo nos tamanhos grandes, perto de zero no texto.
-- Sem títulos grandes por aba e sem frases-conclusão; número grande com rótulo curto.
-- Linhas só nas duas tabelas (atividades e folha de chamada), finas.
-- Assinaturas mantidas a pedido da usuária: a régua de semanas do cabeçalho e o Resumo do módulo com barras retangulares.
+- Um plano só: papel pólen com grão em SVG (`feTurbulence`), sem imagem externa.
+- No máximo uma superfície agrupada por tela (estilo *inset grouped*): hoje só o Simulador, em Notas.
+- Navegação em cápsula de vidro (`backdrop-filter: blur(24px) saturate(180%)`), fixa no topo, sem fio; o papel se dissolve sob ela (scroll edge effect).
+- Listas com separadores recuados; tabelas grandes com fundos alternados, sem grade.
+- Navegação lateral (Projeto, Prova, Ponderadas) como source list do macOS, com seleção em pílula.
+- Sem títulos grandes por aba e sem frases-conclusão.
+- Assinaturas mantidas a pedido da usuária: a régua de semanas e o Resumo do módulo com barras retangulares, agora com separadores entre as cores.
 
 ## Colors
 
-### Primary
-- **Âmbar** (accent, accent-bright, accent-wash): `accent-wash` tinge o dia de hoje na folha de chamada, a semana atual no Resumo, o encontro de hoje e a nota editada; `accent-bright` é o tique da semana atual na régua; `accent` é a versão legível (5,1:1 sobre o papel): o rótulo "Hoje", links, anel de foco, selo "Com edições", indicador de ordenação.
+### Fundos (três níveis)
+- **Primário** (paper): o papel pólen com grão. Todo o conteúdo fica nele.
+- **Secundário** (bg-2): a única superfície agrupada (Simulador).
+- **Terciário** (bg-3): campos, o segmento escolhido e a pílula da aba ativa.
+- **Fills** (fill, fill-2): tinta translúcida para trilhos, controles, seleção da source list e linhas alternadas.
 
-### Secondary
-- **Vermelho** (red): o F da chamada, o limite de 20%, a % e a barra perto ou acima do limite, a nota necessária quando passa de 10, os check-ins quando não sobra nenhum, o campo inválido.
+### Labels (quatro níveis)
+- **Primário** (ink), **secundário** (muted, ≥ 5:1 em todos os fundos), **terciário** (label-3) e **quaternário** (label-4), como tinta com opacidade decrescente.
+- **Separadores** (rule, rule-mid): translúcidos e finos.
 
-### Tertiary
-- **Disciplinas** (subject-*): matizes fixos de `adalove/config/subjects.py`, só no quadradinho da sigla, no ponto da navegação da Prova e nas barras do Resumo.
+### Acento
+- **Âmbar**, o único acento. `accent` é o texto legível (links, "Hoje", foco, ordenação) e o **fundo da ação primária** (Exportar), com o texto em `on-accent`. `accent-bright` é o tique da semana atual; `accent-wash` tinge hoje, a semana atual e as notas editadas.
 
-### Neutral
-- **Papel pólen** (paper): o fundo, com o grão.
-- **Cartão** (surface): o tom mais claro onde o conteúdo se agrupa; também o item ativo da navegação lateral e o cabeçalho fixo das tabelas.
-- **Papel pressionado** (surface-2): trilhos (barras, segmentado), botões, seletores, hover.
-- **Campo** (field): onde a estudante escreve e o segmento escolhido.
-- **Tinta** (ink) e **tinta esmaecida** (muted, ≥ 5:1 em todos os papéis).
-- **Linhas** (rule, rule-mid): tinta translúcida; só nas tabelas e nas bordas de campo.
+### Vermelho
+- Só falta e risco: o F da chamada, o limite de 20%, a nota necessária acima de 10, os check-ins esgotados e o campo inválido. Sempre com letra ou texto ao lado.
+
+### Disciplinas
+- Matizes fixos de `adalove/config/subjects.py`, só no quadradinho da sigla, no ponto da source list da Prova e nas barras do Resumo.
 
 ### Named Rules
-**A Regra do Âmbar.** O âmbar só marca o que é agora ou da estudante. Nunca título, nunca decoração.
+**A Regra do Âmbar.** O âmbar marca o que é agora, o que é da estudante ou a ação primária. Nunca é título nem decoração.
 
-**A Regra do Vermelho Raro.** Vermelho só com falta, risco ou erro, e sempre com letra ou texto ao lado.
+**A Regra do Vermelho Raro.** Vermelho só com falta, risco ou erro.
 
 ## Typography
 
-**Fonte:** a do sistema, em dois cortes: Display (`'SF Pro Display'`) para números e títulos, Text (`'SF Pro Text'`) para o resto, com `-apple-system, BlinkMacSystemFont, system-ui` e Segoe/Roboto de reserva. Nada é embutido: a página continua offline e única.
+**Fonte:** a do sistema, em dois cortes: Display (`'SF Pro Display'`) para números e títulos e Text (`'SF Pro Text'`) para o resto. A pilha é `-apple-system, BlinkMacSystemFont, system-ui`, com Segoe e Roboto de reserva. Nada é embutido. A escala segue os estilos de texto da HIG, um degrau abaixo para a web no desktop, e não usa pesos leves.
 
 ### Hierarchy
-- **Figure** (Display 700, 3.5rem; 3rem até 760px; -0.035em; tabular): o número em destaque de Notas e de Faltas.
-- **Metric** (Display 650, 2rem): Total acumulado e Média até o momento; a % de faltas em 2.5rem/700.
-- **Title** (Display 650, 1.375rem): o encontro do cartão Hoje.
-- **Card-title** (Display 650, 1.1875rem a 1.25rem): sprint, artefato, ponderada.
-- **Section** (Display 650, 1.0625rem): título de cartão (Resumo do módulo, Progresso por categoria, Simulação da nota final, Atividades avaliativas, Presença por dia, Disciplinas e professores).
-- **Body** (Text 400, 0.9375rem, -0.006em).
-- **Label** (Text 600, 0.8125rem, muted): rótulos de número e de campo.
-- **Tag** (Text 650, 0.75rem): siglas de disciplina.
-- **Data**: algarismos tabulares nas colunas e nos números.
-
-### Named Rules
-**A Regra do Peso.** Hierarquia por peso e tamanho, com tracking ajustado ao tamanho; nada de caixa alta espaçada nem de sobretítulo.
-
-**A Regra do Rótulo Curto.** Um número leva um rótulo curto e factual ("Nota necessária na Prova do Módulo · sex 11 dez", "Ainda dá para faltar"). Nada de frase que conclui ("em 2 dias", "acima de 7 na prova", "já está garantida").
+- **Figure** (Display 700, 2.75rem; tracking -0.03em; algarismos tabulares): a nota necessária, Total acumulado, Média até o momento, os check-ins e a % de faltas. No celular, 3rem para o número principal e 1.75rem para os secundários.
+- **Unidade** (600, 1.25rem, label secundário): "check-ins", "/ 5,80 avaliados".
+- **Title** (Display 650, 1.25rem): o encontro de hoje, os sprints, os artefatos e as ponderadas.
+- **Section/Headline** (Display 650, 1.0625rem): cabeçalhos de seção pequenos, como Resumo do módulo, Progresso por categoria, Simulação da nota final, Atividades avaliativas, Presença por dia e Disciplinas e professores.
+- **Body** (Text 400, 0.9375rem).
+- **Subheadline/Label** (Text 600, 0.8125rem, secundário): rótulos de número, de campo e da source list.
+- **Tag** (Text 650, 0.75rem): siglas.
 
 ## Layout
 
-Largura máxima de 1280px, respiro de 1.5rem (1rem no celular), cabeçalho fixo e translúcido de 56px sem linha embaixo. O conteúdo começa 2rem abaixo do cabeçalho, sem título de aba.
+Largura máxima de 1280px, respiro de 1.5rem (1rem no celular). O cabeçalho tem o nome à esquerda, a cápsula de abas no centro e, à direita, a régua de semanas e o seletor de turma. Até 1100px a cápsula desce para a segunda linha e rola de lado no celular. O conteúdo começa 2rem abaixo, sem título de aba.
 
-- **Índice + cartões** (Projeto, Prova, Ponderadas): navegação lateral de 200px, fixa ao rolar, e os cartões ao lado, separados por 2rem de espaço. No Calendário a coluna tem 340px e leva o cartão Hoje e o Resumo do módulo.
-- **Cartões + tabela** (Notas): o número em destaque, os dois números, o progresso e o simulador em cartões à esquerda; a tabela de atividades num cartão de 400–500px, fixo ao rolar.
-- **Cartões + folha** (Faltas): os dois cartões numa coluna de 300–380px e a folha de chamada num cartão largo que rola por dentro.
-- **Turma**: a ficha (com o código da turma como título) e as disciplinas, dois cartões.
+- **Source list + conteúdo** (Projeto, Prova, Ponderadas): lista lateral de 200px, sem caixa; o conteúdo ao lado, cada item separado por 3rem de espaço.
+- **Calendário**: Hoje e o Resumo do módulo numa coluna de 340px; os sprints ao lado, como grupos com cabeçalho pequeno e encontros em lista com separadores recuados.
+- **Notas**: uma fileira com três números (nota necessária, Total acumulado e Média até o momento); embaixo o Progresso por categoria e o Simulador, a única superfície. A tabela de atividades fica à direita, fixa ao rolar.
+- **Faltas**: os check-ins e a % com a régua numa coluna; a folha de chamada ao lado, com linhas alternadas.
+- **Turma**: a ficha e as disciplinas, direto no papel.
 
-Ritmo: 1.25rem entre cartões (1rem no celular). Até 1100px tudo vira uma coluna; até 900px o índice vira uma fileira; até 760px o cabeçalho quebra em duas linhas.
+Ritmo: 3rem entre seções (2rem no celular) e 2.5rem entre sprints e colunas.
 
 ## Elevation & Depth
 
-Dois níveis: o papel e o cartão. O cartão é mais claro e leva `0 1px 1px` + `0 8px 24px -12px` em tinta quente translúcida. O cabeçalho é uma camada translúcida (`backdrop-filter: blur(20px) saturate(160%)`) que fica sólida com `prefers-reduced-transparency`. O segmento escolhido e o item ativo do índice são folhas levantadas pelo mesmo princípio.
+Há duas camadas. A de **conteúdo** é o papel, sem sombra, e só o Simulador leva o fundo secundário, sem sombra. A **funcional** é a cápsula de navegação em vidro, com contorno de 0,5px e sombra suave; a pílula da aba ativa fica dentro dela. Com `prefers-reduced-transparency` a cápsula fica sólida.
 
 ## Shapes
 
-Cantos contínuos: 18px nos cartões (16px no celular), 10px em itens de navegação e no dia de hoje, 8px em campos e seletores, pílula em botões. Barras são cápsulas; o quadradinho da disciplina tem 2px.
+Cantos contínuos: 14px na superfície agrupada, 8–10px em itens de lista, linhas de tabela e hoje, pílula na navegação, na seleção, nos botões e nos segmentados. Barras são cápsulas e o quadradinho da disciplina tem 2px.
 
 ## Components
 
-### Cabeçalho
-Nome em Display 700; abas em muted 500, a ativa em tinta com um traço de tinta de 2px que desliza; régua de semanas (tiques de 7×3px arredondados, a atual em âmbar e mais alta); seletor de turma em pílula `surface-2` com chevron, do tamanho do código.
+### Navegação
+Cápsula de vidro com as sete abas como segmentos. A ativa fica numa pílula de fundo terciário que desliza; ela repousa na largura exata da aba e se move por FLIP. Régua de semanas e seletor de turma à direita.
 
-### Cartão
-`surface`, raio 18px, padding 1.15rem 1.35rem, sombra mínima, título em Section.
+### Source list
+Rótulo de seção pequeno e secundário; itens em label secundário; o escolhido em tinta 600 sobre uma pílula `fill`.
 
-### Número em destaque
-Rótulo em Label em cima, número em Figure embaixo, detalhe em muted 500 (ex.: "ou 4 dias completos"). Em tinta; vermelho só para risco.
+### Número (estilo Saúde)
+Rótulo pequeno em cima, número grande e pesado e a unidade menor em label secundário; o detalhe embaixo (ex.: "ou 4 dias completos"). Não há moldura.
 
-### Segmentado
-Trilho `surface-2` com raio 9px; o segmento escolhido em `field` com sombra leve e peso 600 (filtro da Prova, participação A–E, nota para itens sem nota).
-
-### Botões e links
-Botão secundário em pílula `surface-2`; "Copiado" em âmbar. Links em âmbar sem sublinhado até o hover; exportar com ícone SVG de 14px. Tudo que é pressionável encolhe para `scale(0.97)`.
-
-### Campos
-`field`, borda rule-mid de 1px, raio 8px; foco em âmbar; nota editada com borda âmbar e `accent-wash`; erro em vermelho com mensagem.
+### Listas
+Encontros com separadores recuados que começam no texto, sem separador junto do dia de hoje (que leva `accent-wash`).
 
 ### Tabelas
-Cabeçalho fixo em `surface` com uma linha inferior rule-mid; linhas horizontais em `rule`; sem linhas verticais. Hoje na folha sob `accent-wash` com raio 10px.
+Cabeçalho fixo no papel com separador fino; linhas alternadas em `fill-2` com pontas arredondadas, sem grade. Hover em `fill`.
 
-### Barras
-Cápsula de 8px em `surface-2`, preenchida em tinta. A régua de faltas é a mesma cápsula com marcas discretas por ponto percentual, o limite de 20% como traço vermelho e a escala 0–25% embaixo.
+### Simulador (superfície agrupada)
+Fundo `bg-2`, raio 14px, sem sombra; campos em `bg-3`; segmentados A–E e "Até o momento / Por categoria".
+
+### Botões
+Primário (Exportar) com fundo âmbar e texto `on-accent`; secundários (Copiar, Restaurar padrões) em pílula `fill`. Tudo que é pressionável encolhe para `scale(0.97)` no pointer-down.
 
 ### Resumo do módulo (assinatura)
-Uma linha por semana: número, a barra de composição feita de retângulos nas cores das disciplinas (8px, 2px de vão), as siglas das ponderadas; a semana atual sob `accent-wash`.
+Uma linha por semana: o número, a barra de composição em retângulos com 2px de papel entre as cores (separadores à moda dos gráficos da Apple) e as siglas das ponderadas; a semana atual sob `accent-wash`.
 
 ### Movimento
-- Traço da aba: `translateX` + `scaleX`, 260ms, `cubic-bezier(0.65, 0, 0.35, 1)`.
-- Entrada do conteúdo ao trocar de aba com o ponteiro: opacidade + 6–8px, 200ms, `cubic-bezier(0.32, 0.72, 0, 1)` (assenta sem bounce).
-- Barras: `scaleX` na primeira exibição de Notas e Faltas, 220ms, atrasos de 30 a 90ms.
-- Estados em 180ms; pressão em 120ms. Hover só com `(hover: hover) and (pointer: fine)`.
-- Depois de qualquer tecla nada anima; com movimento reduzido, só opacidade.
+- Pílula da aba: FLIP (`translateX` + `scaleX` até 1), 260ms, `cubic-bezier(0.32, 0.72, 0, 1)`, uma curva que assenta sem bounce e é interrompível.
+- Entrada do conteúdo ao trocar de aba com o ponteiro: opacidade e 6–8px, em 200ms.
+- Barras: `scaleX` na primeira exibição, 220ms.
+- Estados em 180ms e pressão em 120ms. Hover só com `(hover: hover) and (pointer: fine)`.
+- Depois de qualquer tecla nada anima; com movimento reduzido, só opacidade (a pílula salta).
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** começar cada aba direto no conteúdo.
-- **Do** agrupar em cartões claros de cantos contínuos e separar por espaço.
-- **Do** mostrar números decisivos grandes, com rótulo curto e factual.
-- **Do** usar a fonte do sistema com tracking por tamanho e algarismos tabulares.
-- **Do** guardar linhas para as tabelas, finas e só horizontais.
-- **Do** reservar o âmbar para agora, seleção, foco e edição, e o vermelho para falta, risco e erro.
+- **Do** agrupar por espaço, alinhamento e recuo num único plano.
+- **Do** usar cabeçalhos de seção pequenos.
+- **Do** mostrar números como em Saúde: grandes, com unidade menor e sem moldura.
+- **Do** usar separadores recuados em listas e linhas alternadas em tabelas grandes.
+- **Do** guardar o vidro para a navegação.
+- **Do** pôr o âmbar no fundo da ação primária.
 
 ### Don't:
-- **Don't** pôr título grande de abertura em cada aba nem linha fina embaixo dele.
-- **Don't** escrever frases que concluem pela estudante.
-- **Don't** usar fio duplo, fio de abertura de bloco ou fio vertical entre colunas.
-- **Don't** aninhar cartões nem usar sombra pesada.
-- **Don't** embutir fontes nem usar serifada display.
-- **Don't** usar sobretítulo, faixa lateral colorida ou texto colorido por disciplina.
+- **Don't** usar cartão como unidade, nem mais de uma superfície agrupada por tela.
+- **Don't** usar vidro na camada de conteúdo.
+- **Don't** pôr título grande de abertura, frase-conclusão ou sobretítulo.
+- **Don't** usar linhas de grade em tabelas nem fio sob a navegação.
+- **Don't** embutir fontes nem usar pesos leves.
 - **Don't** animar layout nem a digitação de notas.

@@ -29,13 +29,13 @@ O Adalove CLI busca os dados da plataforma acadêmica Adalove pela API (com a se
 
 - Os dados vêm só da API da Adalove que o projeto já usa. Não existe upload nem outra entrada de dados.
 - Simulações (nota necessária na prova, participação, notas editadas) ficam no `localStorage` e nunca são enviadas à Adalove.
-- Os assets ficam em `adalove/writers/html_assets/` (template.html, style.css, script.js, fonts/). O writer Python embute tudo.
+- Os assets ficam em `adalove/writers/html_assets/` (template.html, style.css, script.js). O writer Python embute tudo.
 - Há testes Playwright do dashboard em `tests/`. O layout e as funções de Notas e Faltas foram definidos com a usuária em 2026-12-08.
 - Terminologia confirmada: "check-in" é uma chamada (período) de um encontro.
 
 ## Brand Commitments
 
-- Tom visual escolhido pela usuária em 2026-12-09: "Pólen", interface com a elegância da Apple sobre papel pólen (fundo creme-amarelado com textura sutil, cartões claros de cantos arredondados, fonte do sistema, poucas linhas divisórias, sem títulos grandes de abertura e sem frases que concluem pela usuária). Substituiu, no mesmo dia, o "boletim editorial", que por sua vez tinha substituído o "caderno de módulo" de 2026-12-08. Ela quer manter a régua de semanas do cabeçalho e o Resumo do módulo com composição retangular e geométrica.
+- Tom visual escolhido pela usuária em 2026-12-09: "Pólen, à la Apple", o dashboard como se fosse uma interface da própria Apple sobre papel pólen. O conteúdo fica num plano só, com fundo creme-amarelado e textura sutil, agrupado por espaço e sem cartões; a navegação é uma cápsula de vidro. Usa a fonte do sistema, poucas linhas, nenhum título grande de abertura e nenhuma frase que conclua pela usuária. Refina, no mesmo dia, o "Pólen" com cartões, que tinha substituído o "boletim editorial" e, antes dele, o "caderno de módulo" de 2026-12-08. Ela quer manter a régua de semanas do cabeçalho e o Resumo do módulo com composição retangular e geométrica.
 - Nada de branding de terceiros (gradesinteli é só inspiração de funcionalidade, sem licença para código ou visual).
 
 ## Evidence on Hand

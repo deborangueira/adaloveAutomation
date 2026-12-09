@@ -1,5 +1,5 @@
 ---
-version: 3
+version: 4
 slug: "adalove-writers-html-assets-template-html"
 primary_target: "adalove/writers/html_assets/template.html"
 related_targets: ["adalove/writers/html_assets/style.css","adalove/writers/html_assets/script.js"]
@@ -12,22 +12,23 @@ Modo: Operate. Público: a estudante do Inteli acompanhando o próprio módulo, 
 - os dados vêm só da API; nada inventado;
 - elementos que a usuária removeu em 2026-12-08 não voltam (cards de categoria, anel de distribuição, card de Faltas em Notas, legenda e filtro de dias, barra e contadores de Faltas);
 - em 2026-12-09 ela também tirou os títulos grandes de abertura de cada aba, as frases-conclusão ("em 2 dias · acima de 7 na prova" e afins) e a maior parte das linhas divisórias;
+- na mesma data, pediu o visual de uma interface da própria Apple, sem o excesso de cartões (direção estudada na HIG);
 - os testes Playwright continuam passando.
 
 ## Direction contract
 
-THESIS: O dashboard é uma app da Apple impressa em papel pólen: calmo, direto, com a hierarquia feita de peso, tamanho e espaço. Cada aba começa no conteúdo, sem manchete; os números que importam aparecem como número grande com rótulo curto, no jeito dos widgets. Recusa a página editorial anterior (títulos grandes, fios, frases que concluem pela leitora).
+THESIS: O dashboard é uma interface da Apple impressa em papel pólen. O conteúdo fica num único plano, agrupado por espaço, alinhamento e recuo, com cabeçalhos de seção pequenos; não há cartão por bloco. A navegação flutua acima como camada funcional de vidro. A página recusa o mosaico de cartões da versão Pólen anterior, que dava "cara de IA", e também a página editorial (títulos grandes, fios, frases que concluem).
 
-OWN-WORLD: Fundo em papel pólen (creme-amarelado quente) com um grão quase imperceptível desenhado em SVG; cartões num tom mais claro do mesmo papel, com cantos contínuos e uma sombra mínima. Tipografia do sistema (SF no Mac e no iPhone), com tracking ajustado ao tamanho e algarismos tabulares. Um só acento quente, âmbar, para agora, seleção, foco e o que a estudante editou; vermelho só para falta e risco, sempre com letra ou texto. Linhas só onde a tabela precisa para ser lida (atividades, folha de chamada), finas. No escuro, o mesmo papel sob uma luz quente.
+OWN-WORLD: O fundo primário é o papel pólen com grão em SVG. Há um fundo secundário só para a única superfície agrupada (o Simulador) e um terciário para campos e para a pílula da aba ativa. Labels em quatro níveis de tinta, separadores translúcidos, a tipografia do sistema pelos estilos de texto da HIG, sem pesos leves. Um só acento quente, âmbar: agora, seleção, foco, edição e o fundo da ação primária. Vermelho só para falta e risco. O vidro aparece só na navegação. No escuro, o mesmo papel sob luz quente.
 
-STORY: Ao abrir uma aba, a estudante vê direto o que importa: a nota necessária na prova, quantos check-ins ainda pode faltar, o encontro de hoje. O resto é consulta, simulação, filtro e export.
+STORY: Ao abrir uma aba, a estudante vê direto o que importa: a nota necessária na prova ao lado do acumulado e da média, quantos check-ins ainda pode faltar e o encontro de hoje. O resto é consulta, simulação, filtro e export.
 
-FIRST VIEWPORT: Barra translúcida do mesmo papel, com o nome Adalove, as abas com um traço de tinta que desliza sob a ativa, a régua de semanas e o seletor de turma em pílula. Abaixo, direto os cartões da aba: em Notas, "4,90" grande sob "Nota necessária na Prova do Módulo · sex 11 dez"; em Faltas, "12 check-ins" sob "Ainda dá para faltar", com "ou 4 dias completos" embaixo; no Calendário, o cartão Hoje e o Resumo do módulo ao lado dos cartões de sprint.
+FIRST VIEWPORT: Nome Adalove à esquerda e, ao centro, a cápsula de vidro com as sete abas; a ativa fica numa pílula clara. À direita, a régua de semanas e o seletor de turma. O papel se dissolve sob a barra. Em Notas aparece uma fileira de três números sem moldura ("4,90", "4,37 / 5,80 avaliados", "7,53"); em Faltas, "12 check-ins" e "11%" com a régua; no Calendário, Hoje e o Resumo ao lado dos sprints em lista com separadores recuados.
 
-FORM: Pólen, direção fixada pela usuária. seed: none (pinned): "eu quero que você siga uma interface semelhante à da Apple. Eu quero que você traga os elementos que remetem ao papel: a cor do papel pólen, talvez até mesmo a textura. Eu quero isso, mas com a elegância da Apple." Escolhido pela usuária em 2026-12-09, substituindo o "boletim editorial".
+FORM: "Pólen, à la Apple", direção fixada pela usuária. seed: none (pinned): "Agora eu quero que você aplique mais a user interface da Apple. Pense que esse aqui é um site da Apple [...] especialmente para tirar a aparência de IA, porque você usou muito a ideia de cards nas telas." Pedido de 2026-12-09, que refina o "Pólen" do mesmo dia.
 
-Assinatura: a régua de semanas no cabeçalho e o Resumo do módulo com barras de composição retangulares e geométricas, as duas formas que a usuária pediu para manter.
+Assinatura: a régua de semanas no cabeçalho e o Resumo do módulo com barras de composição retangulares e geométricas, as duas formas que a usuária pediu para manter. As barras agora têm separadores de papel entre as cores, como nos gráficos da Apple.
 
-Movimento: três momentos, só transform e opacity, abaixo de 300ms, desligados depois de qualquer tecla e reduzidos a opacidade com prefers-reduced-motion: o traço da aba ativa desliza (260ms, ease-in-out); o conteúdo entra ao trocar de aba (6–8px, 200ms, curva de assentamento sem bounce); as barras crescem por scaleX na primeira exibição de Notas e Faltas. Pressão em scale(0.97) a 120ms.
+Movimento: só transform e opacity, abaixo de 300ms, desligados depois de qualquer tecla e reduzidos a opacidade com prefers-reduced-motion. A pílula da aba ativa desliza por FLIP (260ms, curva de assentamento sem bounce, interrompível); o conteúdo entra ao trocar de aba (6–8px, 200ms); as barras crescem por scaleX na primeira exibição de Notas e Faltas. A pressão é scale(0.97) a 120ms, no pointer-down.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

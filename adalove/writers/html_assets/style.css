@@ -1,38 +1,49 @@
-/* Pólen — the dashboard with the calm of an Apple app, set on pólen paper:
-   a warm, slightly yellow sheet with a grain you feel more than see, quiet
-   cards in a lighter tone of the same paper, and the system's own type (SF
-   on the Mac and the iPhone). Hierarchy comes from weight, size and space,
-   not from rules: lines stay only where a table needs them to be read. One
-   warm accent, amber, marks now, selection, focus and what the student
-   edited; red is only for absences and risk, always with a letter or a word
-   beside it. No embedded fonts: the system face is the point. */
+/* Pólen, à la Apple — the dashboard as if Apple had made it, printed on
+   pólen paper. One plane: content sits directly on the warm, grained paper
+   and is grouped by space, alignment and indentation, with small section
+   headers; no card per block. Navigation floats above it as one capsule of
+   glass. The system's own text styles (SF on the Mac and the iPhone) and
+   semantic colors: three background levels, four label levels, translucent
+   separators, one warm accent (amber) for now, selection, focus, edits and
+   the primary action's fill; red only for absences and risk. Large tables
+   read by alternating rows, not grid lines. No embedded fonts. */
 :root {
   color-scheme: light dark;
-  --header-h: 56px;
+  --header-h: 64px;
 
-  /* Paper. --paper is the pólen sheet; --surface the lighter card laid on
-     it; --surface-2 the pressed tone (hover, the active item); --field
-     where the student writes. --paper-2 is kept as the hover tone's name. */
+  /* Backgrounds, three levels (HIG system backgrounds): --paper is the
+     primary pólen sheet; --bg-2 the secondary (the one grouped surface);
+     --bg-3 the tertiary (fields inside it). Fills are translucent ink for
+     controls, tracks, the selected item and alternating rows. */
   --paper: #f2e9d3;
-  --surface: #f9f4e7;
-  --surface-2: #ebe1c8;
-  --paper-2: var(--surface-2);
-  --field: #fffcf4;
+  --bg-2: #f8f2e4;
+  --bg-3: #fffcf4;
+  --fill: rgba(60, 46, 16, 0.08);
+  --fill-2: rgba(60, 46, 16, 0.045);
+  --surface: var(--bg-2);
+  --surface-2: var(--fill);
+  --paper-2: var(--fill);
+  --field: var(--bg-3);
 
-  /* Ink. --muted stays ≥ 4.5:1 on --paper and --surface. The rules are
-     translucent ink, so they sit on any of the paper tones. */
+  /* Labels, four levels. --ink primary; --muted secondary (≥ 5:1 on every
+     background); --label-3 tertiary (placeholders, quiet units);
+     --label-4 quaternary (disabled, faint marks). Separators are
+     translucent and thin. */
   --ink: #1c1a15;
   --muted: #655c4a;
-  --rule-mid: rgba(52, 42, 18, 0.24);
-  --rule: rgba(52, 42, 18, 0.09);
+  --label-3: rgba(28, 26, 21, 0.46);
+  --label-4: rgba(28, 26, 21, 0.22);
+  --rule-mid: rgba(60, 46, 16, 0.22);
+  --rule: rgba(60, 46, 16, 0.12);
 
-  /* The one warm accent. --accent is its readable ink (text, focus ring),
-     --accent-bright its stroke (the sliding indicator, the week tick),
-     --accent-wash the tint over today and the chosen item. */
+  /* The one warm accent. --accent is its readable form (text, focus ring,
+     the primary action's fill), --accent-bright its stroke (the week tick),
+     --accent-wash the tint over today and edits. */
   --accent: #8a5500;
   --accent-bright: #d68f0d;
   --accent-wash: rgba(226, 158, 26, 0.22);
   --accent-tint: rgba(226, 158, 26, 0.12);
+  --on-accent: #fffaf0;
 
   /* Red: absences and risk only. */
   --red: #b0261c;
@@ -43,9 +54,12 @@
   --display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   --radius: 8px;
-  --radius-card: 18px;
-  /* A card is a lighter sheet, lifted by a breath of shadow. */
-  --card-shadow: 0 1px 1px rgba(80, 60, 20, 0.04), 0 8px 24px -12px rgba(80, 60, 20, 0.14);
+
+  /* Glass: the navigation layer only (HIG: use it sparingly, never in the
+     content layer). */
+  --glass: rgba(250, 245, 232, 0.62);
+  --glass-edge: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 1px 2px rgba(60, 46, 16, 0.08), 0 8px 28px -10px rgba(60, 46, 16, 0.22);
 
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231c1a15' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -62,20 +76,26 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #191611;
-    --surface: #231f19;
-    --surface-2: #2e2920;
-    --field: #1d1a14;
+    --bg-2: #221e18;
+    --bg-3: #2b261f;
+    --fill: rgba(239, 230, 210, 0.1);
+    --fill-2: rgba(239, 230, 210, 0.04);
     --ink: #efe6d2;
     --muted: #a99f8a;
-    --rule-mid: rgba(239, 230, 210, 0.22);
-    --rule: rgba(239, 230, 210, 0.08);
+    --label-3: rgba(239, 230, 210, 0.44);
+    --label-4: rgba(239, 230, 210, 0.2);
+    --rule-mid: rgba(239, 230, 210, 0.2);
+    --rule: rgba(239, 230, 210, 0.1);
+    --on-accent: #1c1a15;
+    --glass: rgba(40, 35, 28, 0.6);
+    --glass-edge: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px -10px rgba(0, 0, 0, 0.6);
     --accent: #e9b24f;
     --accent-bright: #e9b24f;
     --accent-wash: rgba(233, 178, 79, 0.22);
     --accent-tint: rgba(233, 178, 79, 0.1);
     --red: #f2836f;
     --red-tint: rgba(242, 131, 111, 0.1);
-    --card-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23efe6d2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
@@ -255,38 +275,30 @@ abbr[title] {
   transition-duration: 0s !important;
 }
 
-/* ── Masthead ────────────────────────────────────────────────────────────── */
+/* ── Navigation: a floating layer of glass ─────────────────────────────── */
+/* The bar has no fill and no rule: the paper fades under it (a scroll edge
+   effect) and the sections float as one translucent capsule. */
 .masthead {
   position: sticky;
   top: 0;
   z-index: 10;
-  /* A translucent layer of the same paper: content passes under it. */
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .masthead {
-    background: var(--paper);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  background: linear-gradient(var(--paper) 55%, color-mix(in srgb, var(--paper) 0%, transparent));
 }
 
 .header-inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: .7rem 1.5rem .9rem;
   min-height: var(--header-h);
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1.75rem;
+  gap: 1.5rem;
 }
 
 /* The name, set like an app's title. */
 .brand {
-  flex: none;
+  justify-self: start;
   font-family: var(--display);
   font-size: 1.1875rem;
   font-weight: 700;
@@ -297,30 +309,56 @@ abbr[title] {
 
 .tabs {
   position: relative;
+  justify-self: center;
   display: flex;
-  align-self: stretch;
-  gap: .1rem;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 0 0 .5px var(--glass-edge), var(--glass-shadow);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tabs {
+    background: var(--bg-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.header-end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
   min-width: 0;
 }
 
-/* Sections are words; the active one is ink, the ink stroke under it
-   (.tab-indicator, placed by script.js) slides between them. */
+/* Sections are segments of the capsule; the chosen one sits on a lighter
+   pill (.tab-indicator, placed by script.js) that slides between them. */
 .tab {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   border: none;
   background: transparent;
   color: var(--muted);
-  padding: 0 .65rem;
-  font-size: .9375rem;
+  padding: .4rem .78rem;
+  border-radius: 999px;
+  font-size: .875rem;
   font-weight: 500;
-  letter-spacing: -.005em;
+  letter-spacing: -.006em;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .tab.active {
   color: var(--ink);
+  font-weight: 600;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -330,25 +368,24 @@ abbr[title] {
 }
 
 .tab:focus-visible {
-  outline-offset: -6px;
+  outline-offset: -2px;
 }
 
 .tab-indicator {
   position: absolute;
   left: 0;
-  bottom: 0;
+  top: 4px;
+  bottom: 4px;
   width: 100px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--ink);
+  border-radius: 999px;
+  background: var(--bg-3);
+  box-shadow: 0 1px 3px rgba(60, 46, 16, 0.14), 0 0 0 .5px rgba(60, 46, 16, 0.06);
   transform-origin: 0 50%;
-  transform: scaleX(0);
   pointer-events: none;
-  transition: transform var(--t-move) var(--ease-in-out);
 }
 
-/* Without script there is no indicator to place; the active tab keeps its
-   ink color. */
+/* Without script there is no pill to place; the active tab keeps its
+   weight. */
 .tab-indicator:not(.is-placed) {
   opacity: 0;
 }
@@ -445,24 +482,38 @@ abbr[title] {
   }
 }
 
+/* Narrower windows: the capsule takes its own row under the name. */
+@media (max-width: 1100px) {
+  .header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .6rem 1rem;
+  }
+
+  .tabs {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
 @media (max-width: 760px) {
   .header-inner {
-    flex-wrap: wrap;
-    gap: .4rem 1rem;
-    padding: .7rem 1rem 0;
+    padding: .65rem 1rem .75rem;
   }
 
   .brand {
     font-size: 1.125rem;
   }
 
+  .header-end {
+    gap: .8rem;
+  }
+
   .tabs {
-    order: 3;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 -1rem;
-    width: calc(100% + 2rem);
-    padding: 0 .5rem;
+    justify-self: stretch;
   }
 
   .tabs::-webkit-scrollbar {
@@ -486,7 +537,7 @@ abbr[title] {
   }
 
   .tab {
-    padding: .7rem .6rem .8rem;
+    padding: .4rem .75rem;
   }
 
   /* The edition line stays, compact: rules plus "9/10". */
@@ -539,22 +590,22 @@ footer {
 }
 
 
+/* The page's one primary action: the accent goes in its fill, not its
+   text (HIG). */
 .export-link {
   display: none;
   align-items: center;
-  gap: .45rem;
+  gap: .4rem;
   flex: none;
   border: none;
-  background: transparent;
-  color: var(--ink);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
   cursor: pointer;
   font-size: .8125rem;
-  font-weight: 500;
-  padding: .25rem 0;
-  text-decoration: underline;
-  text-decoration-color: var(--rule-mid);
-  text-decoration-thickness: 1px;
-  text-underline-offset: .25em;
+  font-weight: 600;
+  padding: .45rem .95rem;
+  transition: transform var(--t-press) var(--ease-out), opacity var(--t-state) ease;
 }
 
 .export-link.active {
@@ -563,13 +614,17 @@ footer {
 
 @media (hover: hover) and (pointer: fine) {
   .export-link:hover {
-    text-decoration-color: var(--accent-bright);
+    opacity: .9;
   }
 }
 
+.export-link:active:not(:disabled) {
+  transform: scale(.97);
+}
+
 .export-link:disabled {
+  background: var(--fill);
   color: var(--muted);
-  text-decoration: none;
   cursor: not-allowed;
 }
 
@@ -597,12 +652,17 @@ main {
 
 /* Card: a lighter sheet of the same paper, continuous corners, a breath
    of shadow. Cards hold a group; they never nest. */
-.panel,
-.card {
-  padding: 1.15rem 1.35rem 1.25rem;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--card-shadow);
+.panel {
+  min-width: 0;
+}
+
+/* The one grouped surface a screen may have (HIG "inset grouped"): rows of
+   settings on the secondary background, continuous corners, no shadow. Used
+   by the simulator only. */
+.grouped {
+  padding: 1.1rem 1.25rem 1.2rem;
+  background: var(--bg-2);
+  border-radius: 14px;
 }
 
 /* A number's decimal comma, kept as its own span (see numText) so the
@@ -975,21 +1035,21 @@ a.link-item .link-item-title {
 @media (hover: hover) and (pointer: fine) {
   .split-nav button:hover {
     color: var(--ink);
-    background: var(--paper-2);
+    background: var(--fill-2);
   }
 }
 
-/* The chosen item: ink on a raised sheet, like a sidebar selection. */
+/* Source list: the chosen item sits in a soft pill, like a macOS sidebar
+   selection. */
 .split-nav button.active {
-  background: var(--surface);
+  background: var(--fill);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: var(--card-shadow);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .split-nav button.active:hover {
-    background: var(--surface);
+    background: var(--fill);
     color: var(--ink);
   }
 }
@@ -1034,19 +1094,16 @@ a.link-item .link-item-title {
 .calendar-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2.5rem;
   min-width: 0;
 }
 
-/* Hoje: the first card of the page, the encontro's title large. */
+/* Hoje: the first group of the page, straight on the paper. */
 .hoje-card {
   display: flex;
   flex-direction: column;
   gap: .55rem;
-  padding: 1.15rem 1.35rem 1.25rem;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--card-shadow);
+  padding: 0;
 }
 
 .hoje-card-head {
@@ -1082,7 +1139,7 @@ a.link-item .link-item-title {
 .hoje-encontro-title {
   margin: 0;
   font-family: var(--display);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 650;
   line-height: 1.18;
   letter-spacing: -.022em;
@@ -1211,6 +1268,8 @@ a.link-item .link-item-title {
   gap: .25rem .7rem;
 }
 
+/* Contiguous colors are kept apart by a thin gap of paper, the way Apple
+   charts separate stacked marks. */
 .bar {
   display: flex;
   width: 4.5rem;
@@ -1235,16 +1294,13 @@ a.link-item .link-item-title {
   padding: 0 .5rem;
 }
 
-/* Sprints: one card each, its name as the card's title. */
+/* Sprints: one group each on the paper, its name as a small header. */
 .sprint-card {
-  padding: 1.15rem 1.35rem 1rem;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--card-shadow);
+  padding: 0;
 }
 
 .sprint-card + .sprint-card {
-  margin-top: 1.25rem;
+  margin-top: 2.5rem;
 }
 
 .sprint-card-head {
@@ -1282,12 +1338,30 @@ ul.encontros {
 }
 
 ul.encontros li {
+  position: relative;
   display: flex;
   gap: .85rem;
   align-items: baseline;
-  padding: .32rem .45rem;
+  padding: .5rem .55rem;
   border-radius: var(--radius);
   font-size: .9375rem;
+}
+
+/* Inset separators, as in Settings: they start at the text, not at the
+   edge, and never under the week's label or next to today. */
+ul.encontros li:not(.week-label) + li:not(.week-label)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: .55rem;
+  right: 0;
+  height: 1px;
+  background: var(--rule);
+}
+
+ul.encontros li.today::before,
+ul.encontros li.today + li::before {
+  display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1374,14 +1448,11 @@ ul.encontros li.today .title {
 
 .content-card {
   max-width: 52rem;
-  padding: 1.15rem 1.35rem 1.2rem;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--card-shadow);
+  padding: 0;
 }
 
 .content-card + .content-card {
-  margin-top: 1.25rem;
+  margin-top: 3rem;
 }
 
 /* The actions (points, Copiar) sit on the title's line, at the card's
@@ -1557,7 +1628,7 @@ ul.encontros li.today .title {
   grid-template-columns: minmax(0, 1fr) minmax(400px, 500px);
 }
 
-/* Faltas: the two figures as a narrow column of cards; the folha de
+/* Faltas: the two figures as a narrow column; the folha de
    chamada beside them takes the width (scrolling inside past one screen). */
 .faltas-layout {
   grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
@@ -1566,7 +1637,7 @@ ul.encontros li.today .title {
 .tab-main {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 3rem;
   min-width: 0;
 }
 
@@ -1577,13 +1648,13 @@ ul.encontros li.today .title {
   min-width: 0;
 }
 
-/* The two dense tables (folha de chamada, atividades): a card whose body
-   scrolls. */
+/* The two dense tables (folha de chamada, atividades): straight on the
+   paper, the body scrolling under its sticky column heads. */
 .panel.sidebar-panel {
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - var(--header-h) - 2.5rem);
-  padding: 1.1rem 1.1rem .9rem;
+  padding: 0;
 }
 
 .sidebar-head {
@@ -1604,17 +1675,15 @@ ul.encontros li.today .title {
   overflow: auto;
 }
 
-/* Lead figure: one number, big, under a short label — a widget, not a
-   sentence (Notas: the grade needed on the exam; Faltas: what can still be
-   missed). */
+/* Figures in the manner of Health and Fitness: a small label, then the
+   number large and bold with its unit smaller in a secondary label. No
+   frame; figures stand side by side, kept apart by space. */
 .lead-figure {
   display: flex;
   flex-direction: column;
-  gap: .35rem;
-  padding: 1.15rem 1.35rem 1.3rem;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--card-shadow);
+  gap: .25rem;
+  padding: 0;
+  min-width: 0;
 }
 
 .lead-figure[hidden] {
@@ -1632,24 +1701,25 @@ ul.encontros li.today .title {
 
 .lead-date {
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .lead-value {
   display: block;
   margin: 0;
   font-family: var(--display);
-  font-size: 3.5rem;
+  font-size: 2.75rem;
   font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -.035em;
+  line-height: 1.05;
+  letter-spacing: -.03em;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
 .lead-unit {
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  letter-spacing: -.02em;
-  color: var(--ink);
+  letter-spacing: -.015em;
+  color: var(--muted);
 }
 
 .lead-detail {
@@ -1664,7 +1734,7 @@ ul.encontros li.today .title {
 }
 
 .faltas-budget.is-mixed .lead-value {
-  font-size: 2.5rem;
+  font-size: 2rem;
 }
 
 .nowrap {
@@ -1681,11 +1751,27 @@ ul.encontros li.today .title {
 }
 
 /* ── Notas ───────────────────────────────────────────────────────────────── */
-/* The two figures, side by side, a card each. */
+/* Notas opens on one row of three figures: the grade needed on the exam,
+   then Total acumulado and Média até o momento. */
+.notas-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
+  gap: 2.75rem 2.5rem;
+  align-items: start;
+}
+
+.notas-main > :not(.notas-headline):not(.notas-metrics) {
+  grid-column: 1 / -1;
+}
+
+.notas-headline[hidden] + .notas-metrics {
+  grid-column: 1 / -1;
+}
+
 .notas-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 2.5rem;
 }
 
 .notas-metrics:empty {
@@ -1696,23 +1782,21 @@ ul.encontros li.today .title {
   display: flex;
   flex-direction: column;
   gap: .3rem;
-  padding: 1rem 1.35rem 1.1rem;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--card-shadow);
+  padding: 0;
 }
 
 .metric-value {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: .45rem;
+  gap: .4rem;
   margin: 0;
   font-family: var(--display);
-  font-size: 2rem;
-  font-weight: 650;
+  font-size: 2.75rem;
+  font-weight: 700;
   line-height: 1.05;
   letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .metric-suffix {
@@ -2008,8 +2092,8 @@ tr.is-edited .grade-input.is-invalid {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--surface);
-  box-shadow: inset 0 -1px 0 var(--rule-mid);
+  background: var(--paper);
+  box-shadow: inset 0 -1px 0 var(--rule);
   text-align: left;
   padding: 0;
 }
@@ -2052,23 +2136,32 @@ th[aria-sort="descending"] .sort-btn {
   color: var(--accent);
 }
 
+/* A large table in the macOS manner: alternating row backgrounds, no grid
+   lines; each row's tint has rounded ends. */
 .activities-table td {
   padding: .5rem .45rem;
-  border-bottom: 1px solid var(--rule);
   vertical-align: middle;
 }
 
-.activities-table tbody tr:last-child td {
-  border-bottom: none;
+.activities-table tbody tr:nth-child(even) td {
+  background: var(--fill-2);
+}
+
+.activities-table tbody tr td:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.activities-table tbody tr td:last-child {
+  border-radius: 0 6px 6px 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .activities-table tbody tr {
+  .activities-table tbody td {
     transition: background-color var(--t-state) ease;
   }
 
-  .activities-table tbody tr:hover {
-    background: var(--paper-2);
+  .activities-table tbody tr:hover td {
+    background: var(--fill);
   }
 }
 
@@ -2230,10 +2323,7 @@ tr.is-edited .grade-input {
 /* % de faltas: a card — the figure, then a capsule scale 0–25% with the
    20% limit in red. */
 .faltas-percent {
-  padding: 1.15rem 1.35rem 1.1rem;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--card-shadow);
+  padding: 0;
 }
 
 .ruler-reading {
@@ -2365,8 +2455,9 @@ tr.is-edited .grade-input {
   display: none;
 }
 
-/* Presença por dia: the folha de chamada. Ink letters on ruled cells; only
-   the F is red, today is under the highlighter. */
+/* Presença por dia: the folha de chamada. Ink letters, weeks told apart by
+   alternating row backgrounds (no grid); only the F is red, today sits on
+   the accent wash. */
 .days-empty {
   padding: 1rem;
   text-align: center;
@@ -2384,8 +2475,8 @@ tr.is-edited .grade-input {
   top: 0;
   z-index: 1;
   padding: .45rem 0 .35rem;
-  background: var(--surface);
-  box-shadow: inset 0 -1px 0 var(--rule-mid);
+  background: var(--paper);
+  box-shadow: inset 0 -1px 0 var(--rule);
   font-size: .8125rem;
   font-weight: 600;
   color: var(--muted);
@@ -2397,18 +2488,23 @@ tr.is-edited .grade-input {
   font-weight: 600;
   color: var(--muted);
   text-align: center;
-  border-bottom: 1px solid var(--rule);
 }
 
-/* Only horizontal hairlines: the weeks are rows, the days need no walls. */
 .cal tbody td {
   vertical-align: top;
   padding: 2px;
-  border-bottom: 1px solid var(--rule);
 }
 
-.cal td.cal-empty {
-  background: transparent;
+.cal tbody tr:nth-child(even) > * {
+  background: var(--fill-2);
+}
+
+.cal tbody tr > :first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.cal tbody tr > :last-child {
+  border-radius: 0 8px 8px 0;
 }
 
 .cal-day {
@@ -2550,32 +2646,27 @@ tr.is-edited .grade-input {
   .split-layout,
   .turma-layout {
     padding-top: 1.25rem;
-    gap: 1rem;
+    gap: 2.5rem;
   }
 
   .tab-main,
   .calendar-sidebar,
-  .notas-metrics,
   .faltas-summary {
-    gap: 1rem;
+    gap: 2rem;
   }
 
-  .panel,
-  .card,
-  .hoje-card,
-  .sprint-card,
-  .content-card,
-  .lead-figure,
-  .metric-card,
-  .faltas-percent {
-    padding-left: 1.1rem;
-    padding-right: 1.1rem;
-    border-radius: 16px;
+  .grouped {
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 
-  .panel.sidebar-panel {
-    padding-left: .7rem;
-    padding-right: .7rem;
+  .notas-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .notas-metrics {
+    gap: 1.5rem;
   }
 
   .lead-value {
