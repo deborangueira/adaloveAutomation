@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09",
+  "title": "Design System: Adalove",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Fundo primário",
+        "canonical": "#ffffff / #000000"
+      },
+      "bg-2": {
+        "role": "neutral",
+        "displayName": "Fundo secundário (agrupado, linhas alternadas)",
+        "canonical": "#f5f5f7 / #1c1c1e"
+      },
+      "bg-3": {
+        "role": "neutral",
+        "displayName": "Fundo terciário (campos)",
+        "canonical": "#ffffff / #2c2c2e"
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Fill do sistema",
+        "canonical": "rgba(118,118,128,.12) / .24"
+      },
+      "pill": {
+        "role": "neutral",
+        "displayName": "Segmento escolhido, aba ativa",
+        "canonical": "#ffffff / #636366"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Label primário",
+        "canonical": "#1d1d1f / #f5f5f7"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Label secundário",
+        "canonical": "#6e6e73 / #a1a1a6"
+      },
+      "label-3": {
+        "role": "neutral",
+        "displayName": "Label terciário (não essencial)",
+        "canonical": "#86868b"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Separador",
+        "canonical": "rgba(0,0,0,.1) / rgba(255,255,255,.12)"
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Vidro da navegação",
+        "canonical": "rgba(242,242,247,.78) / rgba(44,44,46,.72)"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Azul do sistema (texto)",
+        "canonical": "#0066cc / #2997ff"
+      },
+      "accent-fill": {
+        "role": "primary",
+        "displayName": "Azul do sistema (preenchimento)",
+        "canonical": "#0071e3"
+      },
+      "accent-wash": {
+        "role": "primary",
+        "displayName": "Azul suave (hoje, semana atual, edições)",
+        "canonical": "rgba(0,113,227,.12) / rgba(41,151,255,.2)"
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Vermelho do sistema (falta, risco)",
+        "canonical": "#d70015 / #ff453a"
+      }
+    },
+    "typographyMeta": {
+      "figure": {
+        "displayName": "Número em destaque",
+        "purpose": "A nota necessária na prova, 3.5rem/700 (3rem no celular)."
+      },
+      "metric": {
+        "displayName": "Linha de Notas",
+        "purpose": "Total acumulado | Até o momento, 0.9375rem: rótulo secundário, valor primário 600."
+      },
+      "title": {
+        "displayName": "Título",
+        "purpose": "O encontro de hoje, sprints, artefatos e ponderadas (1.25rem)."
+      },
+      "card-title": {
+        "displayName": "Título de cartão",
+        "purpose": "Sprint, artefato, ponderada."
+      },
+      "section": {
+        "displayName": "Seção",
+        "purpose": "Título de cartão de grupo."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Texto corrente, abas, navegação."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Rótulos de número e de campo."
+      },
+      "tag": {
+        "displayName": "Sigla",
+        "purpose": "Siglas de disciplina."
+      },
+      "data": {
+        "displayName": "Dado",
+        "purpose": "Colunas com algarismos tabulares."
+      },
+      "faltas-headline": {
+        "displayName": "Manchete de Faltas",
+        "purpose": "\"Ainda dá para faltar 12 check-ins, ou 4 dias completos.\": Display 500, 1.75rem, números em 700."
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass",
+        "value": "inset 0 0 0 .5px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.05), 0 8px 28px -10px rgba(0,0,0,.16)",
+        "purpose": "A cápsula de navegação."
+      },
+      {
+        "name": "segment",
+        "value": "0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04)",
+        "purpose": "O segmento escolhido (iOS)."
+      }
+    ],
+    "materials": [
+      {
+        "name": "nav-glass",
+        "value": "glass + backdrop-filter: blur(16px) saturate(180%)",
+        "purpose": "Só a cápsula de navegação; sólida com prefers-reduced-transparency. Nunca na camada de conteúdo."
+      },
+      {
+        "name": "scroll-edge",
+        "value": "linear-gradient(paper 55%, transparent)",
+        "purpose": "O papel se dissolve sob a navegação, sem fio."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Curva forte de UI: entradas e pressão."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Movimento na tela: o recorte da pílula da aba."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Reservada para gavetas e painéis (nenhum hoje)."
+      },
+      {
+        "name": "t-press",
+        "value": "120ms",
+        "purpose": "scale(0.97) no pointer-down."
+      },
+      {
+        "name": "t-state",
+        "value": "180ms",
+        "purpose": "Cor, fundo e fades de opacidade (view-swap, content-swap, copy)."
+      },
+      {
+        "name": "tab-pill",
+        "value": "clip-path inset(… round 999px), 260ms, ease-in-out",
+        "purpose": "Cópia da fileira no estilo ativo, recortada na aba escolhida; parte do valor na tela ao ser interrompida."
+      },
+      {
+        "name": "enter",
+        "value": "opacity, 200ms, ease-out (corpo 50ms atrás)",
+        "purpose": "Só na primeira abertura de cada aba com o ponteiro; nas trocas seguintes, view-swap."
+      },
+      {
+        "name": "view-swap",
+        "value": "opacity, 280ms, ease-drawer (reduzido: 240ms)",
+        "purpose": "Trocas seguintes de aba principal, sem deslocamento nem stagger; parte da opacidade na tela; nada após tecla."
+      },
+      {
+        "name": "content-swap",
+        "value": "opacity no contêiner, sem deslocamento, 280ms, ease-drawer (reduzido: 240ms)",
+        "purpose": "Só a troca de semana em Ponderadas; nunca item a item. Projeto (sprint) e Prova (disciplina, tipo) trocam na hora."
+      },
+      {
+        "name": "expand",
+        "value": "maxHeight, 260ms, ease-out",
+        "purpose": "\"Ver tudo / Ver menos\" no clique com o ponteiro, da altura na tela; a máscara sai no fim. Salta após tecla ou com movimento reduzido."
+      },
+      {
+        "name": "copy",
+        "value": "crossfade opacity + blur(2px), 180ms, ease-out",
+        "purpose": "Rótulo Copiar → Copiado! na mesma célula de grid, sem mudar a largura; sem blur com movimento reduzido."
+      },
+      {
+        "name": "segment-pill",
+        "value": "clip-path inset(… round 7px), 260ms, ease-in-out",
+        "purpose": "Folha do segmentado (.kind-filter), mesmo mecanismo da pílula da aba."
+      },
+      {
+        "name": "disclosure",
+        "value": "rotate(90deg), 180ms, ease-out",
+        "purpose": "O + vira − nos <details>; conteúdo com fade onde há ::details-content."
+      },
+      {
+        "name": "turma-swap",
+        "value": "@view-transition navigation: auto, 260ms, ease-out",
+        "purpose": "Crossfade entre documentos ao trocar de turma, onde suportado."
+      },
+      {
+        "name": "bars",
+        "value": "clip-path inset(0 100% 0 0 round 4px) → inset(0 round 4px), 220ms, atrasos 30/55/75/90ms",
+        "purpose": "Primeira exibição de Notas e Faltas."
+      },
+      {
+        "name": "rules",
+        "value": "transform, opacity, clip-path",
+        "purpose": "Nada após tecla; reduced motion só opacidade; hover só com mouse."
+      },
+      {
+        "name": "simulation",
+        "value": "none",
+        "purpose": "Digitar no simulador de faltas não anima; o trecho simulado da régua muda direto."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "1100px"
+      },
+      {
+        "name": "nav-row",
+        "value": "900px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "phone-table",
+        "value": "600px"
+      },
+      {
+        "name": "phone-sm",
+        "value": "480px"
+      }
+    ],
+    "layout": {
+      "maxWidth": "1280px",
+      "headerHeight": "64px",
+      "gutter": "1.5rem",
+      "sectionGap": "3rem"
+    }
+  },
+  "components": [
+    {
+      "name": "Cabeçalho",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Cápsula de vidro com as abas como segmentos; a ativa numa pílula clara que desliza; régua de semanas e turma à direita.",
+      "html": "<div class=\"h\"><b>Adalove</b><nav><span>Calendário</span><span class=\"on\">Notas</span><span>Faltas</span></nav></div>",
+      "css": ":host{display:block;background:#ffffff;padding:16px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#1d1d1f} .h{display:flex;align-items:center;gap:1.5rem} b{font-size:1.1875rem;letter-spacing:-.022em} nav{display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(242,242,247,.78);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06),0 1px 2px rgba(118,118,128,.12),0 8px 28px -10px rgba(0,0,0,.22)} span{padding:.4rem .78rem;border-radius:999px;font-size:.875rem;font-weight:500;color:#6e6e73} .on{background:#ffffff;color:#1d1d1f;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}"
+    },
+    {
+      "name": "Superfície agrupada",
+      "kind": "container",
+      "refersTo": "card",
+      "description": "Inset grouped: a única superfície por tela (Simulador). Fundo secundário, raio 14px, sem sombra.",
+      "html": "<div class=\"g\"><b>Simulação da nota final</b><p>Meta final</p></div>",
+      "css": ":host{display:block;background:#ffffff;padding:16px;font-family:-apple-system,system-ui,sans-serif;color:#1d1d1f} .g{background:#f5f5f7;border-radius:14px;padding:1.1rem 1.25rem;width:18rem} b{font-size:1.0625rem} p{margin:.6rem 0 0;font-size:.8125rem;font-weight:600;color:#6e6e73}"
+    },
+    {
+      "name": "Número em destaque",
+      "kind": "data",
+      "refersTo": "lead-figure",
+      "description": "Rótulo curto em cima, número grande, detalhe embaixo.",
+      "html": "<div class=\"c\"><p class=\"l\">Ainda dá para faltar</p><p class=\"v\">12<span> check-ins</span></p><p class=\"d\">ou 4 dias completos</p></div>",
+      "css": ":host{--paper:#ffffff;--surface:#f9f4e7;--surface-2:#ebe1c8;--field:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--rule:rgba(52,42,18,.09);--rule-mid:rgba(52,42,18,.24);--accent:#0066cc;--accent-bright:#d68f0d;--accent-wash:rgba(226,158,26,.22);--red:#d70015;--red-tint:rgba(176,38,28,.08);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;--shadow:0 1px 1px rgba(80,60,20,.04),0 8px 24px -12px rgba(80,60,20,.14)} :host{display:block;background:var(--paper);padding:16px;font-family:var(--sans);color:var(--ink)} .c{padding:1.15rem 1.35rem;width:20rem} .l{margin:0;font:600 .8125rem var(--sans);color:var(--muted)} .v{margin:.3rem 0 0;font:700 3.5rem/1.02 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums} .v span{font-size:1.375rem;font-weight:600;letter-spacing:-.02em} .d{margin:.3rem 0 0;font-weight:500;color:var(--muted)}"
+    },
+    {
+      "name": "Segmentado",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "Trilho pressionado; o segmento escolhido levantado.",
+      "html": "<div class=\"s\"><button>A</button><button class=\"on\">B</button><button>C</button><button>D</button><button>E</button></div>",
+      "css": ":host{--paper:#ffffff;--surface:#f9f4e7;--surface-2:#ebe1c8;--field:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--rule:rgba(52,42,18,.09);--rule-mid:rgba(52,42,18,.24);--accent:#0066cc;--accent-bright:#d68f0d;--accent-wash:rgba(226,158,26,.22);--red:#d70015;--red-tint:rgba(176,38,28,.08);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;--shadow:0 1px 1px rgba(80,60,20,.04),0 8px 24px -12px rgba(80,60,20,.14)} :host{display:block;background:var(--paper);padding:16px;font-family:var(--sans);color:var(--ink)} .s{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--surface-2)} .s button{border:0;background:none;padding:.3rem .85rem;border-radius:7px;font:500 .8125rem var(--sans);color:var(--muted)} .s .on{background:var(--field);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(60,45,15,.12)}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Pílula em papel pressionado; encolhe ao pressionar.",
+      "html": "<button class=\"b\">Restaurar padrões</button>",
+      "css": ":host{--paper:#ffffff;--surface:#f9f4e7;--surface-2:#ebe1c8;--field:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--rule:rgba(52,42,18,.09);--rule-mid:rgba(52,42,18,.24);--accent:#0066cc;--accent-bright:#d68f0d;--accent-wash:rgba(226,158,26,.22);--red:#d70015;--red-tint:rgba(176,38,28,.08);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;--shadow:0 1px 1px rgba(80,60,20,.04),0 8px 24px -12px rgba(80,60,20,.14)} :host{display:block;background:var(--paper);padding:16px;font-family:var(--sans);color:var(--ink)} .b{border:0;background:var(--surface-2);color:var(--ink);border-radius:999px;padding:.28rem .8rem;font:550 .8125rem var(--sans);transition:transform 120ms cubic-bezier(.32,.72,0,1)} .b:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Campo de nota",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo claro; editado ganha o âmbar; erro em vermelho.",
+      "html": "<div class=\"f\"><input value=\"7\"><input class=\"e\" value=\"8,5\"><input class=\"x\" value=\"11\"></div>",
+      "css": ":host{--paper:#ffffff;--surface:#f9f4e7;--surface-2:#ebe1c8;--field:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--rule:rgba(52,42,18,.09);--rule-mid:rgba(52,42,18,.24);--accent:#0066cc;--accent-bright:#d68f0d;--accent-wash:rgba(226,158,26,.22);--red:#d70015;--red-tint:rgba(176,38,28,.08);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;--shadow:0 1px 1px rgba(80,60,20,.04),0 8px 24px -12px rgba(80,60,20,.14)} :host{display:block;background:var(--paper);padding:16px;font-family:var(--sans);color:var(--ink)} .f{display:flex;gap:.6rem} input{width:5.5rem;padding:.4rem .65rem;border:1px solid var(--rule-mid);border-radius:8px;background:var(--field);color:var(--ink);font:600 1rem var(--sans)} .e{border-color:var(--accent);background:var(--accent-wash)} .x{border-color:var(--red);background:var(--red-tint);color:var(--red)}"
+    },
+    {
+      "name": "Tag de disciplina",
+      "kind": "badge",
+      "refersTo": "tag",
+      "description": "Sigla com quadradinho da cor da disciplina.",
+      "html": "<span class=\"t\"><i style=\"background:#1baf7a\"></i>PROG</span> <span class=\"t\"><i style=\"background:#eb6834\"></i>UX</span>",
+      "css": ":host{--paper:#ffffff;--surface:#f9f4e7;--surface-2:#ebe1c8;--field:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--rule:rgba(52,42,18,.09);--rule-mid:rgba(52,42,18,.24);--accent:#0066cc;--accent-bright:#d68f0d;--accent-wash:rgba(226,158,26,.22);--red:#d70015;--red-tint:rgba(176,38,28,.08);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;--shadow:0 1px 1px rgba(80,60,20,.04),0 8px 24px -12px rgba(80,60,20,.14)} :host{display:block;background:var(--paper);padding:16px;font-family:var(--sans);color:var(--ink)} .t{display:inline-flex;align-items:center;gap:.4rem;margin-right:.8rem;font:650 .75rem var(--sans);letter-spacing:.01em} .t i{width:.55rem;height:.55rem;border-radius:2px}"
+    },
+    {
+      "name": "Resumo do módulo",
+      "kind": "data",
+      "refersTo": "week-summary",
+      "description": "Barras de composição retangulares por semana; semana atual em âmbar.",
+      "html": "<div class=\"c\"><div class=\"w\"><b>8</b><i><u style=\"background:#1baf7a;flex:2\"></u><u style=\"background:#e87ba4;flex:1\"></u><u style=\"background:#2a78d6;flex:1\"></u></i></div><div class=\"w now\"><b>9</b><i><u style=\"background:#eb6834;flex:1\"></u><u style=\"background:#eda100;flex:1\"></u></i></div></div>",
+      "css": ":host{--paper:#ffffff;--surface:#f9f4e7;--surface-2:#ebe1c8;--field:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--rule:rgba(52,42,18,.09);--rule-mid:rgba(52,42,18,.24);--accent:#0066cc;--accent-bright:#d68f0d;--accent-wash:rgba(226,158,26,.22);--red:#d70015;--red-tint:rgba(176,38,28,.08);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;--shadow:0 1px 1px rgba(80,60,20,.04),0 8px 24px -12px rgba(80,60,20,.14)} :host{display:block;background:var(--paper);padding:16px;font-family:var(--sans);color:var(--ink)} .c{padding:1rem;width:16rem} .w{display:flex;align-items:center;gap:.85rem;padding:.3rem .5rem;border-radius:8px} .w b{width:1.5rem;text-align:right;font:500 .9375rem var(--display)} .w i{display:flex;gap:2px;width:4.5rem;height:8px} .w u{border-radius:1.5px} .now{background:var(--accent-wash)}"
+    },
+    {
+      "name": "Folha de chamada",
+      "kind": "data",
+      "refersTo": "attendance",
+      "description": "Só linhas horizontais; F em vermelho; hoje em âmbar.",
+      "html": "<div class=\"k\"><div><b>19 out</b><span><em>F</em> P P</span></div><div><b>20 out</b><span>P P P</span></div><div class=\"now\"><b>21 out</b><span>– – –</span></div></div>",
+      "css": ":host{--paper:#ffffff;--surface:#f9f4e7;--surface-2:#ebe1c8;--field:#ffffff;--ink:#1d1d1f;--muted:#6e6e73;--rule:rgba(52,42,18,.09);--rule-mid:rgba(52,42,18,.24);--accent:#0066cc;--accent-bright:#d68f0d;--accent-wash:rgba(226,158,26,.22);--red:#d70015;--red-tint:rgba(176,38,28,.08);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,'Segoe UI',Roboto,sans-serif;--shadow:0 1px 1px rgba(80,60,20,.04),0 8px 24px -12px rgba(80,60,20,.14)} :host{display:block;background:var(--paper);padding:16px;font-family:var(--sans);color:var(--ink)} .k{display:flex;background:var(--surface);border-radius:18px;padding:.6rem;box-shadow:var(--shadow)} .k div{flex:1;display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.35rem;border-radius:10px} .k b{font:600 .75rem var(--sans)} .k span{font:500 .875rem var(--display);letter-spacing:.15em} .k em{font-style:normal;color:var(--red);font-weight:800} .now{background:var(--accent-wash)}"
+    },
+    {
+      "name": "Régua de faltas",
+      "kind": "data",
+      "refersTo": "absence-ruler",
+      "description": "% de faltas e uma cápsula de 0 ao limite (20%) que termina no limite; trecho simulado hachurado depois da barra real.",
+      "html": "<div class=\"c\"><p><b>11%</b> de faltas</p><div class=\"t\"><span class=\"v\"></span><span class=\"s\"></span></div><div class=\"k\"><span>0%</span><span>5%</span><span>10%</span><span>15%</span><span class=\"l\">20%</span></div></div>",
+      "css": ":host{display:block;background:#ffffff;padding:16px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#1d1d1f} .c{width:20rem;color:#6e6e73} p{margin:0 0 1rem;font-weight:500} b{font:700 1.75rem -apple-system,system-ui,sans-serif;letter-spacing:-.035em;color:#1d1d1f;margin-right:.3rem} .t{position:relative;height:8px;border-radius:4px;background:rgba(118,118,128,.12)} .v{position:absolute;left:0;top:0;height:8px;width:55%;border-radius:4px;background:#1d1d1f} .s{position:absolute;left:55%;top:0;height:8px;width:11%;border-radius:0 4px 4px 0;background:repeating-linear-gradient(135deg,#86868b 0 2px,transparent 2px 5px)} .k{display:flex;justify-content:space-between;font-size:.75rem;margin-top:.3rem} .l{font-weight:700;color:#1d1d1f}"
+    },
+    {
+      "name": "Simulação de faltas",
+      "kind": "container",
+      "refersTo": "grouped",
+      "description": "Superfície agrupada de Faltas: \"Check-ins que vou usar\" com stepper − / +, segmentado de peso quando os pesos são mistos, e as linhas Sobram, Dias completos que sobram e Faltas projetadas.",
+      "html": "<div class=\"g\"><b>Simulação de faltas</b><p>Check-ins que vou usar</p><div class=\"st\"><i>−</i><span>3</span><i>+</i></div><div class=\"r\"><span>Sobram</span><strong>9 check-ins</strong></div></div>",
+      "css": ":host{display:block;background:#ffffff;padding:16px;font-family:-apple-system,system-ui,sans-serif;color:#1d1d1f} .g{background:#f5f5f7;border-radius:14px;padding:1.1rem 1.25rem;width:18rem} b{font-size:1.0625rem} p{margin:.8rem 0 .35rem;font-size:.8125rem;font-weight:600;color:#6e6e73} .st{display:flex;gap:.4rem;align-items:center} i{font-style:normal;display:grid;place-items:center;width:2rem;height:2rem;border-radius:999px;background:rgba(118,118,128,.12);font-weight:600} .st span{width:4rem;text-align:center;background:#ffffff;border-radius:8px;padding:.3rem 0} .r{display:flex;justify-content:space-between;margin-top:.9rem;font-size:.875rem;color:#6e6e73} strong{color:#1d1d1f;font-size:1.0625rem}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Adalove, à la apple.com",
+    "overview": "O dashboard como uma página da Apple: branco (preto à noite), os neutros do sistema, SF com tracking negativo e muito espaço. Um só plano agrupado por espaço, cabeçalhos pequenos, sem cartões; navegação em cápsula de vidro neutra. Um acento, o azul do sistema, com moderação; vermelho do sistema só para falta e risco.",
+    "keyCharacteristics": [
+      "Fundo branco/preto, sem textura.",
+      "Fundo secundário #f5f5f7 só nos simuladores e nas linhas alternadas.",
+      "Navegação em cápsula de vidro neutra.",
+      "Azul do sistema para seleção, foco, link e agora.",
+      "Notas: um destaque (nota necessária) e uma linha pequena Total acumulado | Até o momento.",
+      "Régua de semanas e Resumo do módulo como assinaturas, em neutro e azul."
+    ],
+    "rules": [
+      "A Regra do Azul",
+      "A Regra do Vermelho Raro",
+      "A Regra do Peso",
+      "A Regra do Rótulo Curto"
+    ],
+    "dos": [
+      "Agrupar por espaço, alinhamento e recuo.",
+      "Um destaque por aba, o resto em texto pequeno.",
+      "Vidro só na navegação.",
+      "Azul com moderação; exportar como link."
+    ],
+    "donts": [
+      "Cor de papel ou textura no fundo.",
+      "Cartão como unidade ou mais de uma superfície por tela.",
+      "Números grandes para o que é secundário.",
+      "Âmbar ou segundo acento.",
+      "Fontes embutidas ou pesos leves."
+    ]
+  }
+}

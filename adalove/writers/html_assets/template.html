@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Adalove — Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2e9d3'/%3E%3Cpath d='M8 25h5M19 25h5M10.5 25L16 7l5.5 18M12.6 18.5h6.8' fill='none' stroke='%231c1a15' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+__STYLE__
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="header-inner">
+    <span class="brand">Adalove</span>
+    <div class="tabs">
+      <button class="tab" data-view="calendario">Calendário</button>
+      <button class="tab" data-view="projeto">Projeto</button>
+      <button class="tab" data-view="prova">Prova</button>
+      <button class="tab" data-view="ponderadas">Ponderadas</button>
+      <button class="tab" data-view="notas">Notas</button>
+      <button class="tab" data-view="faltas">Faltas</button>
+      <button class="tab" data-view="turma">Turma</button>
+      <span class="tab-indicator" aria-hidden="true" inert><span class="tab-highlight"></span></span>
+    </div>
+    <div class="header-end">
+      <div class="module-progress" id="module-progress"></div>
+      <div class="header-turma" id="turma-header-container"></div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="view" id="view-calendario">
+    <div class="split-layout split-layout--wide">
+      <div class="calendar-sidebar">
+        <div class="hoje-card" id="hoje-card"></div>
+        <div class="panel">
+          <h2 class="panel-title">Resumo do módulo</h2>
+          <div class="week-summary" id="resumo-table"></div>
+        </div>
+      </div>
+      <div class="split-divider"></div>
+      <div class="split-content sprints-scroll" id="sprints" tabindex="0" aria-label="Encontros por sprint"></div>
+    </div>
+  </section>
+  <section class="view" id="view-projeto">
+    <div class="split-layout">
+      <nav class="split-nav" id="projeto-nav"></nav>
+      <div class="split-divider"></div>
+      <div class="split-content" id="projeto-content"></div>
+    </div>
+  </section>
+  <section class="view" id="view-prova">
+    <div class="split-layout">
+      <nav class="split-nav" id="prova-nav"></nav>
+      <div class="split-divider"></div>
+      <div class="split-content panel">
+        <div class="kind-filter" id="prova-kind-filter">
+          <button class="active" data-kind="instrucoes">Instruções</button>
+          <button data-kind="autoestudo">Autoestudo</button>
+          <button data-kind="links">Links</button>
+        </div>
+        <div id="prova-content"></div>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="view-ponderadas">
+    <div class="split-layout">
+      <nav class="split-nav" id="ponderadas-nav"></nav>
+      <div class="split-divider"></div>
+      <div class="split-content" id="ponderadas-content"></div>
+    </div>
+  </section>
+  <section class="view" id="view-notas">
+    <div class="tab-layout notas-layout" id="notas-layout">
+      <div class="tab-main notas-main">
+        <section class="lead-figure notas-headline" id="notas-headline" aria-live="polite" hidden></section>
+        <div class="notas-metrics" id="notas-summary"></div>
+        <div class="panel notas-chart" id="notas-chart"></div>
+        <div id="notas-projection"></div>
+      </div>
+      <aside class="tab-sidebar notas-sidebar" id="notas-activities" aria-label="Atividades avaliativas"></aside>
+    </div>
+  </section>
+  <section class="view" id="view-faltas">
+    <div class="tab-layout faltas-layout" id="faltas-layout">
+      <div class="tab-main faltas-main">
+        <div class="faltas-summary" id="faltas-summary"></div>
+        <p class="faltas-note" id="faltas-note" hidden></p>
+      </div>
+      <aside class="tab-sidebar faltas-sidebar" id="faltas-days" aria-label="Presença por dia"></aside>
+    </div>
+  </section>
+  <section class="view" id="view-turma">
+    <div class="turma-layout">
+      <div class="panel turma-ficha">
+        <h2 class="panel-title turma-caption" id="turma-caption"></h2>
+        <dl class="info-list" id="turma-details"></dl>
+      </div>
+      <div class="split-divider"></div>
+      <div class="panel turma-disciplinas">
+        <h2 class="panel-title">Disciplinas e professores</h2>
+        <ul class="disciplina-list" id="turma-disciplinas"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <span class="footer-meta"><span id="turma-name"></span> · Gerado em <span id="generated-at"></span></span>
+  <button class="export-link active" id="export-calendario" data-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados desta aba (.md)</span></button>
+  <button class="export-link" id="export-projeto" data-tab="projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados desta aba (.md)</span></button>
+  <button class="export-link" id="export-prova" data-tab="prova"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados da matéria (.md)</span></button>
+  <button class="export-link" id="export-ponderadas" data-tab="ponderadas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados desta aba (.md)</span></button>
+  <button class="export-link" id="export-notas" data-tab="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados desta aba (.md)</span></button>
+  <button class="export-link" id="export-faltas" data-tab="faltas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Exportar dados desta aba (.md)</span></button>
+</footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+__SCRIPT__
+</script>
+</body>
+</html>

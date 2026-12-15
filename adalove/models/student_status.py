@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 
-_MAX_ABSENCE = 0.2
+# Maximum share of absences allowed in a module.
+MAX_ABSENCE = 0.2
+_MAX_ABSENCE = MAX_ABSENCE
 
 
 @dataclass
