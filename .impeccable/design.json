@@ -165,7 +165,7 @@
       {
         "name": "t-state",
         "value": "180ms",
-        "purpose": "Cor e fundo."
+        "purpose": "Cor, fundo e fades de opacidade (view-swap, content-swap, copy)."
       },
       {
         "name": "tab-pill",
@@ -174,8 +174,43 @@
       },
       {
         "name": "enter",
-        "value": "opacity + translateY 6–8px, 200ms, ease-out",
-        "purpose": "Só na primeira abertura de cada aba com o ponteiro."
+        "value": "opacity, 200ms, ease-out (corpo 50ms atrás)",
+        "purpose": "Só na primeira abertura de cada aba com o ponteiro; nas trocas seguintes, view-swap."
+      },
+      {
+        "name": "view-swap",
+        "value": "opacity, 280ms, ease-drawer (reduzido: 240ms)",
+        "purpose": "Trocas seguintes de aba principal, sem deslocamento nem stagger; parte da opacidade na tela; nada após tecla."
+      },
+      {
+        "name": "content-swap",
+        "value": "opacity no contêiner, sem deslocamento, 280ms, ease-drawer (reduzido: 240ms)",
+        "purpose": "Só a troca de semana em Ponderadas; nunca item a item. Projeto (sprint) e Prova (disciplina, tipo) trocam na hora."
+      },
+      {
+        "name": "expand",
+        "value": "maxHeight, 260ms, ease-out",
+        "purpose": "\"Ver tudo / Ver menos\" no clique com o ponteiro, da altura na tela; a máscara sai no fim. Salta após tecla ou com movimento reduzido."
+      },
+      {
+        "name": "copy",
+        "value": "crossfade opacity + blur(2px), 180ms, ease-out",
+        "purpose": "Rótulo Copiar → Copiado! na mesma célula de grid, sem mudar a largura; sem blur com movimento reduzido."
+      },
+      {
+        "name": "segment-pill",
+        "value": "clip-path inset(… round 7px), 260ms, ease-in-out",
+        "purpose": "Folha do segmentado (.kind-filter), mesmo mecanismo da pílula da aba."
+      },
+      {
+        "name": "disclosure",
+        "value": "rotate(90deg), 180ms, ease-out",
+        "purpose": "O + vira − nos <details>; conteúdo com fade onde há ::details-content."
+      },
+      {
+        "name": "turma-swap",
+        "value": "@view-transition navigation: auto, 260ms, ease-out",
+        "purpose": "Crossfade entre documentos ao trocar de turma, onde suportado."
       },
       {
         "name": "bars",

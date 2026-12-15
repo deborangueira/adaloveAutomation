@@ -122,6 +122,20 @@
   }
 }
 
+/* Switching turma loads another page: where the browser supports
+   cross-document view transitions (http, same origin), the two pages
+   crossfade instead of flashing white. Elsewhere (file://, older browsers)
+   nothing changes. Opacity only, so it stays with reduced motion. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -797,6 +811,59 @@ main {
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
 }
 
+/* The chosen segment's sheet slides like the tab pill: a copy of the
+   segments in the active style laid over the real ones, clipped to the
+   chosen one with clip-path: inset(… round 7px) (placed by script.js,
+   segmentPill). The wrapper casts the sheet's shadow. Until it is placed
+   (no script, hidden tab) the active button keeps its own sheet. */
+.kind-filter.has-pill {
+  position: relative;
+}
+
+.kind-filter.has-pill button {
+  position: relative;
+  z-index: 1;
+}
+
+.kind-filter.has-pill button:focus-visible {
+  z-index: 3;
+}
+
+.kind-filter.pill-placed button.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+.seg-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.12)) drop-shadow(0 3px .5px rgba(0, 0, 0, 0.04));
+}
+
+.kind-filter:not(.pill-placed) .seg-indicator {
+  opacity: 0;
+}
+
+.seg-highlight {
+  position: absolute;
+  inset: 0;
+  background: var(--pill);
+  clip-path: inset(50% 50% 50% 50% round 7px);
+}
+
+.seg-highlight-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-size: .8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* Small secondary actions: blue pills in the tinted style (blue text on a
    soft blue fill), as on apple.com and in iOS. */
 .copy-btn,
@@ -826,6 +893,36 @@ main {
 .copy-btn.copied {
   color: var(--accent);
   background: var(--accent-wash);
+}
+
+/* Copiar / Copiado!: both labels share one grid cell, so the button is as
+   wide as the longer one and never shifts the title beside it. The swap is
+   a crossfade with a 2px blur, so it reads as one label changing. */
+.copy-btn {
+  display: inline-grid;
+}
+
+.copy-btn > span {
+  grid-area: 1 / 1;
+  text-align: center;
+  transition: opacity var(--t-state) var(--ease-out), filter var(--t-state) var(--ease-out);
+}
+
+.copy-btn .copy-done,
+.copy-btn.copied .copy-label {
+  opacity: 0;
+  filter: blur(2px);
+}
+
+.copy-btn.copied .copy-done {
+  opacity: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-btn > span {
+    filter: none !important;
+  }
 }
 
 .simulator-reset,
@@ -1237,9 +1334,6 @@ a.link-item .link-item-title {
   display: none;
 }
 
-.hoje-books-details[open] .disclosure-v {
-  display: none;
-}
 
 @media (hover: hover) and (pointer: fine) {
   .hoje-books-summary:hover {
@@ -2059,8 +2153,42 @@ tr.is-edited .grade-input.is-invalid {
   flex: none;
 }
 
-.scope-details[open] .disclosure-v {
-  display: none;
+/* The plus turns into a minus: its vertical stroke turns 90° onto the
+   horizontal one. With reduced motion it fades out instead. */
+.disclosure-v {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--t-state) var(--ease-out);
+}
+
+details[open] > summary .disclosure-v {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disclosure-v {
+    transition: opacity var(--t-state) ease;
+  }
+
+  details[open] > summary .disclosure-v {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+/* The opened content fades in where ::details-content exists; no height
+   animation. Elsewhere it shows at once, as before. */
+@supports selector(::details-content) {
+  .scope-details::details-content,
+  .hoje-books-details::details-content {
+    opacity: 0;
+    transition: opacity var(--t-state) var(--ease-out), content-visibility var(--t-state) allow-discrete;
+  }
+
+  .scope-details[open]::details-content,
+  .hoje-books-details[open]::details-content {
+    opacity: 1;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

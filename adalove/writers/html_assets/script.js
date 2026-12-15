@@ -19,10 +19,10 @@ const subjectAbbr = (name) => SUBJECT_ABBR[name] || name;
 // small color square when it names a disciplina. Never a pill, never a stripe.
 // `label` defaults to the disciplina; a label that is a known disciplina
 // (Adalove sends "Programação" as an encontro label) is shown as its sigla.
-function tag(label, subject) {
+function tag(label, subject, { swatch: withSwatch = true } = {}) {
   const t = el('span', 'tag');
   const name = subject || label;
-  const color = name ? subjectColor(name) : null;
+  const color = withSwatch && name ? subjectColor(name) : null;
   if (color) {
     const swatch = el('span', 'tag-swatch');
     swatch.style.setProperty('--swatch', color);
@@ -70,12 +70,22 @@ function fallbackCopy(text, done) {
   done();
 }
 
+// The button holds both labels stacked in one grid cell (see copyButton),
+// so its width never changes; .copied crossfades them. The timer lives on
+// the button and restarts on every click, so a second click within 1.2s
+// can't leave "Copiado!" stuck.
 function copyText(text, btn) {
-  const original = btn.textContent;
+  const flag = (on) => {
+    btn.classList.toggle('copied', on);
+    const idle = btn.querySelector('.copy-label');
+    const doneLabel = btn.querySelector('.copy-done');
+    if (idle) idle.setAttribute('aria-hidden', String(on));
+    if (doneLabel) doneLabel.setAttribute('aria-hidden', String(!on));
+  };
   const done = () => {
-    btn.textContent = 'Copiado!';
-    btn.classList.add('copied');
-    setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1200);
+    flag(true);
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => flag(false), 1200);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
@@ -126,10 +136,38 @@ function makeExpandable(body) {
     body.classList.add('collapsible');
     const toggle = el('button', 'ver-mais-btn', 'Ver tudo');
     toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', 'false');
+    // The state lives in `expanded`; the .expanded class only drops the
+    // fade mask, which stays on the edge that slides down while the text
+    // unrolls and leaves when the height lands. The height follows a click
+    // with the pointer (an accordion, the one place height animates), from
+    // the height on screen, so a second click mid-way turns back smoothly.
+    // After a key or with reduced motion it jumps, as before.
+    let expanded = false;
     toggle.addEventListener('click', () => {
-      const expanded = body.classList.toggle('expanded');
-      body.style.maxHeight = expanded ? 'none' : collapsed;
+      expanded = !expanded;
+      const startH = body.getBoundingClientRect().height; // read before cancelling
+      body.getAnimations().forEach(a => a.cancel());
       toggle.textContent = expanded ? 'Ver menos' : 'Ver tudo';
+      toggle.setAttribute('aria-expanded', String(expanded));
+      body.style.maxHeight = expanded ? 'none' : collapsed;
+      if (!expanded) body.classList.remove('expanded');
+      if (!canAnimate() || reducedMotion()) {
+        body.classList.toggle('expanded', expanded);
+      } else {
+        const endH = expanded ? body.scrollHeight : parseFloat(collapsed);
+        const anim = body.animate([{ maxHeight: `${startH}px` }, { maxHeight: `${endH}px` }],
+          { duration: T_MOVE, easing: EASE_OUT });
+        // A cancelled animation never finishes, so the mask can't land wrong.
+        if (expanded) anim.onfinish = () => body.classList.add('expanded');
+      }
+      // Folding a long text away with the page scrolled: bring the card
+      // back under the header, at once.
+      if (!expanded) {
+        const card = body.closest('.content-card') || body;
+        const top = card.getBoundingClientRect().top - headerHeight() - 16;
+        if (top < 0) window.scrollBy(0, top);
+      }
     });
     body.after(toggle);
   });
@@ -146,12 +184,70 @@ function numText(target, text) {
 }
 const numEl = (cls, text) => numText(el('span', cls), text);
 
+// ── Movimento ────────────────────────────────────────────────────────────
+// Declared before any render: Prova renders at load and its content swap
+// reads canAnimate, which would throw from the temporal dead zone if this
+// block came later. All transform/opacity/clip-path (height only for the
+// "Ver tudo" accordion) and under 300ms: the tab pill slides, a tab's
+// content enters the first time and fades on later switches, the bars grow
+// once, swapped content fades in. Nothing animates after a keyboard action,
+// and with reduced motion only opacity is left.
+let lastInput = 'pointer';
+// The root carries the modality too, so CSS can drop its state transitions
+// (tab colors, an edited grade's field) while the keyboard is in use.
+document.addEventListener('pointerdown', () => {
+  lastInput = 'pointer';
+  document.documentElement.classList.remove('is-keyboard');
+}, true);
+document.addEventListener('keydown', () => {
+  lastInput = 'keyboard';
+  document.documentElement.classList.add('is-keyboard');
+}, true);
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canAnimate = () => lastInput === 'pointer' && typeof Element.prototype.animate === 'function';
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
+
+const T_STATE = 180; // mirrors --t-state
+const T_MOVE = 260;  // mirrors --t-move
+
+// Shows new content with a fade on Apple's sheet curve (the --ease-drawer
+// token), long enough to read as a transition and not a flicker. Fade only,
+// never a bottom-up travel: tabs and swapped content stay in place. The fade
+// starts from the opacity on screen: quick clicks in a row never blink down
+// to empty, an interrupted swap resumes where it was. Nothing animates after
+// a key. No fill: the end state is the element's own style, so cancelling
+// never leaves it half-faded.
+const EASE_SHEET = 'cubic-bezier(0.32, 0.72, 0, 1)'; // mirrors --ease-drawer
+const T_SWAP = 280;
+const T_SWAP_REDUCED = 240;
+function fadeIn(node, from) {
+  const running = node.getAnimations();
+  // Read before cancelling: the value on screen, mid-fade included.
+  const onScreen = running.length ? parseFloat(getComputedStyle(node).opacity) : null;
+  running.forEach(a => a.cancel());
+  if (!canAnimate()) return;
+  const start = from ?? onScreen ?? 0;
+  if (start >= 0.99) return;
+  node.animate([{ opacity: start }, { opacity: 1 }], {
+    duration: reducedMotion() ? T_SWAP_REDUCED : T_SWAP,
+    easing: EASE_SHEET,
+  });
+}
+
+// The sticky header's height, so a scroll lands the content below it.
+const headerHeight = () => {
+  const head = document.querySelector('.masthead');
+  return head ? head.offsetHeight : 0;
+};
+
 // ── Componentes ──────────────────────────────────────────────────────────
 // Small DOM factories shared by every tab, so each render function only
 // describes *what* to show. Styling lives in style.css under the same names.
 
-// Plus that turns into a minus when its <details> opens (CSS hides the
-// vertical stroke); same 2px round stroke as the other icons.
+// Plus that turns into a minus when its <details> opens (CSS turns the
+// vertical stroke 90° onto the horizontal one); same 2px round stroke as the
+// other icons.
 const ICON_DISCLOSURE = '<line class="disclosure-v" x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>';
 const ICON_EXTERNAL = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>';
 
@@ -229,11 +325,29 @@ function prettyUrl(url) {
 }
 
 function copyButton(label, getText) {
-  const btn = el('button', 'copy-btn', label);
+  const btn = el('button', 'copy-btn');
   btn.type = 'button';
   btn.setAttribute('aria-live', 'polite');
+  const done = el('span', 'copy-done', 'Copiado!');
+  done.setAttribute('aria-hidden', 'true');
+  btn.append(el('span', 'copy-label', label), done);
   btn.addEventListener('click', () => copyText(getText(), btn));
   return btn;
+}
+
+// Swaps what a content pane shows (a sprint, a disciplina, a semana): the
+// old content goes at once and the new one takes its place. `swap` is a
+// user's pick (false for the first render): if the pane's top had scrolled
+// above the header (a long sprint read to the end, then another picked in
+// the sticky nav), the page jumps back to it. `fade` fades the new content
+// in on the container, never per item; Prova and Projeto swap at once.
+function swapContent(root, build, swap = true, { fade = true } = {}) {
+  root.innerHTML = '';
+  build();
+  if (!swap) return;
+  const top = root.getBoundingClientRect().top - headerHeight() - 16;
+  if (top < 0) window.scrollBy(0, top);
+  if (fade) fadeIn(root);
 }
 
 // ContentCard — title + copy button, optional meta line and a rich-text body
@@ -313,6 +427,66 @@ function setupTablist(container, buttons, { label, orientation = 'horizontal', i
 
   mark(initial);
   return { select };
+}
+
+// SegmentPill — the tab pill's mechanism for the segmented controls
+// (.kind-filter): a copy of the segments in the active style laid over the
+// real ones and clipped to the chosen segment with clip-path: inset(…
+// round 7px). On a pointer click the clip slides (260ms, ease-in-out), from
+// the clip on screen when interrupted. It jumps after a key, with reduced
+// motion and when the segments wrapped onto two rows. A control still in a
+// hidden tab has no size: the ResizeObserver places the pill once it shows,
+// and again on every resize. Call place() from onSelect (after the tablist
+// marked the new segment).
+function segmentPill(bar, buttons) {
+  const indicator = el('div', 'seg-indicator');
+  indicator.setAttribute('aria-hidden', 'true');
+  indicator.inert = true;
+  const highlight = el('div', 'seg-highlight');
+  const items = buttons.map(b => highlight.appendChild(el('span', 'seg-highlight-item', b.textContent)));
+  indicator.appendChild(highlight);
+  bar.appendChild(indicator);
+  bar.classList.add('has-pill');
+
+  const clipFor = (b) => {
+    const right = indicator.offsetWidth - b.offsetLeft - b.offsetWidth;
+    const bottom = indicator.offsetHeight - b.offsetTop - b.offsetHeight;
+    return `inset(${b.offsetTop}px ${right}px ${bottom}px ${b.offsetLeft}px round 7px)`;
+  };
+
+  function place(animate) {
+    const target = buttons.find(b => b.classList.contains('active'));
+    if (!target || !bar.offsetWidth) return;
+    const placed = bar.classList.contains('pill-placed');
+    // The value on screen right now, mid-flight included.
+    const current = placed ? getComputedStyle(highlight).clipPath : null;
+    highlight.getAnimations().forEach(a => a.cancel());
+    items.forEach((item, i) => {
+      const b = buttons[i];
+      item.style.left = `${b.offsetLeft}px`;
+      item.style.top = `${b.offsetTop}px`;
+      item.style.width = `${b.offsetWidth}px`;
+      item.style.height = `${b.offsetHeight}px`;
+    });
+    const to = clipFor(target);
+    highlight.style.clipPath = to;
+    bar.classList.add('pill-placed');
+    const oneRow = buttons.every(b => b.offsetTop === buttons[0].offsetTop);
+    if (!animate || !oneRow || !current || current === 'none' || current === to || reducedMotion()) return;
+    highlight.animate([{ clipPath: current }, { clipPath: to }], { duration: T_MOVE, easing: EASE_IN_OUT });
+  }
+
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(() => {
+      if (!bar.isConnected) { observer.disconnect(); return; }
+      place(false);
+    });
+    observer.observe(bar);
+  } else {
+    window.addEventListener('resize', () => place(false));
+    requestAnimationFrame(() => place(false));
+  }
+  return { place };
 }
 
 // NavList — the vertical menu beside each split view (Sprints, disciplinas,
@@ -551,7 +725,9 @@ safeRender('calendario', function renderResumo() {
     row.appendChild(compCell);
 
     const pondCell = el('div', 'ponderadas-cell');
-    w.ponderadasSubjects.forEach(s => pondCell.appendChild(tag(s)));
+    // Just the siglas here: the color squares belong to the composition
+    // legend below.
+    w.ponderadasSubjects.forEach(s => pondCell.appendChild(tag(s, null, { swatch: false })));
     row.appendChild(pondCell);
 
     root.appendChild(row);
@@ -687,9 +863,14 @@ safeRender('projeto', function renderProjeto() {
     return;
   }
 
-  function renderContent(sprint) {
-    contentRoot.innerHTML = '';
-    sprint.artifacts.forEach(a => appendContentCard(contentRoot, { title: a.caption, html: a.html }));
+  // The sprint on screen: picking it again changes nothing (no blink).
+  let shown = null;
+  function renderContent(sprint, animate = true) {
+    if (sprint === shown) return;
+    shown = sprint;
+    swapContent(contentRoot, () => {
+      sprint.artifacts.forEach(a => appendContentCard(contentRoot, { title: a.caption, html: a.html }));
+    }, animate, { fade: false });
   }
 
 
@@ -703,7 +884,7 @@ safeRender('projeto', function renderProjeto() {
   // as 0 — makeExpandable's overflow check would always come up empty. Defer
   // the first render until the tab is actually visible, so the measurement
   // reflects real layout.
-  onFirstShow('projeto', () => renderContent(DATA.projeto[0]));
+  onFirstShow('projeto', () => renderContent(DATA.projeto[0], false));
 });
 
 // ── Prova ────────────────────────────────────────────────────────────────
@@ -729,61 +910,70 @@ safeRender('prova', function renderProva() {
     downloadText(`prova-${slug}.md`, DATA.exports.prova[currentSubject.name]);
   });
 
-  function renderContent() {
-    contentRoot.innerHTML = '';
-    const subj = currentSubject;
+  function renderContent(animate = true) {
+    swapContent(contentRoot, () => {
+      const subj = currentSubject;
 
-    if (currentKind === 'instrucoes') {
-      if (!subj.instrucoesBySprint.length) {
-        contentRoot.appendChild(emptyState('Nenhuma instrução registrada.'));
-      } else {
-        subj.instrucoesBySprint.forEach(s => {
-          contentRoot.appendChild(el('p', 'meta', `Sprint ${s.sprint}`));
+      if (currentKind === 'instrucoes') {
+        if (!subj.instrucoesBySprint.length) {
+          contentRoot.appendChild(emptyState('Nenhuma instrução registrada.'));
+        } else {
+          subj.instrucoesBySprint.forEach(s => {
+            contentRoot.appendChild(el('p', 'meta', `Sprint ${s.sprint}`));
+            const ul = el('ul', 'plain');
+            s.titles.forEach(t => ul.appendChild(el('li', null, t)));
+            contentRoot.appendChild(ul);
+          });
+        }
+      } else if (currentKind === 'autoestudo') {
+        if (!subj.autoestudo.length) {
+          contentRoot.appendChild(emptyState('Nenhum autoestudo registrado.'));
+        } else {
           const ul = el('ul', 'plain');
-          s.titles.forEach(t => ul.appendChild(el('li', null, t)));
+          subj.autoestudo.forEach(t => ul.appendChild(el('li', null, t)));
           contentRoot.appendChild(ul);
-        });
+        }
+      } else if (currentKind === 'links') {
+        if (subj.links.length) {
+          const head = el('div', 'card-head');
+          head.appendChild(el('h4', null, 'Links'));
+          head.appendChild(copyButton('Copiar todos', () => subj.links.join('\n')));
+          contentRoot.appendChild(head);
+          contentRoot.appendChild(linkList(subj.links.map(u => ({ title: prettyUrl(u), url: u, tooltip: u }))));
+        } else {
+          contentRoot.appendChild(emptyState('Nenhum link registrado.'));
+        }
+        if (subj.books.length) {
+          contentRoot.appendChild(el('h4', 'list-heading', 'Referências a livros'));
+          contentRoot.appendChild(linkList(subj.books.map(u => ({ title: prettyUrl(u), url: u, tooltip: u }))));
+        }
       }
-    } else if (currentKind === 'autoestudo') {
-      if (!subj.autoestudo.length) {
-        contentRoot.appendChild(emptyState('Nenhum autoestudo registrado.'));
-      } else {
-        const ul = el('ul', 'plain');
-        subj.autoestudo.forEach(t => ul.appendChild(el('li', null, t)));
-        contentRoot.appendChild(ul);
-      }
-    } else if (currentKind === 'links') {
-      if (subj.links.length) {
-        const head = el('div', 'card-head');
-        head.appendChild(el('h4', null, 'Links'));
-        head.appendChild(copyButton('Copiar todos', () => subj.links.join('\n')));
-        contentRoot.appendChild(head);
-        contentRoot.appendChild(linkList(subj.links.map(u => ({ title: prettyUrl(u), url: u, tooltip: u }))));
-      } else {
-        contentRoot.appendChild(emptyState('Nenhum link registrado.'));
-      }
-      if (subj.books.length) {
-        contentRoot.appendChild(el('h4', 'list-heading', 'Referências a livros'));
-        contentRoot.appendChild(linkList(subj.books.map(u => ({ title: prettyUrl(u), url: u, tooltip: u }))));
-      }
-    }
+    }, animate, { fade: false });
   }
 
   navList(navRoot, DATA.prova, {
     label: 'Disciplinas',
     getLabel: s => s.name,
     getColor: s => subjectColor(s.name),
-    onSelect: subj => { currentSubject = subj; renderContent(); },
+    // Picking the subject already on screen changes nothing: no re-render, no blink.
+    onSelect: subj => { if (subj === currentSubject) return; currentSubject = subj; renderContent(); },
   });
 
   const kindFilter = document.getElementById('prova-kind-filter');
   const kindButtons = [...kindFilter.querySelectorAll('button')];
+  const kindPill = segmentPill(kindFilter, kindButtons);
   setupTablist(kindFilter, kindButtons, {
     label: 'Tipo de conteúdo',
-    onSelect: i => { currentKind = kindButtons[i].dataset.kind; renderContent(); },
+    onSelect: i => {
+      // The pill slides in the same frame the content changes: one moment.
+      kindPill.place(canAnimate());
+      if (kindButtons[i].dataset.kind === currentKind) return;
+      currentKind = kindButtons[i].dataset.kind;
+      renderContent();
+    },
   });
 
-  renderContent();
+  renderContent(false);
 });
 
 // ── Ponderadas ───────────────────────────────────────────────────────────
@@ -796,13 +986,18 @@ safeRender('ponderadas', function renderPonderadas() {
     return;
   }
 
-  function renderContent(week) {
-    contentRoot.innerHTML = '';
-    week.items.forEach(item => {
-      appendContentCard(contentRoot, {
-        title: item.caption, meta: item.professor, html: item.html, subject: item.subject, weight: item.weight,
+  // The semana on screen: picking it again changes nothing (no blink).
+  let shown = null;
+  function renderContent(week, animate = true) {
+    if (week === shown) return;
+    shown = week;
+    swapContent(contentRoot, () => {
+      week.items.forEach(item => {
+        appendContentCard(contentRoot, {
+          title: item.caption, meta: item.professor, html: item.html, subject: item.subject, weight: item.weight,
+        });
       });
-    });
+    }, animate);
   }
 
 
@@ -814,7 +1009,7 @@ safeRender('ponderadas', function renderPonderadas() {
 
   // Same reasoning as Projeto: defer the first render until the tab is
   // actually visible, since makeExpandable's overflow check needs real layout.
-  onFirstShow('ponderadas', () => renderContent(DATA.ponderadas[0]));
+  onFirstShow('ponderadas', () => renderContent(DATA.ponderadas[0], false));
 });
 
 // ── Notas / Faltas: helpers ────────────────────────────────────────────
@@ -1408,18 +1603,42 @@ if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSim
       return b;
     });
     group.appendChild(bar);
+    const pill = segmentPill(bar, buttons);
     setupTablist(bar, buttons, {
       label: labelText,
       initial: Math.max(0, options.findIndex(o => o.value === current)),
-      onSelect: i => onChange(options[i].value),
+      onSelect: i => { pill.place(canAnimate()); onChange(options[i].value); },
     });
     return group;
   }
 
   function update() { save(); renderOutcome(); }
 
+  // "Por categoria" adds a row of assumed grades; switching mode only adds
+  // or removes that row, so the segment just clicked (and its focus) stays.
+  // Added by a click, the row fades in; removed, it goes at once.
+  let assumedRow = null;
+  function syncAssumed(animate) {
+    const wanted = settings.mode === 'categoria';
+    if (!wanted && assumedRow) {
+      assumedRow.remove();
+      assumedRow = null;
+    } else if (wanted && !assumedRow) {
+      assumedRow = el('div', 'simulator-assumed');
+      proj.assumedGroups.forEach(g => {
+        const info = categoryInfo(g, st.groupLabel[g]);
+        assumedRow.appendChild(field(info.label, settingInput(`Nota assumida — ${info.label}`, () => settings.assumed[g], v => { settings.assumed[g] = v; }), 'assumed-field'));
+      });
+      controls.appendChild(assumedRow);
+      if (animate) fadeIn(assumedRow);
+    }
+  }
+
+  // Built at load and again by "Restaurar padrões" (which re-syncs every
+  // value, without any fade).
   function renderControls() {
     controls.innerHTML = '';
+    assumedRow = null;
     controls.appendChild(field('Meta final', settingInput('Meta final', () => settings.target, v => { settings.target = v; })));
     controls.appendChild(choice('Participação',
       Object.keys(proj.participation).map(k => ({ value: k, label: k, title: `×${fmtNumber(proj.participation[k])}` })),
@@ -1427,15 +1646,8 @@ if (NOTAS_STATE && DATA.notas.projection) safeRender('notas', function renderSim
     controls.appendChild(choice('Nota para itens sem nota', [
       { value: 'manter', label: 'Até o momento', title: 'Manter a média até o momento' },
       { value: 'categoria', label: 'Por categoria', title: 'Uma nota assumida por categoria' },
-    ], settings.mode, v => { settings.mode = v; renderControls(); update(); }));
-    if (settings.mode === 'categoria') {
-      const row = el('div', 'simulator-assumed');
-      proj.assumedGroups.forEach(g => {
-        const info = categoryInfo(g, st.groupLabel[g]);
-        row.appendChild(field(info.label, settingInput(`Nota assumida — ${info.label}`, () => settings.assumed[g], v => { settings.assumed[g] = v; }), 'assumed-field'));
-      });
-      controls.appendChild(row);
-    }
+    ], settings.mode, v => { settings.mode = v; syncAssumed(true); update(); }));
+    syncAssumed(false);
   }
 
   reset.addEventListener('click', () => {
@@ -1851,10 +2063,11 @@ function absenceSimulator(b, s, ruler) {
     });
     group.appendChild(bar);
     controls.appendChild(group);
+    const pill = segmentPill(bar, buttons);
     setupTablist(bar, buttons, {
       label: 'Peso de cada check-in',
       initial: weights.indexOf(state.weight),
-      onSelect: i => { state.weight = weights[i]; update(); },
+      onSelect: i => { pill.place(canAnimate()); state.weight = weights[i]; update(); },
     });
   }
 
@@ -2174,38 +2387,19 @@ views.forEach(v => {
   v.setAttribute('role', 'tabpanel');
   v.setAttribute('aria-labelledby', `tab-${v.id.replace(/^view-/, '')}`);
 });
-// ── Movimento ────────────────────────────────────────────────────────────
-// Three moments, all transform/opacity and under 300ms: the section rule
-// slides, the content enters, the bars grow (the last two only the first time
-// a tab opens). Nothing animates after a keyboard action, and with reduced
-// motion only opacity is left.
-let lastInput = 'pointer';
-// The root carries the modality too, so CSS can drop its state transitions
-// (tab colors, an edited grade's field) while the keyboard is in use.
-document.addEventListener('pointerdown', () => {
-  lastInput = 'pointer';
-  document.documentElement.classList.remove('is-keyboard');
-}, true);
-document.addEventListener('keydown', () => {
-  lastInput = 'keyboard';
-  document.documentElement.classList.add('is-keyboard');
-}, true);
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const canAnimate = () => lastInput === 'pointer' && typeof Element.prototype.animate === 'function';
-const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
-const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
 
 // The content enters once, the first time a tab opens: the first block
 // leads and the body follows 50ms behind and travels less. Later switches
-// (dozens a day) show the tab at once.
+// (dozens a day) only fade (see showView).
 function enterView(view) {
   if (!canAnimate()) return;
   view.getAnimations({ subtree: true }).forEach(a => a.cancel());
   const reduce = reducedMotion();
   [...view.children].forEach((part, i) => {
     const lead = i === 0;
-    const from = reduce ? { opacity: 0 } : { opacity: 0, transform: `translateY(${lead ? 8 : 6}px)` };
-    const to = reduce ? { opacity: 1 } : { opacity: 1, transform: 'none' };
+    // Fade only: a page that changes stays in place (no bottom-up travel).
+    const from = { opacity: 0 };
+    const to = { opacity: 1 };
     part.animate([from, to], {
       duration: reduce ? 160 : 200,
       delay: reduce || lead ? 0 : 50,
@@ -2232,19 +2426,38 @@ function growBars(view) {
   });
 }
 
+// Later switches (dozens a day) bring the tab in with fadeIn, fade only,
+// 280ms (240ms with reduced motion): no stagger, nothing after a key. The
+// tab leaving goes at once (no crossfade). Quick clicks A→B→C start C from the opacity B was at, and
+// whatever was still running in the tab leaving (its fade, its first
+// entrance, its bars) is cancelled to its end state.
 const shownViews = new Set();
+let currentView = null;
 function showView(name) {
+  // setupTablist calls onSelect for the active tab too: re-clicking it must not blink.
+  if (name === currentView) return;
+  const prev = currentView && document.getElementById(`view-${currentView}`);
+  let carry = null;
+  if (prev) {
+    // Read before cancelling: the opacity on screen if it was mid-fade.
+    if (prev.getAnimations().length) carry = parseFloat(getComputedStyle(prev).opacity);
+    prev.getAnimations({ subtree: true }).forEach(a => a.cancel());
+  }
   views.forEach(v => v.classList.toggle('active', v.id === `view-${name}`));
   exportLinks.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   runFirstShow(name);
   const view = document.getElementById(`view-${name}`);
   const first = !shownViews.has(name);
   // The first tab is on screen at load: no entrance for the page itself.
+  // One entrance per container: the first opening keeps enterView + growBars.
   if (shownViews.size && first) {
     enterView(view);
     growBars(view);
+  } else if (shownViews.size) {
+    fadeIn(view, carry ?? 0);
   }
   shownViews.add(name);
+  currentView = name;
 }
 const tabStrip = document.querySelector('.tabs');
 const tabIndicator = tabStrip.querySelector('.tab-indicator');

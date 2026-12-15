@@ -310,10 +310,17 @@ Uma linha por semana: o número, a barra de composição em retângulos com 2px 
 ### Movimento
 - Curvas: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` (curva forte de UI: entradas, pressão); `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` (movimento na tela: a pílula); `--ease-drawer` `cubic-bezier(0.32, 0.72, 0, 1)`, reservada para gavetas e painéis (hoje nenhum).
 - Pílula da aba: uma cópia da fileira de abas no estilo ativo (`aria-hidden`, `inert`) sobreposta às abas e recortada com `clip-path: inset(… round 999px)`; o recorte desliza em 260ms com `--ease-in-out` e as pontas ficam redondas o tempo todo. Um novo clique parte do recorte que está na tela (valor computado lido antes de cancelar a animação).
-- Entrada do conteúdo só na primeira vez que a aba abre com o ponteiro: opacidade e 6–8px, 200ms; nas trocas seguintes a aba aparece direto.
+- Troca de aba principal: só fade, sem deslocamento de baixo para cima. Na primeira vez que a aba abre com o ponteiro, opacidade em 200ms com o corpo 50ms atrás; nas trocas seguintes, fade de 280ms na curva de sheet (`--ease-drawer`), 240ms com movimento reduzido, sem stagger; nada após tecla. Re-clicar a aba ativa não faz nada; cliques rápidos partem da opacidade que está na tela.
+- Troca de conteúdo dentro da aba: em Projeto (sprint) e Prova (disciplina e tipo) é instantânea, sem fade nem deslocamento. Em Ponderadas (semana) o novo conteúdo entra só com fade, 280ms `--ease-drawer`, no contêiner (240ms com movimento reduzido), nunca item a item. Se o topo do conteúdo estava acima do cabeçalho, a página sobe até ele na hora (sem rolagem suave).
+- "Ver tudo / Ver menos": a altura acompanha em 260ms `--ease-out` (WAAPI em `max-height`, só no clique com o ponteiro; é o único lugar em que altura anima, como acordeão), partindo da altura na tela. A máscara de fade desce com o texto e só sai quando a altura chega. `aria-expanded` no botão. Após tecla ou com movimento reduzido, salta.
+- Copiar: os dois rótulos ("Copiar" e "Copiado!") na mesma célula de grid, então a largura nunca muda; crossfade de opacidade com `blur(2px)` em 180ms (sem blur com movimento reduzido). Cada clique reinicia o timer de 1,2s.
+- Segmentados (`.kind-filter`): a folha do segmento escolhido desliza como a pílula das abas (cópia recortada com `clip-path: inset(… round 7px)`, 260ms `--ease-in-out`, parte do valor na tela). Salta após tecla, com movimento reduzido ou quando os segmentos quebram em duas linhas.
+- Disclosures (`<details>`): o traço vertical do "+" gira 90° e vira "−" em 180ms; com movimento reduzido, some com fade. O conteúdo aberto entra com fade de opacidade onde há `::details-content`.
+- Simulador de notas: trocar para "Por categoria" só insere a linha de notas assumidas (com fade de opacidade 180ms no clique) e não recria os controles; o foco fica no segmento clicado.
+- Troca de turma: `@view-transition { navigation: auto }`, crossfade de 260ms entre documentos onde houver suporte (http, mesma origem); em `file://` nada muda.
 - Barras: revelação por `clip-path: inset(0 100% 0 0 round 4px)` → `inset(0 round 4px)` na primeira exibição, 220ms, atrasos 30/55/75/90ms.
 - Vidro da cápsula: `blur(16px) saturate(180%)`.
-- Só transform, opacity e clip-path. Estados em 180ms; pressão `scale(0.97)` em 120ms. Hover só com `(hover: hover) and (pointer: fine)`.
+- Só transform, opacity e clip-path (altura só no "Ver tudo"). Nenhuma animação usa `fill: forwards`; tudo é interrompível. Estados em 180ms; pressão `scale(0.97)` em 120ms. Hover só com `(hover: hover) and (pointer: fine)`.
 - Digitar no simulador de faltas não anima nada: o trecho simulado da régua muda direto.
 - Depois de qualquer tecla nada anima; com movimento reduzido, só opacidade (a pílula salta, as barras não crescem).
 

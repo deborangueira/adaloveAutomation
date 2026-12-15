@@ -6,7 +6,12 @@ import webbrowser
 from cli.ui import _ok
 
 
-def serve(port: int = 5000, idle_minutes: int = 120) -> None:
+# Not 5000: macOS's AirPlay Receiver listens there on every interface, and
+# the browser can land on it instead ("Access to 127.0.0.1 was denied").
+DEFAULT_PORT = 5050
+
+
+def serve(port: int = DEFAULT_PORT, idle_minutes: int = 120) -> None:
     """Sobe um servidor local e abre o navegador — protótipo pra ir reduzindo o
     uso do terminal: Setup e Abrir Dashboard viram páginas em vez de prompts.
 

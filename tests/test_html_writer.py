@@ -271,6 +271,8 @@ def test_calendar_sidebar_and_hoje_card_present_in_template(tmp_output):
     html = write_html_dashboard(activities, make_section("T1"), TEACHER_SUBJECTS, tmp_output).read_text(encoding="utf-8")
     assert "calendar-sidebar" in html
     assert "id=\"hoje-card\"" in html
+    assert "sprints-scroll" in html
+    assert 'id="sprints"' in html and 'aria-label="Encontros por sprint"' in html
 
 
 def test_encontros_carry_autoestudos_and_books(tmp_output):
