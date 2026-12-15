@@ -578,7 +578,18 @@ safeRender(null, function renderTurmaSwitcher() {
     const selectedCaption = selectedOpt ? selectedOpt.dataset.caption : '';
 
     if (window.location.protocol.startsWith('http')) {
-      window.location.href = `/dashboard?section=${encodeURIComponent(selectedUuid)}`;
+      // Switching turma changes saved config, so it goes through POST /turma
+      // (CSRF-guarded by the server's Origin check), never a GET link.
+      const form = document.createElement('form');
+      form.method = 'post';
+      form.action = '/turma';
+      const field = document.createElement('input');
+      field.type = 'hidden';
+      field.name = 'section_uuid';
+      field.value = selectedUuid;
+      form.appendChild(field);
+      document.body.appendChild(form);
+      form.submit();
     } else if (selectedCaption && selectedCaption !== DATA.turma) {
       window.location.href = `../${selectedCaption}/dashboard.html`;
     }

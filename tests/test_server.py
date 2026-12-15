@@ -5,6 +5,10 @@ from adalove.models.section_info import SectionInfo
 from adalove.models.student_status import StudentStatus
 from cli.server import create_app
 
+# Fictional section ids in the real shape: 32 lowercase hex chars.
+SEC1 = "1" * 32
+SEC2 = "abcdef0123456789abcdef0123456789"
+
 
 @pytest.fixture(autouse=True)
 def clean_config(tmp_path, monkeypatch):
@@ -156,27 +160,72 @@ def test_switch_turma_updates_config_and_redirects(client, monkeypatch):
     activities = [make_activity(professor="Prof A", axis_caption="COM")]
     monkeypatch.setattr("cli.server.AdaloveClient", lambda api_url, token: _FakeClient(api_url, token, activities))
 
-    resp = client.post("/turma", data={"section_uuid": "sec2"})
+    resp = client.post("/turma", data={"section_uuid": SEC2}, headers={"Origin": "http://localhost"})
     assert resp.status_code == 302
     assert resp.headers["Location"] == "/dashboard"
 
     saved = load_config()
-    assert "sec2" in saved["api_url"]
+    assert SEC2 in saved["api_url"]
 
 
-def test_dashboard_with_section_query_param(client, monkeypatch):
+def test_dashboard_get_with_section_does_not_switch_turma(client, monkeypatch):
+    """A plain navigation (reachable from any site) must never change config."""
     from adalove.config.settings import load_config, save_config
-    save_config({"api_url": "https://apiv2.inteli.edu.br/sections/sec1/userdata", "token": "Bearer x", "teacher_subjects": {}})
+    original = f"https://apiv2.inteli.edu.br/sections/{SEC1}/userdata"
+    save_config({"api_url": original, "token": "Bearer x", "teacher_subjects": {}})
 
     activities = [make_activity(professor="Prof A", axis_caption="COM")]
     monkeypatch.setattr("cli.server.AdaloveClient", lambda api_url, token: _FakeClient(api_url, token, activities))
     monkeypatch.setattr("cli.server.token_expired", lambda token: False)
 
-    resp = client.get("/dashboard?section=sec2")
+    resp = client.get(f"/dashboard?section={SEC2}")
     assert resp.status_code == 200
 
-    saved = load_config()
-    assert "sec2" in saved["api_url"]
+    assert load_config()["api_url"] == original
+
+
+def test_dashboard_without_section_still_works(client, monkeypatch):
+    from adalove.config.settings import save_config
+    save_config({"api_url": f"https://apiv2.inteli.edu.br/sections/{SEC1}/userdata", "token": "Bearer x", "teacher_subjects": {}})
+    monkeypatch.setattr("cli.server.AdaloveClient", lambda api_url, token: _FakeClient(api_url, token, []))
+    monkeypatch.setattr("cli.server.token_expired", lambda token: False)
+
+    assert client.get("/dashboard").status_code == 200
+
+
+@pytest.mark.parametrize("bad", [
+    "sec2",
+    "../../etc",
+    SEC2.upper(),
+    SEC2 + "0",
+    "0aaf5f08-fd1d-e128-220e-f7673e1ceb2d",
+    f"{SEC2}/userdata?x=1",
+])
+def test_switch_turma_rejects_invalid_uuid(client, monkeypatch, bad):
+    from adalove.config.settings import load_config, save_config
+    original = f"https://apiv2.inteli.edu.br/sections/{SEC1}/userdata"
+    save_config({"api_url": original, "token": "Bearer x", "teacher_subjects": {}})
+    monkeypatch.setattr("cli.server.AdaloveClient", lambda api_url, token: _FakeClient(api_url, token, []))
+
+    resp = client.post("/turma", data={"section_uuid": bad}, headers={"Origin": "http://localhost"})
+    assert resp.status_code == 400
+    assert load_config()["api_url"] == original
+
+
+def test_setup_is_not_triggered_by_get(client, monkeypatch):
+    """Opening Chromium must need a POST, so a link from another site can't."""
+    calls = []
+    monkeypatch.setattr("cli.server._capture_credentials", lambda: calls.append(1))
+    assert client.get("/setup").status_code == 405
+    assert calls == []
+
+
+def test_cross_site_setup_post_is_rejected(client, monkeypatch):
+    calls = []
+    monkeypatch.setattr("cli.server._capture_credentials", lambda: calls.append(1))
+    resp = client.post("/setup", headers={"Origin": "https://evil.example"})
+    assert resp.status_code == 403
+    assert calls == []
 
 
 
@@ -209,7 +258,7 @@ def test_second_click_during_capture_gets_waiting_page(client, monkeypatch):
     body = resp.get_data(as_text=True)
     assert "Aguardando login" in body
     assert "/capture/wait?next=/dashboard" in body
-    assert client.get("/setup").get_data(as_text=True).count("Aguardando login") == 1
+    assert client.post("/setup").get_data(as_text=True).count("Aguardando login") == 1
     assert "Aguardando login" in client.get("/capture/wait?next=/dashboard").get_data(as_text=True)
 
     release.set()
@@ -247,7 +296,7 @@ def test_setup_falls_back_to_manual_without_playwright(client, monkeypatch):
         raise ImportError("Playwright não está instalado.")
 
     monkeypatch.setattr("cli.server._capture_credentials", no_playwright)
-    resp = client.get("/setup")
+    resp = client.post("/setup")
     assert resp.status_code == 302
     assert resp.headers["Location"] == "/setup/manual"
 
@@ -288,7 +337,7 @@ def test_teacher_names_from_the_api_are_escaped(client, monkeypatch):
 
 
 def test_cross_site_post_is_rejected(client):
-    resp = client.post("/turma", data={"section_uuid": "sec2"}, headers={"Origin": "https://evil.example"})
+    resp = client.post("/turma", data={"section_uuid": SEC2}, headers={"Origin": "https://evil.example"})
     assert resp.status_code == 403
 
 

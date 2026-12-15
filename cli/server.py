@@ -10,6 +10,7 @@ exactly as before, this is an additive way in, not a replacement (yet).
 
 from __future__ import annotations
 
+import re
 import threading
 from urllib.parse import urlsplit
 
@@ -27,6 +28,15 @@ from cli.server_runtime import IdleWatchdog, interrupt_main_process
 OUTPUT_ROOT = OUTPUT_DIR
 
 _LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
+
+# Adalove section ids are 32 lowercase hex chars (no hyphens) — the same shape
+# extract_section_uuid() reads back out of the api_url.
+_SECTION_UUID_RE = re.compile(r"[0-9a-f]{32}")
+
+
+def _valid_section_uuid(value: str | None) -> bool:
+    return bool(value) and _SECTION_UUID_RE.fullmatch(value) is not None
+
 
 def _error_page(message: str, back_href: str = "/") -> str:
     return render_template("error.html", message=str(message), back_href=back_href)
@@ -163,9 +173,13 @@ def create_app(idle_timeout: float | None = None) -> Flask:
 
     @app.post("/turma")
     def switch_turma():
+        """The only way to change the active turma: a POST (covered by the
+        Origin check above), never a plain link/navigation."""
         section_uuid = request.form.get("section_uuid")
         if not section_uuid:
             return redirect(url_for("home"))
+        if not _valid_section_uuid(section_uuid):
+            abort(400)
         try:
             config = load_config()
         except FileNotFoundError:
@@ -173,8 +187,10 @@ def create_app(idle_timeout: float | None = None) -> Flask:
         _switch_section(config, section_uuid)
         return redirect(url_for("dashboard_view"))
 
-    @app.get("/setup")
+    @app.post("/setup")
     def setup_start():
+        """POST-only: opening a Chromium window must not be triggerable by a
+        hostile page just linking here (the Origin check covers POSTs)."""
         try:
             api_url, token = run_capture()
         except CaptureInProgress:
@@ -248,10 +264,6 @@ def create_app(idle_timeout: float | None = None) -> Flask:
         except FileNotFoundError:
             return redirect(url_for("home"))
 
-        req_section = request.args.get("section")
-        if req_section and build_section_url(req_section) != config.get("api_url"):
-            _switch_section(config, req_section)
-
         if token_expired(config.get("token", "")):
             try:
                 api_url, token = run_capture()
@@ -275,7 +287,7 @@ def create_app(idle_timeout: float | None = None) -> Flask:
             config["section_caption"] = section.section_caption
             save_config(config)
         except PermissionError:
-            return _error_page("Sessão expirada — reconfigure as credenciais.", back_href="/setup")
+            return _error_page("Sessão expirada — reconfigure as credenciais.", back_href="/")
         except (ConnectionError, ValueError) as e:
             return _error_page(str(e))
 

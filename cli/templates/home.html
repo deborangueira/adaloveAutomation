@@ -3,7 +3,7 @@
   <h1>Adalove</h1>
 {% if not configured %}
   <p class="sub">Ainda sem credenciais configuradas.</p>
-  <a class="btn" href="/setup">Configurar credenciais</a>
+  <form method="post" action="/setup" style="margin:0"><button class="btn" type="submit">Configurar credenciais</button></form>
 {% else %}
   <p class="sub">Credenciais configuradas.</p>
   <div class="card">
@@ -29,6 +29,6 @@
     </form>
     {% endif %}
   </div>
-  <a class="btn secondary" href="/setup">Reconfigurar credenciais</a>
+  <form method="post" action="/setup" style="margin:0"><button class="btn secondary" type="submit">Reconfigurar credenciais</button></form>
 {% endif %}
 {% endblock %}
