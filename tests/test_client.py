@@ -208,8 +208,8 @@ def test_fetch_dashboard_data_missing_section_returns_empty_date(client):
 
 
 def test_build_section_url():
-    url = AdaloveClient.build_section_url("0aaf5f08fd1de128220ef7673e1ceb2d")
-    assert url == "https://apiv2.inteli.edu.br/sections/0aaf5f08fd1de128220ef7673e1ceb2d/userdata"
+    url = AdaloveClient.build_section_url("deadbeefcafe0123456789abcdef0042")
+    assert url == "https://apiv2.inteli.edu.br/sections/deadbeefcafe0123456789abcdef0042/userdata"
 
 
 def test_fetch_sections_success(client):

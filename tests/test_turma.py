@@ -8,8 +8,8 @@ from cli.commands.turma import escolher_turma
 
 
 def test_extract_section_uuid():
-    url = "https://apiv2.inteli.edu.br/sections/0aaf5f08fd1de128220ef7673e1ceb2d/userdata"
-    assert _extract_section_uuid(url) == "0aaf5f08fd1de128220ef7673e1ceb2d"
+    url = "https://apiv2.inteli.edu.br/sections/deadbeefcafe0123456789abcdef0042/userdata"
+    assert _extract_section_uuid(url) == "deadbeefcafe0123456789abcdef0042"
     assert _extract_section_uuid("https://example.com/other") is None
 
 

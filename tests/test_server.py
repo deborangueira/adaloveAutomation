@@ -198,7 +198,7 @@ def test_dashboard_without_section_still_works(client, monkeypatch):
     "../../etc",
     SEC2.upper(),
     SEC2 + "0",
-    "0aaf5f08-fd1d-e128-220e-f7673e1ceb2d",
+    "deadbeef-cafe-0123-4567-89abcdef0042",
     f"{SEC2}/userdata?x=1",
 ])
 def test_switch_turma_rejects_invalid_uuid(client, monkeypatch, bad):
