@@ -60,9 +60,22 @@ pip install playwright && playwright install chromium
 adalove          # menu interativo principal
 adalove setup    # (re)configurar credenciais
 adalove fetch    # ir direto pro filtro livre (Buscar)
+adalove serve [--port 5050] [--idle-minutes 120]   # mesmo fluxo, pelo navegador
 ```
 
 Na primeira execução, escolha **Setup**. A partir daí, é só abrir `adalove` e navegar pelo menu — todas as opções acima ficam disponíveis ali.
+
+### Pelo navegador: `adalove serve`
+
+`adalove serve` sobe um servidor local (só em `127.0.0.1`) e abre o navegador numa página com **Configurar credenciais**, **Abrir Dashboard** e a troca de turma, sem precisar navegar pelo menu do terminal. O menu continua funcionando igual; isso é um caminho a mais.
+
+- **Porta:** padrão `5050`, ajustável com `--port`. Não é `5000` porque no macOS o Receptor AirPlay já escuta nessa porta em todas as interfaces, e o navegador pode cair nele em vez do servidor ("Access to 127.0.0.1 was denied").
+- **Encerramento:** o servidor se desliga sozinho depois de `--idle-minutes` sem uso (padrão 120; `0` desativa), ou com Ctrl+C. Rodar `adalove serve` de novo encerra antes qualquer instância anterior que ainda esteja de pé.
+- **Proteção:** só aceita requisições com host de loopback, e ações que mudam algo (trocar turma, abrir a janela de login) só acontecem por POST vindo da própria página.
+
+### Launcher de duplo clique (macOS)
+
+`Abrir Adalove.command`, na raiz do projeto, faz o mesmo sem digitar nada: dê dois cliques e ele ativa o `.venv` do projeto e roda `adalove serve`. Se o `.venv` ainda não existir, ele avisa para fazer a instalação primeiro. Fechar a janela do Terminal encerra o servidor.
 
 Quer entender como cada atividade é identificada dentro do JSON da Adalove (e o que cada botão "Exportar dados" do dashboard gera)? Isso está documentado à parte em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md).
 
@@ -110,6 +123,11 @@ adalove/
   writers/     # geração de cada arquivo Markdown de saída, e o dashboard.html (writers/html.py)
 cli/
   main.py      # entry-point Typer com o menu interativo (Rich + questionary)
+  commands/    # um módulo por comando (abrir_dashboard, fetch, progresso,
+               # serve, setup, turma), registrados em main.py
+  server.py    # app Flask do `adalove serve` (setup, dashboard, troca de turma)
+  server_runtime.py  # ciclo de vida do servidor: desligamento por inatividade e PID file
+  templates/   # páginas HTML (Jinja) do servidor local
 tests/         # testes unitários (pytest)
 output/        # arquivos gerados (gitignored)
 ```
