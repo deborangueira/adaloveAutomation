@@ -12,7 +12,7 @@ Estudantes do Inteli (primeira usuária: a própria autora, aluna de Engenharia 
 
 ## Product Purpose
 
-O Adalove CLI busca os dados da plataforma acadêmica Adalove pela API (com a sessão da própria pessoa) e gera um `dashboard.html` estático e único. Hoje são sete abas: Calendário, Projeto, Prova, Ponderadas, Notas, Faltas e Turma. O produto dá sucesso quando a estudante deixa de navegar dezenas de cards da Adalove para entender o módulo, e quando nunca é pega de surpresa por nota ou falta.
+O Adalove CLI busca os dados da plataforma acadêmica Adalove pela API (com a sessão da própria pessoa) e gera um `dashboard.html` estático e único. Hoje são oito abas: Calendário, Projeto, Prova, Ponderadas, Notas, Faltas, Ficha e Turma. O produto dá sucesso quando a estudante deixa de navegar dezenas de cards da Adalove para entender o módulo, e quando nunca é pega de surpresa por nota ou falta.
 
 ## Positioning
 
@@ -27,7 +27,7 @@ O Adalove CLI busca os dados da plataforma acadêmica Adalove pela API (com a se
 
 ## Capabilities and Constraints
 
-- Os dados vêm só da API da Adalove que o projeto já usa. Não existe upload nem outra entrada de dados.
+- Os dados vêm da API da Adalove que o projeto já usa. A única outra entrada é a aba Ficha: um snapshot da "Ficha do aluno" (o `FICHA_PAYLOAD`) que a usuária salva à mão em `ficha/payload.local.json` (gitignored, dado pessoal). A atualização é manual e a aba mostra a data do snapshot (ver `docs/ficha.md`).
 - Simulações (nota necessária na prova, participação, notas editadas) ficam no `localStorage` e nunca são enviadas à Adalove.
 - Os assets ficam em `adalove/writers/html_assets/` (template.html, style.css, script.js). O writer Python embute tudo.
 - Há testes Playwright do dashboard em `tests/`. O layout e as funções de Notas e Faltas foram definidos com a usuária em 2026-12-08.
