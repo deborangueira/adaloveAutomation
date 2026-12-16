@@ -5,6 +5,7 @@ import webbrowser
 from adalove.api.client import AdaloveClient
 from adalove.config.settings import load_config
 from adalove.services.turmas import available_turmas
+from adalove.report.ficha import load_ficha
 from adalove.writers.html import write_html_dashboard
 from cli.auth import _call_api
 from cli.files import _choose_output_dir
@@ -53,6 +54,7 @@ def gerar_tudo_turma() -> None:
     dashboard_path = write_html_dashboard(
         activities, section, teacher_subjects, output_dir,
         available_turmas=turmas, student_status=userdata.student_status,
+        ficha=load_ficha(),
     )
     _ok(f"Dashboard  —  [bold]{dashboard_path}[/bold]")
 

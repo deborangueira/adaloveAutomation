@@ -153,6 +153,26 @@ def test_dashboard_view_renders_generated_html(client, monkeypatch):
     assert "<script" in body
 
 
+def test_dashboard_view_embeds_the_ficha_snapshot(client, monkeypatch):
+    """`adalove serve` reads ficha/payload.local.json on every /dashboard, so
+    a snapshot saved by hand shows up on the next reload."""
+    from pathlib import Path
+
+    from adalove.config.settings import save_config
+    save_config({"api_url": "https://example.com", "token": "Bearer x", "teacher_subjects": {}})
+    monkeypatch.setattr("cli.server.AdaloveClient", lambda api_url, token: _FakeClient(api_url, token, []))
+    monkeypatch.setattr("cli.server.token_expired", lambda token: False)
+
+    body = client.get("/dashboard").get_data(as_text=True)
+    assert '"ficha": {"status": "missing"' in body
+
+    fixture = Path(__file__).parent / "fixtures" / "ficha_payload.json"
+    monkeypatch.setattr("adalove.report.ficha.FICHA_PAYLOAD_PATH", fixture)
+    body = client.get("/dashboard").get_data(as_text=True)
+    assert '"faixaProvavel": "C"' in body
+    assert '"snapshotDate": "2099-04-05"' in body
+
+
 def test_switch_turma_updates_config_and_redirects(client, monkeypatch):
     from adalove.config.settings import load_config, save_config
     save_config({"api_url": "https://apiv2.inteli.edu.br/sections/sec1/userdata", "token": "Bearer x", "teacher_subjects": {}})
