@@ -2348,6 +2348,239 @@ safeRender('faltas', function renderFaltas() {
   });
 });
 
+// ── Ficha ────────────────────────────────────────────────────────────────
+// A snapshot of the "Ficha do aluno" page, saved by hand into
+// ficha/payload.local.json and read by adalove/report/ficha.py. Nothing here
+// computes a faixa: every letter comes from the Ficha as it was saved, and
+// the tab always says how old that snapshot is and that it updates by hand.
+const FICHA_FAIXAS = ['A', 'B', 'C', 'D', 'E'];
+
+// "2026-12-16" → "16/12/2026", the format the date helpers above take.
+function isoToBr(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : null;
+}
+
+// "Snapshot da Ficha de qua 16 dez · há 2 dias", then how to refresh it.
+function fichaSnapshot(f) {
+  const block = el('div', 'ficha-snapshot');
+  block.dataset.metric = 'snapshot';
+  const br = isoToBr(f.snapshotDate);
+  let when = br ? `Snapshot da Ficha de ${headlineDate(br)}` : 'Snapshot da Ficha sem data';
+  const date = parseBrDate(br);
+  if (date) {
+    const days = Math.round((parseBrDate(TODAY_STR) - date) / 86400000);
+    if (days === 0) when += ' · hoje';
+    else if (days === 1) when += ' · ontem';
+    else if (days > 1) when += ` · há ${days} dias`;
+  }
+  block.appendChild(el('p', 'ficha-snapshot-date', when));
+  block.appendChild(el('p', 'ficha-snapshot-how',
+    `Atualização manual: copie o FICHA_PAYLOAD da Ficha para ${f.source || 'ficha/payload.local.json'} e abra o dashboard de novo.`));
+  if (f.turma && DATA.turma && f.turma !== DATA.turma) {
+    block.appendChild(el('p', 'faltas-warning ficha-turma-warning',
+      `Este snapshot é da turma ${f.turma}; o dashboard está na turma ${DATA.turma}.`));
+  }
+  return block;
+}
+
+// A–E as five boxes, the given faixa highlighted (the system blue: it is
+// "now"). best/worst (faixa_provavel_melhor / _pior, straight from the Ficha)
+// draw a bracket under the boxes they span, when they differ from the
+// current one; the Ficha's own screen doesn't show them.
+function faixaScale(current, { best = null, worst = null, currentLabel } = {}) {
+  const wrap = el('div', 'faixa-scale');
+  const list = el('ol', 'faixa-boxes');
+  list.setAttribute('aria-label', 'Faixas de participação, de A a E');
+  const i = FICHA_FAIXAS.indexOf(current);
+  const from = FICHA_FAIXAS.indexOf(best);
+  const to = FICHA_FAIXAS.indexOf(worst);
+  const range = from >= 0 && to >= from && !(from === i && to === i);
+  FICHA_FAIXAS.forEach((f, k) => {
+    const box = el('li', 'faixa-box', f);
+    box.dataset.faixa = f;
+    const notes = [];
+    if (k === i) { box.classList.add('is-current'); notes.push(currentLabel); }
+    if (range && k >= from && k <= to) box.classList.add('in-range');
+    if (range && k === from) notes.push('melhor caso');
+    if (range && k === to) notes.push('pior caso');
+    if (notes.length) box.setAttribute('aria-label', `${f}: ${notes.join(', ')}`);
+    if (k === i) box.setAttribute('aria-current', 'true');
+    list.appendChild(box);
+  });
+  wrap.appendChild(list);
+
+  if (range) {
+    const bracket = el('p', 'faixa-range');
+    bracket.dataset.metric = 'melhor-pior';
+    bracket.style.gridColumn = `${from + 1} / ${to + 2}`;
+    bracket.textContent = from === to ? `${best} · melhor e pior caso` : `${best} a ${worst} · melhor e pior caso`;
+    wrap.appendChild(bracket);
+  }
+
+  const legend = el('div', 'faixa-legend');
+  legend.appendChild(el('span', null, 'A · mais destaques'));
+  legend.appendChild(el('span', null, 'E · menos destaques'));
+  wrap.appendChild(legend);
+  return wrap;
+}
+
+// Sua turma: one row per faixa, the share of the turma as a bar and the
+// fixed quota as a tick on the same scale. The current faixa carries HOJE.
+function faixaDistribution(rows, current) {
+  const block = el('section', 'ficha-turma');
+  block.dataset.metric = 'turma';
+  block.appendChild(el('h2', 'panel-title', 'Sua turma'));
+
+  const legend = el('p', 'ficha-legend');
+  legend.appendChild(el('span', 'legend-bar'));
+  legend.appendChild(document.createTextNode('turma'));
+  legend.appendChild(el('span', 'legend-tick'));
+  legend.appendChild(document.createTextNode('cota'));
+  if (rows.some(r => r.origem === 'estimada')) legend.appendChild(document.createTextNode(' · distribuição estimada pela Ficha'));
+  block.appendChild(legend);
+
+  // A common scale for bars and ticks, up to the next 10% above the largest.
+  const top = Math.max(10, ...rows.map(r => Math.max(r.pctTurma || 0, r.pctCota || 0)));
+  const scale = Math.min(100, Math.ceil(top / 10) * 10);
+  const at = v => `${Math.max(0, Math.min(1, v / scale)) * 100}%`;
+
+  const list = el('ul', 'faixa-bars');
+  rows.forEach(r => {
+    const row = el('li', 'faixa-bar-row');
+    row.dataset.faixa = r.faixa;
+    const today = r.faixa === current;
+    if (today) row.classList.add('is-current');
+    row.appendChild(el('span', 'faixa-bar-letter', r.faixa));
+
+    const track = el('div', 'faixa-track');
+    const bar = el('div', 'progress-bar');
+    if (r.pctTurma) {
+      const fill = el('span');
+      fill.style.width = at(r.pctTurma);
+      bar.appendChild(fill);
+    }
+    track.appendChild(bar);
+    if (r.pctCota !== null && r.pctCota !== undefined) {
+      const tick = el('i', 'faixa-cota');
+      tick.style.left = at(r.pctCota);
+      track.appendChild(tick);
+    }
+    const label = [
+      `Faixa ${r.faixa}`,
+      r.alunosTurma !== null ? plural(r.alunosTurma, 'aluno', 'alunos') : null,
+      r.pctTurma !== null ? `${fmtPercent(r.pctTurma / 100)} da turma` : null,
+      r.pctCota !== null ? `cota de ${fmtPercent(r.pctCota / 100)}` : null,
+      today ? 'sua faixa hoje' : null,
+    ].filter(Boolean).join(', ');
+    track.setAttribute('role', 'img');
+    track.setAttribute('aria-label', label);
+    track.title = label;
+    row.appendChild(track);
+
+    const figures = el('span', 'faixa-bar-figures');
+    if (r.alunosTurma !== null) figures.appendChild(el('span', 'faixa-bar-count', plural(r.alunosTurma, 'aluno', 'alunos')));
+    if (r.pctTurma !== null) figures.appendChild(numEl('faixa-bar-pct', fmtPercent(r.pctTurma / 100)));
+    if (r.pctCota !== null) figures.appendChild(el('span', 'faixa-bar-quota', `cota ${fmtPercent(r.pctCota / 100)}`));
+    row.appendChild(figures);
+    row.appendChild(today ? el('span', 'faixa-today', 'HOJE') : el('span', 'faixa-today-slot'));
+    list.appendChild(row);
+  });
+  block.appendChild(list);
+
+  const quotas = rows.filter(r => r.pctCota !== null).map(r => `${r.faixa} ${fmtPercent(r.pctCota / 100)}`);
+  if (quotas.length) block.appendChild(el('p', 'ficha-cotas', `As cotas são fixas: ${quotas.join(', ')}.`));
+  return block;
+}
+
+function fichaParticipacao(f, root) {
+  const p = f.participacao || {};
+  const closed = p.cicloFechado === true;
+
+  const head = el('section', 'ficha-status');
+  head.dataset.metric = 'status';
+  // The open cycle mirrors the Ficha's screen. The closed one was never
+  // seen there: it shows the official faixa_participacao (docs/ficha.md).
+  head.appendChild(el('h2', 'ficha-headline', closed
+    ? (p.faixaOficial ? `Sua faixa oficial é ${p.faixaOficial}` : 'O ciclo de participação fechou')
+    : 'A faixa oficial ainda não fechou'));
+  const due = isoToBr(p.fechamentoPrevisto);
+  if (closed && p.fatorOficial !== null && p.fatorOficial !== undefined) {
+    head.appendChild(el('p', 'ficha-detail', `Multiplicador ×${fmtNumber(p.fatorOficial)}`));
+  } else if (!closed && due) {
+    head.appendChild(el('p', 'ficha-detail', `Fechamento previsto: ${headlineDate(due)}`));
+  }
+  root.appendChild(head);
+
+  const shown = closed ? p.faixaOficial : p.faixaProvavel;
+  if (shown) {
+    const est = el('section', 'ficha-estimativa');
+    est.dataset.metric = 'estimativa';
+    est.appendChild(el('p', 'lead-label', closed ? 'Faixa oficial' : 'Estimativa'));
+    if (!closed) {
+      const sentence = el('p', 'ficha-sentence');
+      sentence.append('Se o módulo encerrasse hoje, você estaria na faixa ', el('strong', 'ficha-letter', shown));
+      est.appendChild(sentence);
+    }
+    est.appendChild(faixaScale(shown, closed ? {} : {
+      best: p.faixaMelhor, worst: p.faixaPior, currentLabel: 'estimativa de hoje',
+    }));
+    if (!closed && p.faixaMelhor && p.faixaPior) {
+      est.appendChild(el('p', 'ficha-detail ficha-range-note',
+        'O melhor e o pior caso vêm da Ficha; o critério deles não é público.'));
+    }
+    root.appendChild(est);
+  } else if (!closed) {
+    root.appendChild(emptyState('O snapshot não traz a faixa estimada.', { compact: true }));
+  }
+
+  const rows = f.distribuicao || [];
+  if (rows.length) root.appendChild(faixaDistribution(rows, shown));
+
+  root.appendChild(el('p', 'ficha-note',
+    'A faixa é definida por cota, e a coordenação pode ajustá-la no fechamento. '
+    + 'O multiplicador só entra na nota quando o ciclo fecha.'));
+}
+
+const FICHA_SECTIONS = [
+  { id: 'participacao', label: 'Participação', render: fichaParticipacao },
+];
+
+safeRender('ficha', function renderFicha() {
+  if (!('ficha' in DATA)) {
+    showHiddenNotice('ficha', UNAVAILABLE_TEXT);
+    return;
+  }
+  const f = DATA.ficha;
+  if (!f || f.status === 'missing') {
+    const where = (f && f.source) || 'ficha/payload.local.json';
+    showHiddenNotice('ficha', `Nenhum snapshot da Ficha. Copie o FICHA_PAYLOAD da página da Ficha para ${where} e abra o dashboard de novo.`);
+    return;
+  }
+  if (f.status !== 'ok') {
+    showHiddenNotice('ficha', `Não foi possível ler ${f.source}: ${f.error || 'formato inesperado'}.`);
+    return;
+  }
+
+  const navRoot = document.getElementById('ficha-nav');
+  const contentRoot = document.getElementById('ficha-content');
+  let shown = null;
+  function renderSection(section, animate = true) {
+    if (section === shown) return;
+    shown = section;
+    swapContent(contentRoot, () => {
+      contentRoot.appendChild(fichaSnapshot(f));
+      section.render(f, contentRoot);
+    }, animate, { fade: false });
+  }
+  navList(navRoot, FICHA_SECTIONS, {
+    label: 'Ficha do aluno',
+    getLabel: s => s.label,
+    onSelect: renderSection,
+  });
+  renderSection(FICHA_SECTIONS[0], false);
+});
+
 // ── Turma ────────────────────────────────────────────────────────────────
 safeRender('turma', function renderTurma() {
   const info = DATA.turmaInfo;
