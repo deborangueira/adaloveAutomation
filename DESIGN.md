@@ -263,6 +263,7 @@ Largura máxima de 1280px, respiro de 1.5rem (1rem no celular). O cabeçalho tem
 - **Calendário**: Hoje e o Resumo do módulo numa coluna de 340px; os sprints ao lado, como grupos com cabeçalho pequeno e encontros em lista com separadores recuados.
 - **Notas**: a nota necessária na prova em destaque e, logo abaixo, a linha pequena "Total acumulado | Até o momento". Depois vêm o Progresso por categoria e o Simulador, a única superfície. A tabela de atividades fica à direita, fixa ao rolar.
 - **Faltas**: numa coluna, a manchete, a % com a régua e a Simulação de faltas (a superfície da aba), separadas por 2.5rem; a folha de chamada ao lado, com linhas alternadas.
+- **Ficha**: source list "Ficha do aluno" (hoje só Participação) e uma coluna de até 44rem: a data do snapshot em cima, a manchete (Title 1, como a de Faltas), a Estimativa e Sua turma, separadas por 2.5rem, sem superfície agrupada.
 - **Turma**: a ficha e as disciplinas, direto no papel.
 
 Ritmo: 3rem entre seções (2rem no celular) e 2.5rem entre sprints e colunas.
@@ -278,7 +279,7 @@ Cantos contínuos: 14px na superfície agrupada, 8–10px em itens de lista, lin
 ## Components
 
 ### Navegação
-Cápsula de vidro com as sete abas como segmentos. A ativa fica numa pílula de fundo terciário que desliza por recorte (`clip-path`), sem distorcer as pontas. Régua de semanas e seletor de turma à direita.
+Cápsula de vidro com as oito abas como segmentos. A ativa fica numa pílula de fundo terciário que desliza por recorte (`clip-path`), sem distorcer as pontas. Régua de semanas e seletor de turma à direita.
 
 ### Source list
 Rótulo de seção pequeno e secundário; itens em label secundário; o escolhido em tinta 600 sobre uma pílula `fill`.
@@ -297,6 +298,12 @@ Fundo `bg-2`, raio 14px. Tem o campo "Check-ins que vou usar" com stepper − / 
 
 ### Régua de faltas
 Cápsula de 8px que termina no limite: 0, 5, 10, 15 e 20%, com um entalhe por ponto. A barra real vai em tinta (vermelha perto do limite ou acima dele, e cheia acima de 20%). O rótulo 20% fica em tinta 700 e vira vermelho perto do limite. O trecho simulado vem depois da barra real, hachurado em label terciário, e muda sem transição.
+
+### Faixas A–E (Ficha)
+Cinco caixas de 3rem num grid, raio 10px, letra em Display 650. A faixa de hoje usa `accent-fill` com texto branco (é o "agora"); as faixas entre o melhor e o pior caso usam `fill`, e as demais `fill-2` em label secundário. Um colchete de 2px em `rule-mid` fica sob as caixas do melhor e do pior caso, com o rótulo "B a C · melhor e pior caso". Embaixo, "A · mais destaques" e "E · menos destaques".
+
+### Distribuição por faixa (Ficha)
+Uma linha por faixa (subgrid, então todos os trilhos têm a mesma largura): a letra, a barra da turma (cápsula de 8px em `label-3`, a da faixa de hoje em `accent-bright`), o traço da cota (2×14px em tinta) na mesma escala, os números (alunos, % e cota) e o selo "HOJE" em `accent` sobre `accent-wash`. No celular, os números descem para baixo da barra.
 
 ### Simulador da nota final (superfície agrupada)
 Fundo `bg-2`, raio 14px, sem sombra; campos em `bg-3`; segmentados A–E e "Até o momento / Por categoria".

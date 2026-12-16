@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "section_id": 1,
+    "turma": "2099-1A-T01",
+    "trimestre": "2099-1A",
+    "modulo": "GRAD XX01 - 2099-1A",
+    "periodo": "2099-02-01 → 2099-04-12",
+    "semana_corte": 10,
+    "total_alunos": 20,
+    "sprint_corrente": 5,
+    "sprint_fecha_em": "2099-04-10",
+    "grupo_ranking": "regular",
+    "modo": "completa"
+  },
+  "aluno": {
+    "user_id": 1,
+    "grupo": "G00",
+    "faixa": {"n_min": 5.0, "n_atual": 7.0, "n_max": 8.0, "peso_avaliado": 70, "peso_total": 100},
+    "percentil": 50,
+    "quartis": {
+      "prova": {"nota": null, "quartil": null},
+      "projeto": {"nota": 7.0, "quartil": 2},
+      "autoestudo": {"nota": 8.0, "quartil": 3}
+    },
+    "autoestudo": [
+      {"eixo": "COM", "eixo_nome": "Computação", "media": 8.0, "media_turma": 8.5, "qtd_atividades": 3}
+    ],
+    "projeto": [
+      {
+        "semana": 2, "sprint": 1, "atividade": "ARTEFATO FICTÍCIO DE TESTE", "peso": 2,
+        "nota_grupo": 8.0, "fator_performance": 0.9, "nota_final": 7.2,
+        "alunos_avaliados_turma": 20, "nota_grupo_turma": 8.0, "fator_turma": 0.9,
+        "nota_final_turma": 7.2, "nota_final_min_turma": 6.0, "nota_final_max_turma": 8.0
+      }
+    ],
+    "provas": [{"prova_id": "1", "nota": null, "contribuicao_20pct": null}],
+    "faixa_participacao": {"faixa": null, "fator": null, "atualizado_em": "2099-04-01"},
+    "participacao": {
+      "ciclo_fechado": false,
+      "fechamento_previsto": "2099-04-10",
+      "faixa_provavel": "C",
+      "faixa_provavel_melhor": "B",
+      "faixa_provavel_pior": "C",
+      "margem_pp": 3.0
+    },
+    "engajamento": {
+      "presenca_pct": 90, "faltas_pct": 10,
+      "presenca_origem": {"fonte": "adalove:student_record.regular_absence", "data": "2099-04-05"},
+      "faltas_folga_pp": 10, "faltas_risco": "ok",
+      "conclusao_pct": 80.0, "pct_a_fazer": 20.0, "pct_fazendo": 0, "pct_feito": 80.0, "pct_outro": 0,
+      "atividades_vencidas": 5
+    },
+    "sprint_corrente": {
+      "sprint": 5, "semanas": [9, 10], "fecha_em": "2099-04-10",
+      "total_atividades": 10, "vencidas": 2, "a_fazer": 5, "fazendo": 1, "feito": 4, "outro": 0
+    },
+    "historico": [
+      {
+        "trimestre": "2098-2A", "modulo": "Módulo fictício", "turma": "2098-2A-T01",
+        "nota": 8.0, "nota_regular": null, "presenca_pct": 95, "status": "APROVADO",
+        "corrente": false, "optativas": []
+      }
+    ],
+    "cra": 8.0,
+    "historico_origem": {"fonte": "adalove:student_record", "data": "2099-04-05"},
+    "modulo12": null,
+    "serie": {"1": 0, "2": 1.0, "3": 2.0}
+  },
+  "turma": {
+    "participacao_distribuicao": [
+      {"faixa": "A", "alunos_turma": 4, "pct_turma": 20.0, "alunos_inteli": 30, "pct_inteli": 15.0, "pct_norma": 15, "snapshot_date": null, "origem": "estimada"},
+      {"faixa": "B", "alunos_turma": 10, "pct_turma": 50.0, "alunos_inteli": 100, "pct_inteli": 50.0, "pct_norma": 50, "snapshot_date": null, "origem": "estimada"},
+      {"faixa": "C", "alunos_turma": 4, "pct_turma": 20.0, "alunos_inteli": 40, "pct_inteli": 20.0, "pct_norma": 20, "snapshot_date": null, "origem": "estimada"},
+      {"faixa": "D", "alunos_turma": 2, "pct_turma": 10.0, "alunos_inteli": 20, "pct_inteli": 10.0, "pct_norma": 10, "snapshot_date": null, "origem": "estimada"},
+      {"faixa": "E", "alunos_turma": 0, "pct_turma": 0, "alunos_inteli": 10, "pct_inteli": 5.0, "pct_norma": 5, "snapshot_date": null, "origem": "estimada"}
+    ],
+    "faixa_top25": {"n_min": 6.0, "n_atual": 8.0, "n_max": 9.0},
+    "engajamento": {
+      "presenca": 90.0, "conclusao": 80.0, "pct_a_fazer": 20.0, "pct_fazendo": 0, "pct_feito": 80.0,
+      "pct_outro": 0, "pct_a_fazer_top25": 10.0, "pct_fazendo_top25": 0, "conclusao_top25": 90.0
+    },
+    "serie": {"1": {"media": 0, "top25": 0}, "2": {"media": 1.0, "top25": 1.2}, "3": {"media": 2.0, "top25": 2.3}},
+    "autoestudo": {"COM": 8.5}
+  },
+  "provas": [{"prova_id": "1", "ordem": 1, "nome": "Prova do Módulo", "peso": 20, "semana": 9}]
+}

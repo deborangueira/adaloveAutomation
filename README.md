@@ -1,48 +1,49 @@
 # Adalove CLI
 
-A Adalove concentra todas as informações acadêmicas do módulo, mas nem sempre é fácil enxergar o panorama completo. Se você quiser organizar seu calendário, entender quais sprints vão exigir mais tempo ou simplesmente levar essas informações para o Notion, por exemplo, acaba precisando navegar por dezenas de cards e copiar tudo manualmente.
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)
+![Testes](https://img.shields.io/badge/testes-319%20passando-2ea44f)
+![Somente leitura](https://img.shields.io/badge/API-somente%20leitura-555)
 
-Foi dessa necessidade que surgiu o **Adalove CLI**. No começo, a ideia era simplesmente facilitar meu próprio planejamento de estudos, reunindo os materiais para a prova e me dando uma visão mais clara da carga de cada sprint. Com o tempo, outras funcionalidades foram sendo adicionadas, transformando a ferramenta em um apoio para acompanhar o módulo de forma mais simples.
+Uma leitura local da API da Adalove, organizada num único `dashboard.html` com o módulo inteiro do Inteli.
 
-Hoje, esse CLI se conecta diretamente à API da **Adalove** e reúne essas informações em um **dashboard interativo único** (`dashboard.html`), com abas para **Calendário** (encontros e ponderadas por sprint), **Projeto** (artefatos por sprint), **Prova** (assuntos e links das oito primeiras semanas, por disciplina), **Ponderadas**, **Notas** (abre com a nota que você precisa na Prova do Módulo e quando ela é, pela data do calendário, e logo abaixo uma linha pequena com o total acumulado e a média até o momento; depois o progresso por categoria, o simulador da média final e uma tabela ordenável das atividades avaliativas, onde dá para editar notas como simulação local), **Faltas** (uma frase-manchete com os check-ins que ainda dá para faltar até o limite de 20%, também em dias completos; o % de faltas numa régua que termina no limite; um simulador onde você digita quantos check-ins vai usar e vê quantos sobram, os dias completos e o % projetado, sem mudar os números reais; e, na lateral, a folha de chamada com a presença de cada chamada por dia, só a falta em vermelho) e **Turma**. O visual é o de uma página da Apple: fundo branco (preto no modo escuro) com os neutros do sistema, conteúdo agrupado por espaço em vez de cartões, a navegação numa cápsula de vidro, tabelas com linhas alternadas, a fonte do sistema, o azul do sistema só para seleção, links e o "agora", o vermelho só para falta e risco, e as disciplinas escritas como siglas (PROG, UX, NEG, LID, MAT).
+![Aba Calendário do dashboard: resumo do módulo por semana à esquerda e encontros agrupados por sprint e semana à direita](images/dashboard-calendario.png)
 
-A projeção da nota final (com participação) e o cálculo de faltas restantes foram inspirados no projeto open source [gradesinteli](https://github.com/henriquegpb/gradesinteli), reimplementados aqui sobre os dados que o CLI já busca da API — detalhes em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md).
+## Por quê
 
-![Adalove CLI em execução](images/cli.png)
+Na Adalove, a informação de um módulo existe, mas fica espalhada em dezenas de cards, consultados um a um. Perguntas simples ("o que acontece nesta semana?", "quanto preciso na prova?", "quantas faltas ainda posso ter?") exigem abrir e somar vários cards.
 
-## O que você consegue fazer
+O Adalove CLI faz uma leitura da API com a sua própria sessão e reorganiza os dados no vocabulário do Inteli: 10 semanas, 5 sprints, encontros com check-ins, ponderadas, Prova do Módulo e participação de A a E. O resultado é um `dashboard.html` autocontido, sem servidor e sem dependências externas, que abre em qualquer navegador.
 
-| Opção do menu | O que gera | Output |
-|---|---|---|
-| **Abrir Dashboard** | HTML único com Calendário, Projeto, Prova, Ponderadas, Notas, Faltas e Turma | `dashboard.html`, aberto direto no navegador |
-| **Progresso** | Frequência e progresso acadêmico | só terminal |
-| **Setup** | Credenciais e disciplinas | - |
+## As abas
 
-Ao escolher **Abrir Dashboard**, o CLI abre um seletor de pasta nativo do macOS perguntando onde salvar o `dashboard.html` (se você cancelar, ele usa a pasta `output/` do próprio projeto) e já abre o arquivo sozinho no navegador padrão. A partir daí, cada aba tem seu próprio botão de exportação em Markdown — veja o formato de cada um em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md).
+| Aba | O que mostra |
+|---|---|
+| **Calendário** | O encontro de hoje, o resumo do módulo por semana e os encontros de cada sprint. |
+| **Projeto** | Os artefatos de projeto de cada sprint. |
+| **Prova** | Assuntos e links das oito semanas avaliadas na Prova do Módulo, por disciplina. |
+| **Ponderadas** | Título, professor, peso e descrição de cada atividade ponderada, por semana. |
+| **Notas** | Nota necessária na prova, progresso por categoria, simulador da média final e tabela editável das atividades. |
+| **Faltas** | Check-ins que ainda podem ser perdidos até o limite de 20%, régua de faltas, simulador e folha de chamada. |
+| **Ficha** | Sub-aba Participação: faixa estimada de A a E, melhor e pior caso, distribuição da turma e data do snapshot. |
+| **Turma** | Módulo, grupo, data da sessão e a lista de disciplinas e professores. |
 
-O filtro livre por semana/disciplina (antigo "Buscar") não está mais no menu interativo, mas continua disponível direto pelo comando `adalove fetch`.
+A maioria das abas tem um botão **Exportar dados**, que baixa o mesmo conteúdo em Markdown (útil para Notion e Obsidian). O formato de cada exportação está em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md).
 
-### Prévia do conteúdo dos materiais
+### A aba Ficha
 
-As imagens abaixo mostram o conteúdo em Markdown de cada material — mesmo formato usado tanto por `adalove fetch` quanto pelos botões "Exportar dados" de cada aba do dashboard.
+A Ficha é a única aba que não vem da API. Ela lê um snapshot manual do objeto `FICHA_PAYLOAD` da página "Ficha do aluno", salvo em `ficha/payload.local.json` (ignorado pelo Git).
 
-**Calendário** — resumo do módulo por semana, encontros e ponderadas por sprint:
+- A atualização é manual: copie o objeto pelo console do navegador, cole no arquivo e gere o dashboard de novo.
+- A aba mostra a data do snapshot e avisa quando ele pertence a outra turma.
+- Nenhuma faixa é calculada pelo CLI: toda letra vem do payload, como foi salva.
 
-![Prévia do Calendário](images/calendario.png)
+Passo a passo, esquema de campos e pendências: [`docs/ficha.md`](docs/ficha.md).
 
-**Ponderadas** — título, professor, peso e descrição de cada atividade, por semana:
+## Começo rápido
 
-![Prévia das Ponderadas](images/ponderadas.png)
+### Instalação
 
-**Projeto** — artefatos de cada sprint:
-
-![Prévia do Projeto](images/projeto.png)
-
-**Prova** — assuntos e links por disciplina:
-
-![Prévia da Prova](images/prova-conteudo.png)
-
-## Instalação
+Requer Python 3.11 ou superior.
 
 ```bash
 git clone <repo>
@@ -50,94 +51,115 @@ cd adaloveAutomation
 python -m venv .venv && source .venv/bin/activate
 pip install -e .
 
-# recomendado: captura automática de credenciais pelo navegador
+# recomendado: captura automática de credenciais
 pip install playwright && playwright install chromium
+
+# opcional: dependências de teste
+pip install -e ".[dev]"
 ```
 
-## Uso
+### Comandos
 
 ```bash
-adalove          # menu interativo principal
-adalove setup    # (re)configurar credenciais
-adalove fetch    # ir direto pro filtro livre (Buscar)
-adalove serve [--port 5050] [--idle-minutes 120]   # mesmo fluxo, pelo navegador
+adalove                 # menu interativo (Abrir Dashboard, Trocar Turma, Progresso, Setup)
+adalove setup           # configurar ou reconfigurar credenciais
+adalove check           # verificar se a configuração atual ainda funciona
+adalove fetch           # filtro por semana e disciplina, com saída em Markdown
+adalove serve [--port 5050] [--idle-minutes 120]   # o mesmo fluxo, pelo navegador
 ```
 
-Na primeira execução, escolha **Setup**. A partir daí, é só abrir `adalove` e navegar pelo menu — todas as opções acima ficam disponíveis ali.
+Na primeira execução, rode o **Setup**. Depois, **Abrir Dashboard** gera o `dashboard.html` e o abre no navegador. Se nenhuma pasta for escolhida, o arquivo vai para `output/<turma>/` (por exemplo, `output/2026-2A-T17/`).
 
-### Pelo navegador: `adalove serve`
+### `adalove serve`
 
-`adalove serve` sobe um servidor local (só em `127.0.0.1`) e abre o navegador numa página com **Configurar credenciais**, **Abrir Dashboard** e a troca de turma, sem precisar navegar pelo menu do terminal. O menu continua funcionando igual; isso é um caminho a mais.
+| Aspecto | Comportamento |
+|---|---|
+| Endereço | `127.0.0.1`, porta `5050` por padrão |
+| Por que não 5000 | No macOS, o Receptor AirPlay já ocupa a porta 5000 |
+| Desligamento | Após 120 min sem uso (`--idle-minutes 0` desativa) ou com Ctrl+C |
+| Nova execução | Encerra antes qualquer instância anterior |
+| Proteção | Só aceita host de loopback; ações que mudam algo exigem POST da própria página |
+| Ficha | O snapshot é relido a cada acesso a `/dashboard`; basta recarregar a página |
 
-- **Porta:** padrão `5050`, ajustável com `--port`. Não é `5000` porque no macOS o Receptor AirPlay já escuta nessa porta em todas as interfaces, e o navegador pode cair nele em vez do servidor ("Access to 127.0.0.1 was denied").
-- **Encerramento:** o servidor se desliga sozinho depois de `--idle-minutes` sem uso (padrão 120; `0` desativa), ou com Ctrl+C. Rodar `adalove serve` de novo encerra antes qualquer instância anterior que ainda esteja de pé.
-- **Proteção:** só aceita requisições com host de loopback, e ações que mudam algo (trocar turma, abrir a janela de login) só acontecem por POST vindo da própria página.
+No macOS, o arquivo `Abrir Adalove.command` faz tudo com dois cliques: ativa o `.venv` e roda `adalove serve`.
 
-### Launcher de duplo clique (macOS)
-
-`Abrir Adalove.command`, na raiz do projeto, faz o mesmo sem digitar nada: dê dois cliques e ele ativa o `.venv` do projeto e roda `adalove serve`. Se o `.venv` ainda não existir, ele avisa para fazer a instalação primeiro. Fechar a janela do Terminal encerra o servidor.
-
-Quer entender como cada atividade é identificada dentro do JSON da Adalove (e o que cada botão "Exportar dados" do dashboard gera)? Isso está documentado à parte em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md).
-
-## Credenciais: como funciona por baixo dos panos
-
-No seu primeiro acesso o Setup abre um navegador dedicado (via Playwright), separado do seu navegador do dia a dia, e nele:
-
-1. Uma janela abre pedindo login — você loga normalmente (inclusive via Google).
-2. O CLI navega até a página que dispara a chamada da API e intercepta a URL e o token automaticamente.
-3. Da próxima vez, a sessão já está salva nesse perfil: a captura roda sozinha, sem precisar logar de novo.
-
-Os tokens da Adalove expiram a cada 1 hora. Sempre que isso acontece, o CLI percebe e recaptura sozinho antes mesmo de tentar a requisição, você não vê erro nenhum, só uma mensagem avisando que está renovando.
-
-Se preferir configurar manualmente (ex: Playwright não instalado):
-
-1. Abra o Adalove no navegador e faça login.
-2. Na aba **Rede** do DevTools, localize uma requisição para `apiv2.inteli.edu.br`.
-3. Copie a URL completa e o valor do cabeçalho `Authorization`.
-4. Execute `adalove setup` e cole os valores quando pedido.
-
-## Estrutura dos arquivos gerados
-
-Caso você não escolha uma pasta ao abrir o Dashboard, tudo cai em `output/<turma>/`, onde `<turma>` é o identificador que a própria Adalove usa pra sua sessão (ex: `2026-2A-T17`) — assim, o material de turmas diferentes nunca se mistura:
+## Como funciona
 
 ```
-output/
-  2026-2A-T17/
-    dashboard.html          # Abrir Dashboard
-    buscar/                  # adalove fetch
-      <disciplina>_semana-<semanas>_<modo>.md
+API da Adalove ──> adalove/report ──> adalove/writers/html.py ──> dashboard.html
 ```
 
-Os `.md` de cada aba (Calendário, Projeto, Prova, Ponderadas, Notas, Faltas) não são mais gerados automaticamente nessa pasta — eles saem sob demanda, um de cada vez, pelo botão "Exportar dados" de cada aba do `dashboard.html`, e o navegador os baixa na pasta de downloads padrão dele (não em `output/<turma>/`). O formato de cada um continua o mesmo descrito em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md).
+1. O CLI carrega o `config.json` e renova o token, se já tiver expirado.
+2. `AdaloveClient.fetch_userdata()` faz uma requisição a `/sections/<uuid>/userdata`.
+3. `adalove/report/model.py` estrutura os dados: semanas, sprints, projeto, prova, ponderadas, notas e faltas.
+4. `adalove/report/markdown.py` gera as exportações, e `adalove/report/ficha.py` lê o snapshot da Ficha, quando existe.
+5. `adalove/writers/html.py` embute tudo como JSON num HTML único, a partir de `html_assets/`.
+6. O `script.js` só desenha a página; não tem regra de negócio própria.
+
+### Credenciais
+
+- O Setup abre um Chromium dedicado (Playwright), com perfil próprio em `~/.adalove-browser`.
+- Você faz login normalmente; o CLI intercepta a URL e o token da API.
+- O token dura cerca de 1 hora. O CLI lê o `exp` localmente e recaptura um novo antes de cada requisição, quando necessário.
+- Sem Playwright: copie a URL e o cabeçalho `Authorization` de uma requisição a `apiv2.inteli.edu.br` no DevTools e cole em `adalove setup`.
+
+Decisões e justificativas: [`docs/architecture/architecture.md`](docs/architecture/architecture.md).
+
+## Privacidade
+
+- **Somente leitura:** o CLI só consulta a API; nenhuma ação altera a conta.
+- **Credenciais:** `config.json` guarda o token, é gravado com permissão `0600` e está no `.gitignore`.
+- **Snapshot da Ficha:** `*.local.json` está no `.gitignore`; só os campos que a aba desenha entram no dashboard.
+- **Saídas:** a pasta `output/` está no `.gitignore`.
+- **Simulações:** notas editadas, participação escolhida e nota necessária ficam no `localStorage` do navegador.
 
 ## Estrutura do projeto
 
 ```
 adalove/
-  api/         # cliente HTTP para a API da Adalove (adalove/api/client.py)
-  browser/     # captura automática de credenciais via Playwright
-  config/      # config.json, lista de disciplinas, cores e mapeamento de eixo
-  filters/     # filtragem e classificação de atividades (semana, disciplina,
-               # artefatos de projeto, ponderadas, encontros do calendário)
+  api/         # cliente HTTP da API da Adalove
+  browser/     # captura de credenciais via Playwright
+  config/      # caminhos, config.json, disciplinas
+  filters/     # classificação de atividades
   models/      # Activity, SectionInfo, StudentStatus, DashboardMetrics
-  writers/     # geração de cada arquivo Markdown de saída, e o dashboard.html (writers/html.py)
+  report/      # fonte única do conteúdo: model, markdown, projection, ficha
+  services/    # turmas e professores
+  writers/     # dashboard.html (html.py + html_assets/) e saída do fetch
 cli/
-  main.py      # entry-point Typer com o menu interativo (Rich + questionary)
-  commands/    # um módulo por comando (abrir_dashboard, fetch, progresso,
-               # serve, setup, turma), registrados em main.py
-  server.py    # app Flask do `adalove serve` (setup, dashboard, troca de turma)
-  server_runtime.py  # ciclo de vida do servidor: desligamento por inatividade e PID file
-  templates/   # páginas HTML (Jinja) do servidor local
-tests/         # testes unitários (pytest)
-output/        # arquivos gerados (gitignored)
+  main.py      # entry-point Typer e menu interativo
+  commands/    # abrir_dashboard, fetch, progresso, serve, setup, turma
+  server.py    # app Flask do `adalove serve`
+  templates/   # páginas do servidor local
+docs/          # arquitetura, Ficha, identificação e exportação
+ficha/         # payload.local.json (ignorado pelo Git)
+tests/         # pytest + Playwright; fixtures fictícios
+Abrir Adalove.command
 ```
 
-## Rodando os testes
+## Testes
 
 ```bash
 pytest -q
 ```
 
+A suíte combina pytest (filtros, modelos, cliente, servidor, projeção, exportações) e Playwright (layout e comportamento das abas). São 319 testes, todos passando. Nenhum teste lê dados reais: a Ficha é testada com `tests/fixtures/ficha_payload.json`, um payload fictício.
+
+## Evolução
+
+O projeto começou no terminal, gerando arquivos Markdown, e chegou ao dashboard em HTML com a aba Ficha. O registro visual de cada versão está em [`docs/historico-de-desenvolvimento.md`](docs/historico-de-desenvolvimento.md).
+
+## Limitações e próximos passos
+
+- A aba Ficha depende de um snapshot manual do `FICHA_PAYLOAD`.
+- O critério da Ficha para o melhor e o pior caso de participação roda no servidor dela e está **a verificar**.
+- Não se sabe se a API entrega ao token de aluno os destaques e a distribuição da turma.
+- O token fica em texto puro no `config.json`, ainda que com permissão restrita.
+- Próximos passos: trazer as demais partes da Ficha, uma de cada vez, e avaliar uma extensão de navegador que leia o `FICHA_PAYLOAD` direto da página (por ora, apenas proposta).
+
+Pendências detalhadas em [`docs/ficha.md`](docs/ficha.md) e [`docs/architecture/architecture.md`](docs/architecture/architecture.md).
+
 ## Créditos
 
-Este projeto foi desenvolvido a partir da base disponibilizada por **Rafael Josué** em um repositório público próprio, que implementava a estrutura inicial do CLI (cliente da API, filtros e modelos) e o processo de captura de credenciais utilizando Playwright. A partir dessa fundação, expandi a solução, desenvolvendo a automação e as funcionalidades que compõem a versão atual do projeto.
+- Base inicial de **Rafael Josué**, em repositório público próprio: cliente da API, filtros, modelos e captura de credenciais via Playwright.
+- Projeção da nota final e cálculo de faltas inspirados no [gradesinteli](https://github.com/henriquegpb/gradesinteli) e reimplementados aqui, sem reaproveitamento de código ou identidade visual.
+- Design e princípios de produto em [`DESIGN.md`](DESIGN.md) e [`PRODUCT.md`](PRODUCT.md).

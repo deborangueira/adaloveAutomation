@@ -2874,6 +2874,289 @@ tr.is-edited .grade-input {
   text-decoration: underline;
 }
 
+/* ── Ficha: a hand-saved snapshot of the "Ficha do aluno" ────────────────── */
+/* One column, sections kept apart by space; no card, no grouped surface. */
+#ficha-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  max-width: 44rem;
+}
+
+/* How old the data is and that it updates by hand: always on top, small. */
+.ficha-snapshot p {
+  margin: 0;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.ficha-snapshot .ficha-snapshot-date {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ficha-snapshot .faltas-warning {
+  margin-top: .4rem;
+}
+
+/* The headline, in the size of Faltas' (Title 1). */
+.ficha-headline {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.ficha-detail {
+  margin: .35rem 0 0;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.ficha-estimativa {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.ficha-sentence {
+  margin: 0 0 .5rem;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.018em;
+  color: var(--ink);
+}
+
+.ficha-letter {
+  font-weight: 700;
+}
+
+/* A–E: five boxes on one grid; the bracket for the best/worst case sits on
+   the same columns, under the boxes it spans. */
+.faixa-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: .5rem;
+  row-gap: .4rem;
+  max-width: 26rem;
+}
+
+.faixa-boxes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faixa-box {
+  display: grid;
+  place-items: center;
+  height: 3rem;
+  border-radius: 10px;
+  background: var(--fill-2);
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.faixa-box.in-range {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+/* The faixa of today: the system blue, the only accent. */
+.faixa-box.is-current {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.faixa-range {
+  margin: 0;
+  padding-top: .35rem;
+  border-top: 2px solid var(--rule-mid);
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.faixa-legend {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+/* Sua turma: per faixa, the turma's share as a bar and the quota as a
+   tick on the same scale. */
+.ficha-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: -.35rem 0 1rem;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.legend-bar,
+.legend-tick {
+  display: inline-block;
+  flex: none;
+}
+
+.legend-bar {
+  width: 1rem;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--label-3);
+}
+
+.legend-tick {
+  width: 2px;
+  height: 14px;
+  margin-left: .5rem;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.faixa-bars {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(6rem, 1fr) auto 3.25rem;
+  gap: .85rem .9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows share the list's columns (subgrid), so every track has one width. */
+.faixa-bar-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.faixa-bar-letter {
+  font-family: var(--display);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.faixa-track {
+  position: relative;
+}
+
+.faixa-track .progress-bar span {
+  background: var(--label-3);
+}
+
+.faixa-bar-row.is-current .progress-bar span {
+  background: var(--accent-bright);
+}
+
+.faixa-cota {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.faixa-bar-figures {
+  display: flex;
+  gap: .6rem;
+  justify-content: flex-end;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.faixa-bar-count {
+  min-width: 4.6rem;
+  text-align: right;
+}
+
+.faixa-bar-pct {
+  min-width: 3.2rem;
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.faixa-bar-quota {
+  min-width: 4.4rem;
+}
+
+.faixa-today {
+  justify-self: start;
+  padding: .12rem .45rem;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.ficha-cotas,
+.ficha-note {
+  margin: 1rem 0 0;
+  max-width: 70ch;
+  font-size: .8125rem;
+  color: var(--muted);
+}
+
+.ficha-note {
+  margin: 0;
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  .faixa-bars {
+    grid-template-columns: 1.25rem minmax(0, 1fr) 3.25rem;
+  }
+
+  .faixa-bar-row {
+    row-gap: .3rem;
+  }
+
+  /* The figures drop under the bar; HOJE stays beside it. */
+  .faixa-bar-figures {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+
+  .faixa-bar-count,
+  .faixa-bar-pct,
+  .faixa-bar-quota {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .ficha-headline {
+    font-size: 1.5rem;
+  }
+}
+
 /* ── Narrow screens ──────────────────────────────────────────────────────── */
 @media (max-width: 1100px) {
   .tab-layout,

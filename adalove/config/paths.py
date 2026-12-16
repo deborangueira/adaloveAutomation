@@ -14,6 +14,10 @@ CONFIG_PATH = PROJECT_ROOT / "config.json"
 # Default destination for generated dashboards and Markdown files.
 OUTPUT_DIR = PROJECT_ROOT / "output"
 
+# Snapshot of the "Ficha do aluno" page (its FICHA_PAYLOAD), saved by hand.
+# Personal data: gitignored (*.local.json), never committed.
+FICHA_PAYLOAD_PATH = PROJECT_ROOT / "ficha" / "payload.local.json"
+
 # Dedicated Chromium profile that keeps the Adalove login between captures.
 BROWSER_PROFILE_DIR = Path.home() / ".adalove-browser"
 

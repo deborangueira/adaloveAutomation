@@ -63,3 +63,6 @@ Thumbs.db
 .aiox-core/local/
 .claude/settings.local.json
 .aiox/install-log.txt
+
+# Ficha do aluno: snapshot local do FICHA_PAYLOAD (dado pessoal, nunca versionar)
+*.local.json

@@ -21,6 +21,7 @@ __STYLE__
       <button class="tab" data-view="ponderadas">Ponderadas</button>
       <button class="tab" data-view="notas">Notas</button>
       <button class="tab" data-view="faltas">Faltas</button>
+      <button class="tab" data-view="ficha">Ficha</button>
       <button class="tab" data-view="turma">Turma</button>
       <span class="tab-indicator" aria-hidden="true" inert><span class="tab-highlight"></span></span>
     </div>
@@ -90,6 +91,13 @@ __STYLE__
         <p class="faltas-note" id="faltas-note" hidden></p>
       </div>
       <aside class="tab-sidebar faltas-sidebar" id="faltas-days" aria-label="Presença por dia"></aside>
+    </div>
+  </section>
+  <section class="view" id="view-ficha">
+    <div class="split-layout">
+      <nav class="split-nav" id="ficha-nav"></nav>
+      <div class="split-divider"></div>
+      <div class="split-content" id="ficha-content"></div>
     </div>
   </section>
   <section class="view" id="view-turma">

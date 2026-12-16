@@ -22,6 +22,7 @@ from adalove.config.settings import load_config, save_config
 from adalove.config.subjects import SUBJECTS
 from adalove.services.teachers import resolve_teacher_mapping
 from adalove.services.turmas import activate_section, available_turmas, sort_sections, status_label
+from adalove.report.ficha import load_ficha
 from adalove.writers.html import write_html_dashboard
 from cli.server_runtime import IdleWatchdog, interrupt_main_process
 
@@ -301,6 +302,7 @@ def create_app(idle_timeout: float | None = None) -> Flask:
         path = write_html_dashboard(
             activities, section, teacher_subjects, OUTPUT_ROOT,
             available_turmas=turmas, student_status=userdata.student_status,
+            ficha=load_ficha(),
         )
         return path.read_text(encoding="utf-8")
 

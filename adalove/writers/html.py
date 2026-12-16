@@ -57,9 +57,11 @@ def _build_data(
     teacher_subjects: dict[str, str],
     available_turmas: list[dict] | None = None,
     student_status: StudentStatus | None = None,
+    ficha: dict | None = None,
 ) -> dict:
     """The report plus what only the dashboard needs: rendered HTML for rich
-    text, subject colors, the turma switcher and the Markdown exports."""
+    text, subject colors, the turma switcher, the Markdown exports and the
+    Ficha snapshot (report/ficha.py; None when the caller didn't load one)."""
     report = build_report(activities, section, teacher_subjects, student_status=student_status)
     exports = render_exports(report)
 
@@ -75,6 +77,7 @@ def _build_data(
         "availableTurmas": available_turmas or [],
         "subjectColors": SUBJECT_COLORS,
         "exports": exports,
+        "ficha": ficha,
     }
 
 
@@ -85,6 +88,7 @@ def write_html_dashboard(
     output_dir: Path | None = None,
     available_turmas: list[dict] | None = None,
     student_status: StudentStatus | None = None,
+    ficha: dict | None = None,
 ) -> Path:
     """Write a single <output_dir>/<turma>/dashboard.html (output_dir defaults
     to OUTPUT_DIR), overwritten on every run — an interactive, self-contained
@@ -94,10 +98,12 @@ def write_html_dashboard(
 
     `student_status` (from the same /userdata response) feeds the Notas and
     Faltas tabs' averages and absence percentage; without it those figures
-    show as unavailable.
+    show as unavailable. `ficha` (report.ficha.load_ficha) feeds the Ficha
+    tab; it is never read here, so tests never pick up the local snapshot.
     """
     data = _build_data(
-        activities, section, teacher_subjects, available_turmas=available_turmas, student_status=student_status
+        activities, section, teacher_subjects, available_turmas=available_turmas, student_status=student_status,
+        ficha=ficha,
     )
     # The JSON sits inside a <script type="application/json"> tag as inert
     # text, parsed via JSON.parse() in JS — never interpreted as markup or
