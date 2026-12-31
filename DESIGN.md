@@ -203,7 +203,7 @@ A superfície é Operate, usada todo dia. O dashboard não conclui pela estudant
 - No máximo uma superfície agrupada por tela: o Simulador da nota final, em Notas, e a Simulação de faltas, em Faltas.
 - Navegação em cápsula de vidro neutra (`backdrop-filter: blur(16px) saturate(180%)`), fixa no topo, sem fio; o fundo se dissolve sob ela.
 - Azul do sistema para seleção, foco, links, a semana atual e o hoje; vermelho do sistema só para falta e risco.
-- Listas com separadores recuados, tabelas com linhas alternadas e a navegação lateral como source list.
+- Listas com separadores recuados, tabelas com linhas alternadas e a navegação lateral como seletor em roda (source list com movimento reduzido).
 - Assinaturas mantidas: a régua de semanas e o Resumo do módulo geométrico, agora em neutro e azul.
 
 ## Colors
@@ -232,7 +232,7 @@ A superfície é Operate, usada todo dia. O dashboard não conclui pela estudant
 - O vermelho do sistema na forma legível: `#d70015` no claro (5,4:1; o `#ff3b30` não passa como texto) e `#ff453a` no escuro. Só para falta e risco, sempre com letra ou texto ao lado.
 
 ### Disciplinas
-- Matizes fixos de `adalove/config/subjects.py`, só no quadradinho da sigla, no ponto da source list da Prova e nas barras do Resumo.
+- Matizes fixos de `adalove/config/subjects.py`, só no quadradinho da sigla e nas barras do Resumo. A roda (e a lista simples) da Prova não leva ponto de cor.
 
 ### Named Rules
 **A Regra do Azul.** O azul marca seleção, foco, link e o que é agora. Nunca é título nem decoração.
@@ -252,14 +252,14 @@ A superfície é Operate, usada todo dia. O dashboard não conclui pela estudant
 - **Title** (Display 650, 1.25rem): o encontro de hoje, os sprints, os artefatos e as ponderadas.
 - **Section/Headline** (Display 650, 1.0625rem): cabeçalhos de seção pequenos, como Resumo do módulo, Progresso por categoria, Simulação da nota final, Atividades avaliativas, Presença por dia e Disciplinas e professores.
 - **Body** (Text 400, 0.9375rem).
-- **Subheadline/Label** (Text 600, 0.8125rem, secundário): rótulos de número, de campo e da source list.
+- **Subheadline/Label** (Text 600, 0.8125rem, secundário): rótulos de número e de campo.
 - **Tag** (Text 650, 0.75rem): siglas.
 
 ## Layout
 
 Largura máxima de 1280px, respiro de 1.5rem (1rem no celular). O cabeçalho tem o nome à esquerda, a cápsula de abas no centro e, à direita, a régua de semanas e o seletor de turma. Até 1100px a cápsula desce para a segunda linha e rola de lado no celular. O conteúdo começa 2rem abaixo, sem título de aba.
 
-- **Source list + conteúdo** (Projeto, Prova, Ponderadas): lista lateral de 200px, sem caixa; o conteúdo ao lado, cada item separado por 3rem de espaço.
+- **Roda + conteúdo** (Projeto, Prova, Ponderadas): seletor em roda na coluna lateral de 200px, sem caixa e sem rótulo visível; o conteúdo ao lado, cada item separado por 3rem de espaço. Abaixo de 900px a roda fica acima do conteúdo, na largura toda.
 - **Calendário**: Hoje e o Resumo do módulo numa coluna de 340px; os sprints ao lado, como grupos com cabeçalho pequeno e encontros em lista com separadores recuados.
 - **Notas**: a nota necessária na prova em destaque e, logo abaixo, a linha pequena "Total acumulado | Até o momento". Depois vêm o Progresso por categoria e o Simulador, a única superfície. A tabela de atividades fica à direita, fixa ao rolar.
 - **Faltas**: numa coluna, a manchete, a % com a régua e a Simulação de faltas (a superfície da aba), separadas por 2.5rem; a folha de chamada ao lado, com linhas alternadas.
@@ -280,8 +280,18 @@ Cantos contínuos: 14px na superfície agrupada, 8–10px em itens de lista, lin
 ### Navegação
 Cápsula de vidro com as sete abas como segmentos. A ativa fica numa pílula de fundo terciário que desliza por recorte (`clip-path`), sem distorcer as pontas. Régua de semanas e seletor de turma à direita.
 
-### Source list
-Rótulo de seção pequeno e secundário; itens em label secundário; o escolhido em tinta 600 sobre uma pílula `fill`.
+### Seletor em roda (wheel picker)
+Projeto (Sprints), Prova (Disciplinas) e Ponderadas (Semanas) escolhem o item numa roda cilíndrica 3D, como o seletor do app Relógio do iOS (`wheelNav` / `wheelPicker` em `script.js`, `.split-nav.wheel` em `style.css`).
+- Janela de 5 linhas: o escolhido sempre na linha do meio (também o primeiro e o último: nas pontas sobra espaço vazio), 2 vizinhos acima e 2 abaixo; os demais somem com opacidade e com a máscara de fade das bordas.
+- Cada item gira em `rotateX` com perspectiva e cai de forma moderada com a distância ao meio: tamanho 100% / 85% / 70%, opacidade 1 / 0,6 / 0,3.
+- O escolhido se destaca só por tamanho e cor: tinta (`ink`) 600, sem fundo, pílula ou contorno; os outros em label secundário. Itens longos terminam em reticências.
+- Sem rótulo visível: o nome da seção ("Sprints do projeto", "Disciplinas", "Semanas") fica só no `aria-label` da tablist, para leitores de tela.
+- Interação: trackpad (dois dedos) ou roda do mouse giram a roda, que segue o fluxo de eventos (a inércia é a do sistema), estica nas pontas (rubber band) e encaixa no item mais próximo quando os eventos param; no toque (e arrastando com o mouse) segue o dedo e, ao soltar, continua com inércia e encaixa. O conteúdo da direita troca a cada item que cruza o meio. Clique num item ou ↑/↓/Home/End: o item é escolhido na hora e a roda gira até ele (sem dar a volta nas pontas).
+- Mesma semântica da lista: `role="tablist"` vertical com `aria-label`, itens `role="tab"` com `aria-selected` e tabindex itinerante, na ordem dos dados.
+- Valores finos (altura da linha, ângulo, perspectiva, tempos de inércia e encaixe, rubber band) num só lugar: a constante `WHEEL` de `script.js`, ainda aguardando aprovação da usuária.
+
+### Source list (movimento reduzido)
+Com `prefers-reduced-motion: reduce` não há roda: volta a lista simples, também sem rótulo visível; itens em label secundário; o escolhido em tinta 600 sobre uma pílula `fill`; as setas dão a volta nas pontas, como antes.
 
 ### Número (estilo Saúde)
 Rótulo pequeno em cima, número grande e pesado e a unidade menor em label secundário; o detalhe embaixo (ex.: "ou 4 dias completos"). Não há moldura.
@@ -311,7 +321,7 @@ Uma linha por semana: o número, a barra de composição em retângulos com 2px 
 - Curvas: `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` (curva forte de UI: entradas, pressão); `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` (movimento na tela: a pílula); `--ease-drawer` `cubic-bezier(0.32, 0.72, 0, 1)`, reservada para gavetas e painéis (hoje nenhum).
 - Pílula da aba: uma cópia da fileira de abas no estilo ativo (`aria-hidden`, `inert`) sobreposta às abas e recortada com `clip-path: inset(… round 999px)`; o recorte desliza em 260ms com `--ease-in-out` e as pontas ficam redondas o tempo todo. Um novo clique parte do recorte que está na tela (valor computado lido antes de cancelar a animação).
 - Troca de aba principal: só fade, sem deslocamento de baixo para cima. Na primeira vez que a aba abre com o ponteiro, opacidade em 200ms com o corpo 50ms atrás; nas trocas seguintes, fade de 280ms na curva de sheet (`--ease-drawer`), 240ms com movimento reduzido, sem stagger; nada após tecla. Re-clicar a aba ativa não faz nada; cliques rápidos partem da opacidade que está na tela.
-- Troca de conteúdo dentro da aba: em Projeto (sprint) e Prova (disciplina e tipo) é instantânea, sem fade nem deslocamento. Em Ponderadas (semana) o novo conteúdo entra só com fade, 280ms `--ease-drawer`, no contêiner (240ms com movimento reduzido), nunca item a item. Se o topo do conteúdo estava acima do cabeçalho, a página sobe até ele na hora (sem rolagem suave).
+- Troca de conteúdo dentro da aba: em Projeto (sprint) e Prova (disciplina e tipo) é instantânea, sem fade nem deslocamento. Em Ponderadas (semana) o novo conteúdo entra só com fade, 280ms `--ease-drawer`, no contêiner (240ms com movimento reduzido), nunca item a item. Com a roda, a troca acontece a cada item que cruza o meio, não só quando ela para. Se o topo do conteúdo estava acima do cabeçalho, a página sobe até ele na hora (sem rolagem suave).
 - "Ver tudo / Ver menos": a altura acompanha em 260ms `--ease-out` (WAAPI em `max-height`, só no clique com o ponteiro; é o único lugar em que altura anima, como acordeão), partindo da altura na tela. A máscara de fade desce com o texto e só sai quando a altura chega. `aria-expanded` no botão. Após tecla ou com movimento reduzido, salta.
 - Copiar: os dois rótulos ("Copiar" e "Copiado!") na mesma célula de grid, então a largura nunca muda; crossfade de opacidade com `blur(2px)` em 180ms (sem blur com movimento reduzido). Cada clique reinicia o timer de 1,2s.
 - Segmentados (`.kind-filter`): a folha do segmento escolhido desliza como a pílula das abas (cópia recortada com `clip-path: inset(… round 7px)`, 260ms `--ease-in-out`, parte do valor na tela). Salta após tecla, com movimento reduzido ou quando os segmentos quebram em duas linhas.
@@ -322,7 +332,8 @@ Uma linha por semana: o número, a barra de composição em retângulos com 2px 
 - Vidro da cápsula: `blur(16px) saturate(180%)`.
 - Só transform, opacity e clip-path (altura só no "Ver tudo"). Nenhuma animação usa `fill: forwards`; tudo é interrompível. Estados em 180ms; pressão `scale(0.97)` em 120ms. Hover só com `(hover: hover) and (pointer: fine)`.
 - Digitar no simulador de faltas não anima nada: o trecho simulado da régua muda direto.
-- Depois de qualquer tecla nada anima; com movimento reduzido, só opacidade (a pílula salta, as barras não crescem).
+- Seletor em roda: um único laço de `requestAnimationFrame` escreve transform e opacity de cada item (sem transição CSS nelas, sem WAAPI). O desenho persegue o alvo por aproximação exponencial: segue o trackpad com τ 40ms, encaixa com τ 90ms (também no clique e nas teclas) e solta um arrasto com inércia de τ 325ms, que percorre velocidade × τ e cai no item mais próximo. Todo gesto novo parte da posição na tela; nada fica pela metade.
+- Depois de qualquer tecla nada anima, **com uma exceção: o giro da roda** (↑/↓/Home/End giram a roda animada, para que se veja de onde veio o item); a troca de conteúdo depois da tecla continua instantânea, sem fade. Com movimento reduzido, só opacidade (a pílula salta, as barras não crescem) e a roda vira a lista simples.
 
 ## Do's and Don'ts
 

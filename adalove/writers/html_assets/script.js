@@ -490,24 +490,286 @@ function segmentPill(bar, buttons) {
 }
 
 // NavList — the vertical menu beside each split view (Sprints, disciplinas,
-// semanas), built from data on top of Tablist.
-// The visible label sits outside the tablist element, since a tablist may
-// only contain tabs.
-function navList(root, items, { label, getLabel, getColor, onSelect }) {
-  root.appendChild(el('p', 'nav-label', label));
+// semanas), built from data on top of Tablist. With reduced motion this plain
+// source list is what the three tabs show (see wheelNav below). No visible
+// label: the tablist carries its name for screen readers (aria-label).
+function navList(root, items, { label, getLabel, initial = 0, onSelect }) {
   const list = el('div', 'nav-items');
   root.appendChild(list);
+  const buttons = items.map(item => list.appendChild(el('button', null, getLabel(item))));
+  return setupTablist(list, buttons, { label, orientation: 'vertical', initial, onSelect: i => onSelect(items[i]) });
+}
+
+// WheelPicker — the fine values of the drum, in one place. PROPOSED by @dev
+// (Story 1.1, Open Question 2), still waiting for the user's approval.
+// Lengths in px, times in ms, angles in degrees, positions in items.
+const WHEEL = {
+  itemHeight: 36,      // row pitch at the centre; the window shows 5 rows
+  visible: 5,          // centre + 2 above + 2 below
+  angle: 20,           // rotateX per item away from the centre
+  perspective: 600,    // the drum's perspective (CSS perspective)
+  scaleStep: 0.15,     // size per item away: 100% / 85% / 70%
+  opacitySteps: [1, 0.6, 0.3], // centre, neighbours, second neighbours
+  followTau: 40,       // the drum chasing a trackpad / wheel stream
+  snapTau: 90,         // landing on the nearest item; click and key moves
+  inertiaTau: 325,     // flick decay after a touch drag (kinetic scrolling)
+  wheelIdle: 140,      // no wheel event for this long ends the gesture
+  dragSlop: 6,         // px of travel before a press becomes a drag
+  rubberMax: 0.6,      // furthest the drum stretches past an end
+  rubberC: 0.55,       // stiffness of that stretch (iOS-like)
+};
+
+// Rubber band: past an end the drum follows less and less, never more than
+// WHEEL.rubberMax items.
+const rubber = (x) => (1 - 1 / ((x * WHEEL.rubberC / WHEEL.rubberMax) + 1)) * WHEEL.rubberMax;
+
+// WheelNav — the three split views' menus (Projeto, Prova, Ponderadas) as a
+// cylindrical drum, the way the iOS Clock picker works: the chosen item
+// always sits in the middle row, the neighbours turn away on rotateX with
+// perspective, smaller and fainter. Same ARIA as the source list (tablist /
+// tab, aria-selected, roving tabindex, DOM order); it does not use
+// setupTablist, so the other tablists keep their behaviour untouched.
+// - Trackpad / wheel: the drum follows the stream (the OS momentum is the
+//   inertia), stretches past the ends and snaps to the nearest item when
+//   the events stop. The content changes at each item crossing the middle.
+// - Touch / pointer drag: follows the finger, then flicks with inertia and
+//   lands on an item.
+// - Click on another item, ↑/↓, Home/End: the item is chosen at once and
+//   the drum turns to it (keys animate too: the exception in DESIGN.md).
+// Everything is one rAF loop over transform and opacity, interruptible by
+// the next gesture. With reduced motion there is no drum: the plain list.
+function wheelNav(root, items, { label, getLabel, onSelect }) {
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let api = null;
+  let current = 0;
+  const track = (item) => { current = items.indexOf(item); onSelect(item); };
+
+  function build() {
+    if (api && api.stop) api.stop();
+    root.innerHTML = '';
+    root.classList.toggle('wheel', !motionQuery.matches);
+    api = motionQuery.matches
+      ? navList(root, items, { label, getLabel, initial: current, onSelect: track })
+      : wheelPicker(root, items, { label, getLabel, initial: current, onSelect: track });
+  }
+  build();
+  // The preference can change while the page is open: rebuild in place.
+  if (motionQuery.addEventListener) motionQuery.addEventListener('change', build);
+}
+
+function wheelPicker(root, items, { label, getLabel, initial = 0, onSelect }) {
+  const n = items.length;
+  root.style.setProperty('--wheel-item-h', `${WHEEL.itemHeight}px`);
+  root.style.setProperty('--wheel-visible', String(WHEEL.visible));
+  root.style.setProperty('--wheel-perspective', `${WHEEL.perspective}px`);
+
+  const list = el('div', 'nav-items');
+  list.setAttribute('role', 'tablist');
+  list.setAttribute('aria-orientation', 'vertical');
+  list.setAttribute('aria-label', label);
+  root.appendChild(list);
+
   const buttons = items.map(item => {
     const b = el('button', null, getLabel(item));
-    const color = getColor ? getColor(item) : null;
-    if (color) {
-      b.classList.add('has-dot');
-      b.style.setProperty('--subject', color);
-    }
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
     list.appendChild(b);
     return b;
   });
-  return setupTablist(list, buttons, { label, orientation: 'vertical', onSelect: i => onSelect(items[i]) });
+
+  const clamp = (x) => Math.min(Math.max(x, 0), n - 1);
+  // Past the ends the drum stretches by a rubber band, never beyond.
+  const band = (x) => (x < 0 ? -rubber(-x) : x > n - 1 ? n - 1 + rubber(x - (n - 1)) : x);
+
+  let selected = clamp(initial);
+  let pos = selected;     // the item at the middle row, fractional while turning
+  let target = selected;  // where pos is heading
+  let tau = WHEEL.snapTau;
+  let free = false;       // gestures: selection follows the drum; else locked
+  let frame = 0;
+  let last = 0;
+
+  function mark(index) {
+    buttons.forEach((b, i) => {
+      const on = i === index;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+
+  function choose(index) {
+    if (index === selected) return;
+    selected = index;
+    mark(index);
+    onSelect(items[index]);
+  }
+
+  function paint() {
+    const radius = WHEEL.itemHeight / Math.sin(WHEEL.angle * Math.PI / 180);
+    const reach = (WHEEL.visible - 1) / 2;
+    const [o0, o1, o2] = WHEEL.opacitySteps;
+    buttons.forEach((b, i) => {
+      const d = i - pos;
+      const a = Math.abs(d);
+      const theta = Math.max(-90, Math.min(90, d * WHEEL.angle));
+      const y = radius * Math.sin(theta * Math.PI / 180);
+      const s = Math.max(0, 1 - WHEEL.scaleStep * Math.min(a, reach + 1));
+      let o;
+      if (a <= 1) o = o0 + (o1 - o0) * a;
+      else if (a <= reach) o = o1 + (o2 - o1) * (a - 1);
+      else o = Math.max(0, o2 * (1 - (a - reach) * 2));
+      b.style.transform = `translateY(${y.toFixed(2)}px) rotateX(${(-theta).toFixed(2)}deg) scale(${s.toFixed(3)})`;
+      b.style.opacity = o.toFixed(3);
+      // Out of the window: kept in the accessibility tree, not clickable.
+      b.style.pointerEvents = o < 0.05 ? 'none' : '';
+    });
+  }
+
+  function step(now) {
+    const dt = Math.min(now - last, 64);
+    last = now;
+    const k = 1 - Math.exp(-dt / tau);
+    pos += (target - pos) * k;
+    if (Math.abs(target - pos) < 0.001) pos = target;
+    if (free) choose(Math.round(clamp(pos)));
+    paint();
+    if (pos === target && !dragging && !wheeling) {
+      frame = 0;
+      free = false;
+      list.classList.remove('is-moving');
+      return;
+    }
+    frame = requestAnimationFrame(step);
+  }
+
+  function run() {
+    list.classList.add('is-moving');
+    if (frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(step);
+  }
+
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  // Click / key: the item is chosen at once, the drum turns to it.
+  function goTo(index) {
+    free = false;
+    wheeling = false;
+    clearTimeout(wheelTimer);
+    choose(index);
+    target = index;
+    tau = WHEEL.snapTau;
+    run();
+  }
+
+  // ── Trackpad / mouse wheel ──
+  let wheeling = false;
+  let wheelTimer = 0;
+  let raw = pos; // the wheel's own target before the rubber band
+  list.addEventListener('wheel', (e) => {
+    if (dragging) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? WHEEL.itemHeight * WHEEL.visible : 1;
+    // One item at most per event: a mouse notch turns exactly one item.
+    const delta = Math.max(-1, Math.min(1, (e.deltaY * unit) / WHEEL.itemHeight));
+    if (!delta) return;
+    if (!wheeling) raw = clamp(target);
+    wheeling = true;
+    free = true;
+    // Past an end, the stream stops pushing further out.
+    raw = Math.max(-WHEEL.rubberMax * 4, Math.min(n - 1 + WHEEL.rubberMax * 4, raw + delta));
+    target = band(raw);
+    tau = WHEEL.followTau;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => {
+      wheeling = false;
+      target = Math.round(clamp(target));
+      tau = WHEEL.snapTau;
+      run();
+    }, WHEEL.wheelIdle);
+    run();
+  }, { passive: false });
+
+  // ── Drag (finger on phones, also the mouse) ──
+  let dragging = false;
+  let pressed = null;
+  let suppressClick = false;
+  let samples = [];
+  list.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    pressed = { id: e.pointerId, y: e.clientY, from: pos };
+    samples = [{ t: e.timeStamp, p: pos }];
+  });
+  list.addEventListener('pointermove', (e) => {
+    if (!pressed || e.pointerId !== pressed.id) return;
+    const dy = e.clientY - pressed.y;
+    if (!dragging) {
+      if (Math.abs(dy) < WHEEL.dragSlop) return;
+      dragging = true;
+      free = true;
+      wheeling = false;
+      clearTimeout(wheelTimer);
+      list.setPointerCapture(e.pointerId);
+      list.classList.add('is-dragging');
+    }
+    pos = target = band(pressed.from - dy / WHEEL.itemHeight);
+    samples.push({ t: e.timeStamp, p: pos });
+    while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+    choose(Math.round(clamp(pos)));
+    paint();
+  });
+  const release = (e) => {
+    if (!pressed || e.pointerId !== pressed.id) return;
+    pressed = null;
+    if (!dragging) return;
+    dragging = false;
+    // The click (if any) comes right after this pointerup; never later, so
+    // a stale flag can't swallow the next real pick.
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 0);
+    list.classList.remove('is-dragging');
+    const first = samples[0];
+    const dt = e.timeStamp - first.t;
+    const velocity = dt > 0 ? (pos - first.p) / dt : 0; // items per ms
+    // Kinetic scrolling: the flick travels velocity × τ, then lands on an item.
+    target = Math.round(clamp(pos + velocity * WHEEL.inertiaTau));
+    tau = Math.abs(velocity) > 0.002 ? WHEEL.inertiaTau : WHEEL.snapTau;
+    free = true;
+    run();
+  };
+  list.addEventListener('pointerup', release);
+  list.addEventListener('pointercancel', release);
+  // A drag ends with a click on whatever is under the finger: not a pick.
+  list.addEventListener('click', (e) => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+
+  // ── Click and keyboard ──
+  buttons.forEach((b, i) => {
+    b.addEventListener('click', () => goTo(i));
+    b.addEventListener('keydown', (e) => {
+      let to = null;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') to = Math.max(selected - 1, 0);
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') to = Math.min(selected + 1, n - 1);
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = n - 1;
+      if (to === null) return;
+      e.preventDefault();
+      goTo(to);
+      buttons[to].focus({ preventScroll: true });
+    });
+  });
+
+  mark(selected);
+  paint();
+  return { select: goTo, stop };
 }
 
 // Some tabs can only render once visible (makeExpandable measures layout),
@@ -885,7 +1147,7 @@ safeRender('projeto', function renderProjeto() {
   }
 
 
-  navList(navRoot, DATA.projeto, {
+  wheelNav(navRoot, DATA.projeto, {
     label: 'Sprints do projeto',
     getLabel: s => `Sprint ${s.sprint}`,
     onSelect: renderContent,
@@ -962,10 +1224,9 @@ safeRender('prova', function renderProva() {
     }, animate, { fade: false });
   }
 
-  navList(navRoot, DATA.prova, {
+  wheelNav(navRoot, DATA.prova, {
     label: 'Disciplinas',
     getLabel: s => s.name,
-    getColor: s => subjectColor(s.name),
     // Picking the subject already on screen changes nothing: no re-render, no blink.
     onSelect: subj => { if (subj === currentSubject) return; currentSubject = subj; renderContent(); },
   });
@@ -1012,7 +1273,7 @@ safeRender('ponderadas', function renderPonderadas() {
   }
 
 
-  navList(navRoot, DATA.ponderadas, {
+  wheelNav(navRoot, DATA.ponderadas, {
     label: 'Semanas',
     getLabel: w => `Semana ${String(w.week).padStart(2, '0')}`,
     onSelect: renderContent,

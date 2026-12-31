@@ -1129,14 +1129,6 @@ a.link-item .link-item-title {
   flex-direction: column;
 }
 
-.nav-label {
-  margin: 0 0 .5rem;
-  padding: 0 .65rem;
-  font-size: .8125rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
 .nav-items {
   display: flex;
   flex-direction: column;
@@ -1180,13 +1172,65 @@ a.link-item .link-item-title {
   }
 }
 
-.split-nav button.has-dot::before {
-  content: '';
-  flex: none;
-  width: .55rem;
-  height: .55rem;
-  border-radius: 2px;
-  background: var(--subject);
+/* Wheel picker (Projeto, Prova, Ponderadas): a cylindrical drum, the iOS
+   Clock picker in the source list's place. The window shows five rows; each
+   item sits on the middle row and script.js turns it on rotateX with the
+   perspective, smaller and fainter away from the middle (only transform and
+   opacity, written per frame, so no transition on them). The chosen item
+   stands out by size and color only: ink 600, no pill. No visible label:
+   the tablist's aria-label names it. The fine values (row height, perspective)
+   come from WHEEL in script.js through the custom properties. With reduced
+   motion script.js builds the plain source list instead (no .wheel). */
+.split-nav.wheel .nav-items {
+  position: relative;
+  display: block;
+  height: calc(var(--wheel-item-h) * var(--wheel-visible));
+  perspective: var(--wheel-perspective);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+}
+
+.split-nav.wheel .nav-items button {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  display: block;
+  height: var(--wheel-item-h);
+  margin-top: calc(var(--wheel-item-h) / -2);
+  padding: 0 .65rem;
+  font-size: 1rem;
+  line-height: var(--wheel-item-h);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  background: none;
+  transition: color var(--t-state) ease;
+}
+
+.split-nav.wheel .nav-items.is-dragging button {
+  cursor: grabbing;
+}
+
+.split-nav.wheel .nav-items button.active {
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .split-nav.wheel .nav-items button:hover,
+  .split-nav.wheel .nav-items button.active:hover {
+    background: none;
+    color: var(--ink);
+  }
 }
 
 @media (max-width: 900px) {
@@ -1213,6 +1257,12 @@ a.link-item .link-item-title {
   .nav-items {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  /* The drum stays vertical on phones, above the content, turned with the
+     finger. */
+  .split-nav.wheel .nav-items {
+    display: block;
   }
 }
 
