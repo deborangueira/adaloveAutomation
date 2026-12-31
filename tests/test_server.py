@@ -349,3 +349,42 @@ def test_same_origin_post_is_allowed(client):
 def test_non_loopback_host_is_rejected(client):
     """A page on evil.example whose DNS points at 127.0.0.1 still sends its own Host."""
     assert client.get("/", headers={"Host": "evil.example"}).status_code == 403
+
+
+def _css_tokens(css: str) -> tuple[dict[str, str], dict[str, str]]:
+    """Custom properties of the first :root (light) and of the dark-scheme
+    :root, as {name: value}."""
+    import re
+
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    light_src, _, rest = css.partition("@media (prefers-color-scheme: dark)")
+    dark_src = rest.split("\n}\n", 1)[0]
+    decl = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
+    light_root = light_src[light_src.index(":root"):]
+    light_root = light_root[: light_root.index("\n}\n")]
+    return dict(decl.findall(light_root)), dict(decl.findall(dark_src))
+
+
+def test_server_pages_share_the_dashboard_tokens():
+    """The server's pages repeat the dashboard's tokens by name and value, so
+    both stay one product when the palette changes."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    server_light, server_dark = _css_tokens((root / "cli/templates/server.css").read_text(encoding="utf-8"))
+    dash_light, dash_dark = _css_tokens((root / "adalove/writers/html_assets/style.css").read_text(encoding="utf-8"))
+    assert server_light and server_dark
+    for name, value in server_light.items():
+        if name in dash_light:
+            assert value.strip() == dash_light[name].strip(), name
+    for name, value in server_dark.items():
+        if name in dash_dark:
+            assert value.strip() == dash_dark[name].strip(), name
+    # Every color the pages use comes from the dashboard's palette.
+    assert set(server_light) - set(dash_light) == set()
+
+
+def test_home_is_inlined_with_the_design_system(client):
+    body = client.get("/").get_data(as_text=True)
+    assert "--accent-fill: #0071e3" in body
+    assert "#4f46e5" not in body

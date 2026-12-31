@@ -3,10 +3,10 @@
   <h1>Configuração manual</h1>
   <p class="sub">Cole a URL da API e o token capturados no DevTools do navegador.</p>
   <form method="post" action="/setup/manual">
-    <label>URL completa da API</label>
-    <input name="api_url" required>
-    <label>Cabeçalho Authorization</label>
-    <input name="token" type="password" required>
+    <label for="api-url">URL completa da API</label>
+    <input id="api-url" name="api_url" required autocomplete="off" spellcheck="false">
+    <label for="token">Cabeçalho Authorization</label>
+    <input id="token" name="token" type="password" required autocomplete="off">
     <button class="btn spaced" type="submit">Validar e continuar</button>
   </form>
 {% endblock %}

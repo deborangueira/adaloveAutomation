@@ -3,23 +3,23 @@
   <h1>Adalove</h1>
 {% if not configured %}
   <p class="sub">Ainda sem credenciais configuradas.</p>
-  <form method="post" action="/setup" style="margin:0"><button class="btn" type="submit">Configurar credenciais</button></form>
+  <form method="post" action="/setup"><button class="btn" type="submit">Configurar credenciais</button></form>
 {% else %}
   <p class="sub">Credenciais configuradas.</p>
-  <div class="card">
-    <label style="margin-top:0">Turma selecionada</label>
+  <div class="grouped">
+    <p class="field-label">Turma selecionada</p>
     <div class="turma-name">
-      {{ current_caption }}{% if current_status %}<span class="status-pill">{{ current_status }}</span>{% endif %}
+      <span>{{ current_caption }}</span>{% if current_status %}<span class="turma-status">{{ current_status }}</span>{% endif %}
     </div>
-    {% if current_project %}<p class="turma-project">{{ current_project }}</p>{% else %}<div style="margin-bottom:1rem"></div>{% endif %}
+    {% if current_project %}<p class="turma-project">{{ current_project }}</p>{% endif %}
 
-    <a class="btn" href="/dashboard" style="margin-bottom:1.25rem">Abrir Dashboard</a>
+    <div class="turma-open"><a class="btn" href="/dashboard">Abrir Dashboard</a></div>
 
     {% if sections %}
-    <form method="post" action="/turma">
-      <label>Escolher outra turma</label>
+    <form class="turma-switch" method="post" action="/turma">
+      <label for="section-uuid">Escolher outra turma</label>
       <div class="inline-form">
-        <select name="section_uuid">
+        <select id="section-uuid" name="section_uuid">
           {% for s in sections %}
           <option value="{{ s.uuid }}"{% if s.uuid == current_uuid %} selected{% endif %}>{{ s.caption }} ({{ status_label(s) }}) — {{ s.projectCaption or "" }}</option>
           {% endfor %}
@@ -29,6 +29,6 @@
     </form>
     {% endif %}
   </div>
-  <form method="post" action="/setup" style="margin:0"><button class="btn secondary" type="submit">Reconfigurar credenciais</button></form>
+  <form method="post" action="/setup"><button class="btn secondary" type="submit">Reconfigurar credenciais</button></form>
 {% endif %}
 {% endblock %}
