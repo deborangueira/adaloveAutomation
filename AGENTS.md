@@ -2,6 +2,12 @@
 
 Este arquivo define as instrucoes do projeto para o Codex CLI.
 
+## Este repositório
+
+Os blocos marcados como `AIOX-MANAGED` abaixo são gerados pelo framework AIOX e podem ser sobrescritos por uma sincronização, por isso não devem ser editados à mão. Eles descrevem o framework de forma genérica, e algumas de suas referências não se aplicam a este projeto: escrevi o Adalove CLI como um pacote Python, sem `package.json`, de modo que os comandos `npm` e as pastas `bin/` e `packages/` citados ali não existem aqui.
+
+Neste repositório, os testes rodam com `pytest -q` (instalação de desenvolvimento: `pip install -r requirements.txt`), o código fica em `adalove/` e `cli/`, e o ponto de entrada da documentação é [`docs/README.md`](docs/README.md). A arquitetura e a regra de dependência que precisa ser respeitada estão em [`docs/architecture/architecture.md`](docs/architecture/architecture.md), as regras de dados e de cálculo em [`docs/identificacao-e-exportacao.md`](docs/identificacao-e-exportacao.md) e o sistema visual em [`DESIGN.md`](DESIGN.md).
+
 <!-- AIOX-MANAGED-START: core -->
 ## Core Rules
 
